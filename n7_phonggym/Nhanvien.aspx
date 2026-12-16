@@ -1,4 +1,5 @@
 <%@ Page Language="C#" AutoEventWireup="true" CodeBehind="NhanVien.aspx.cs" Inherits="n7_phonggym.NhanVien" %>
+<%@ Register Src="~/SidebarAccount.ascx" TagPrefix="gym" TagName="SidebarAccount" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="vi">
@@ -60,6 +61,7 @@
                         <a href="CaiDatHeThong.aspx" class="nav-link"><i class="bi bi-gear me-2"></i>Cài đặt hệ thống</a>
                     </li>
                 </ul>
+                <gym:SidebarAccount ID="SidebarAccountMenu" runat="server" />
             </nav>
 
             <!-- Main Content Container -->

@@ -1,4 +1,5 @@
 <%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CaiDatHeThong.aspx.cs" Inherits="n7_phonggym.CaiDatHeThong" ContentType="text/html; charset=utf-8" %>
+<%@ Register Src="~/SidebarAccount.ascx" TagPrefix="gym" TagName="SidebarAccount" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="vi">
@@ -58,12 +59,6 @@
             background-color: var(--sidebar-active);
         }
 
-        .sidebar-footer {
-            margin-top: auto;
-            padding: 15px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
         /* Top Header */
         .top-header {
             background-color: #fff;
@@ -104,7 +99,7 @@
     </style>
 </head>
 <body>
-    <form id="form1" runat="server" onsubmit="return false;">
+    <form id="form1" runat="server">
         <div class="d-flex">
             <!-- Sidebar Navigation -->
             <nav class="sidebar d-flex flex-column flex-shrink-0">
@@ -145,21 +140,7 @@
                     </li>
                 </ul>
 
-                <!-- Dropdown Profile -->
-                <div class="sidebar-footer">
-                    <div class="dropdown">
-                        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle fs-4 me-2"></i>
-                            <strong>Administrator</strong>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark text-small shadow" aria-labelledby="dropdownUser">
-                            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Hồ sơ</a></li>
-                            <li><a class="dropdown-item" href="CaiDatHeThong.aspx"><i class="bi bi-gear me-2"></i>Cài đặt</a></li>
-                            <li><hr class="dropdown-divider" /></li>
-                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
-                        </ul>
-                    </div>
-                </div>
+                <gym:SidebarAccount ID="SidebarAccountMenu" runat="server" />
             </nav>
 
             <!-- Main Content Container -->

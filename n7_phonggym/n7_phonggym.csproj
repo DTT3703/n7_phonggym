@@ -92,6 +92,7 @@
     <Content Include="Scripts\bootstrap.esm.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="SidebarAccount.ascx" />
     <Content Include="Web.config" />
     <Content Include="WebForm1.aspx" />
   </ItemGroup>
@@ -138,6 +139,10 @@
     </Compile>
     <Compile Include="QuanLyHoiVien.aspx.designer.cs">
       <DependentUpon>QuanLyHoiVien.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="SidebarAccount.ascx.cs">
+      <DependentUpon>SidebarAccount.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Site1.Master.cs">
       <DependentUpon>Site1.Master</DependentUpon>
