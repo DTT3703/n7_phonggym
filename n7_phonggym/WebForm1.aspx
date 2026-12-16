@@ -1,4 +1,5 @@
 <%@ Page Language="C#" AutoEventWireup="true" CodeBehind="WebForm1.aspx.cs" Inherits="n7_phonggym.WebForm1" %>
+<%@ Register Src="~/SidebarAccount.ascx" TagPrefix="gym" TagName="SidebarAccount" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="vi">
@@ -56,12 +57,6 @@
         .sidebar .nav-link.active {
             color: #fff;
             background-color: var(--sidebar-active);
-        }
-
-        .sidebar-footer {
-            margin-top: auto;
-            padding: 15px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         /* Top Header */
@@ -178,7 +173,7 @@
     </style>
 </head>
 <body>
-    <form id="form1" runat="server" onsubmit="return false;">
+    <form id="form1" runat="server">
         <div class="d-flex">
             <!-- Sidebar Navigation -->
             <nav class="sidebar d-flex flex-column flex-shrink-0">
@@ -219,12 +214,7 @@
                     </li>
                 </ul>
 
-                <!-- Nút đăng nhập (thay cho Administrator) -->
-                <div class="sidebar-footer">
-                    <a href="DangNhap.aspx" class="btn btn-light w-100 fw-semibold">
-                        <i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập
-                    </a>
-                </div>
+                <gym:SidebarAccount ID="SidebarAccountMenu" runat="server" />
             </nav>
 
             <!-- Main Content Container -->
