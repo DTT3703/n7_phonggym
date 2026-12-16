@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="GoiTap.aspx.cs" Inherits="n7_phonggym.GoiTap" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="GoiTap.aspx.cs" Inherits="n7_phonggym.GoiTap" %>
 <%@ Register Src="~/SidebarAccount.ascx" TagPrefix="gym" TagName="SidebarAccount" %>
 
 <!DOCTYPE html>
