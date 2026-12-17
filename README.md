@@ -108,4 +108,11 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
 
 1. **Clone Repository:**
    ```bash
-   git clone [https://github.com/DTT3703/n7_phonggym.git](https://github.com/DTT3703/n7_phonggym.git)
+   git clone https://github.com/DTT3703/n7_phonggym.git
+   ```
+
+### Tài khoản hội viên
+
+- Nếu đã có cơ sở dữ liệu `n7_phongGym`, chạy [script cập nhật](database/01-tai-khoan-hoi-vien.sql) trên cơ sở dữ liệu mà `GymConnectionString` trỏ tới. Bản cài mới dùng schema trong [n7_phonggym.sql](n7_phonggym.sql).
+- Đăng nhập bằng Admin, mở **Hội viên**, chọn **Tài khoản** trên dòng hội viên rồi cấp tên đăng nhập và mật khẩu ban đầu.
+- Hội viên đăng nhập tại `DangNhap.aspx` để xem hồ sơ, gói đã đăng ký, lượt còn lại và lịch tập theo gói.

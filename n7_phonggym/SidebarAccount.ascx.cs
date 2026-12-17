@@ -7,8 +7,7 @@ namespace n7_phonggym
     {
         protected void LogoutButton_Click(object sender, EventArgs e)
         {
-            Session.Clear();
-            Session.Abandon();
+            AccountSession.SignOut(Session);
 
             Response.Redirect(ResolveUrl("~/WebForm1.aspx"), false);
             Context.ApplicationInstance.CompleteRequest();

@@ -8,7 +8,7 @@ using System.Web.UI.WebControls;
 
 namespace n7_phonggym
 {
-    public partial class QuanLyHoiVien : Page
+    public partial class QuanLyHoiVien : StaffPage
     {
         // Ưu tiên chuỗi kết nối "n7_phongGym" trong Web.config, nếu không có thì dùng SQL Express mặc định
         private static string ConnStr

@@ -17,7 +17,7 @@ namespace n7_phonggym
     ///          -> PT_CHUYEN_GIA (PhuCapVIP, HeSoKinhNghiem)
     ///   LK_LICH_TAP tham chiếu NHAN_VIEN (xóa nhân viên phải xóa lịch tập trước)
     /// </summary>
-    public partial class NhanVien : Page
+    public partial class NhanVien : StaffPage
     {
         private const string ROLE_NV = "NV";
         private const string ROLE_HLV = "HLV";

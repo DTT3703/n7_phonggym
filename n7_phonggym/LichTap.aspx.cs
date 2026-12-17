@@ -7,7 +7,7 @@ using System.Web.UI.WebControls;
 
 namespace n7_phonggym
 {
-    public partial class LichTap : System.Web.UI.Page
+    public partial class LichTap : StaffPage
     {
         private string GetConnStr()
         {

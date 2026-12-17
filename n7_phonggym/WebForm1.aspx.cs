@@ -4,11 +4,12 @@ using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.Web;
 using System.Web.Services;
 
 namespace n7_phonggym
 {
-    public partial class WebForm1 : System.Web.UI.Page
+    public partial class WebForm1 : StaffPage
     {
         // Giá trị trạng thái - trùng với CHECK constraint của bảng LK_DANG_KY
         private const string TT_HIEU_LUC = "Đang hiệu lực";
@@ -23,9 +24,17 @@ namespace n7_phonggym
         }
 
         // Lấy các đăng ký gói tập gần đây từ SQL cho bảng trên trang
-        [WebMethod]
+        [WebMethod(EnableSession = true)]
         public static RegistrationList GetRecentRegistrations()
         {
+            HttpContext context = HttpContext.Current;
+            if (context == null || !AccountSession.IsStaff(context.Session))
+            {
+                if (context != null)
+                    context.Response.StatusCode = 403;
+                return new RegistrationList { Ok = false, Message = "Bạn không có quyền xem dữ liệu quản trị." };
+            }
+
             RegistrationList result = new RegistrationList();
             result.Rows = new List<RegRow>();
 

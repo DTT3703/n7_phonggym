@@ -1,5 +1,6 @@
 using System;
 using System.Configuration;
+using System.Data;
 using System.Data.SqlClient;
 using System.Web;
 using System.Web.UI;
@@ -12,11 +13,9 @@ namespace n7_phonggym
         {
             if (!IsPostBack)
             {
-                // Đã đăng nhập rồi thì chuyển thẳng vào trang Tổng quan
-                if (Session["ID_TK"] != null)
+                if (AccountSession.IsStaff(Session) || AccountSession.IsMember(Session))
                 {
-                    Response.Redirect("WebForm1.aspx", false);
-                    Context.ApplicationInstance.CompleteRequest();
+                    RedirectToHome();
                     return;
                 }
 
@@ -33,7 +32,7 @@ namespace n7_phonggym
         protected void btnLogin_Click(object sender, EventArgs e)
         {
             string tenDangNhap = txtUsername.Text.Trim();
-            string matKhau = txtPassword.Text.Trim();
+            string matKhau = txtPassword.Text;
 
             if (string.IsNullOrEmpty(tenDangNhap) || string.IsNullOrEmpty(matKhau))
             {
@@ -41,32 +40,41 @@ namespace n7_phonggym
                 return;
             }
 
-            string query = @"SELECT ID_TK, TenDangNhap, VaiTro, ID_MNV, TrangThai
-                             FROM TAI_KHOAN
-                             WHERE TenDangNhap = @TenDangNhap AND MatKhau = @MatKhau";
+            if (tenDangNhap.Length > 50 || matKhau.Length > 128)
+            {
+                ShowError("Tên đăng nhập hoặc mật khẩu không đúng.");
+                return;
+            }
+
+            const string query = @"SELECT ID_TK, TenDangNhap, VaiTro, ID_MNV, TrangThai,
+                                          CASE WHEN VaiTro = @HoiVien THEN MatKhau END AS MatKhauHoiVien
+                                   FROM dbo.TAI_KHOAN
+                                   WHERE TenDangNhap = @TenDangNhap AND (VaiTro = @HoiVien OR MatKhau = @MatKhau)";
 
             try
             {
-                // Đổi "GymConnectionString" cho khớp với tên trong Web.config của bạn
                 ConnectionStringSettings setting = ConfigurationManager.ConnectionStrings["GymConnectionString"];
                 if (setting == null)
                 {
-                    ShowError("Chưa cấu hình chuỗi kết nối 'GymConnectionString' trong Web.config.");
+                    ShowError("Hiện chưa thể đăng nhập. Vui lòng liên hệ phòng gym.");
                     return;
                 }
 
                 using (SqlConnection conn = new SqlConnection(setting.ConnectionString))
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    cmd.Parameters.AddWithValue("@TenDangNhap", tenDangNhap);
-                    cmd.Parameters.AddWithValue("@MatKhau", matKhau);
+                    cmd.Parameters.Add("@TenDangNhap", SqlDbType.NVarChar, 50).Value = tenDangNhap;
+                    cmd.Parameters.Add("@MatKhau", SqlDbType.NVarChar, 128).Value = matKhau.Trim();
+                    cmd.Parameters.Add("@HoiVien", SqlDbType.NVarChar, 20).Value = AccountSession.MemberRole;
 
                     conn.Open();
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         // SAI tên đăng nhập hoặc mật khẩu -> báo lỗi, ở lại trang
-                        if (!reader.Read())
+                        if (!reader.Read() || (string.Equals(Convert.ToString(reader["VaiTro"]).Trim(),
+                            AccountSession.MemberRole, StringComparison.OrdinalIgnoreCase) &&
+                            !string.Equals(matKhau, Convert.ToString(reader["MatKhauHoiVien"]), StringComparison.Ordinal)))
                         {
                             ShowError("Tên đăng nhập hoặc mật khẩu không đúng.");
                             return;
@@ -76,11 +84,11 @@ namespace n7_phonggym
                                          && Convert.ToBoolean(reader["TrangThai"]);
                         if (!trangThai)
                         {
-                            ShowError("Tài khoản đã bị khóa. Vui lòng liên hệ Admin.");
+                            ShowError("Tài khoản đã bị khóa. Vui lòng liên hệ phòng gym.");
                             return;
                         }
 
-                        // Lưu thông tin đăng nhập vào Session
+                        Session.Clear();
                         Session["ID_TK"] = reader["ID_TK"];
                         Session["TenDangNhap"] = reader["TenDangNhap"].ToString();
                         Session["VaiTro"] = reader["VaiTro"].ToString();
@@ -88,9 +96,9 @@ namespace n7_phonggym
                     }
                 }
             }
-            catch (Exception ex)
+            catch (SqlException)
             {
-                ShowError("Lỗi kết nối cơ sở dữ liệu: " + ex.Message);
+                ShowError("Hiện chưa thể đăng nhập. Vui lòng thử lại sau.");
                 return;
             }
 
@@ -107,8 +115,12 @@ namespace n7_phonggym
                 Response.Cookies.Add(new HttpCookie("RememberLogin") { Expires = DateTime.Now.AddDays(-1) });
             }
 
-            // ĐÚNG -> chuyển tới trang Tổng quan
-            Response.Redirect("WebForm1.aspx", false);
+            RedirectToHome();
+        }
+
+        private void RedirectToHome()
+        {
+            Response.Redirect(ResolveUrl(AccountSession.Home(Session)), false);
             Context.ApplicationInstance.CompleteRequest();
         }
 

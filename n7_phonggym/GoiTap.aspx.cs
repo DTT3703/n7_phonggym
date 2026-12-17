@@ -9,7 +9,7 @@ using System.Web.UI.WebControls;
 
 namespace n7_phonggym
 {
-    public partial class GoiTap : Page
+    public partial class GoiTap : StaffPage
     {
         // Thư mục lưu ảnh (tương đối so với thư mục gốc website)
         private const string ThuMucAnh = "Uploads/GoiTap/";

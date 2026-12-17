@@ -1,0 +1,41 @@
+<%@ Master Language="C#" CodeBehind="Member.Master.cs" Inherits="n7_phonggym.MemberLayout" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>N7 Fitness</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/Content/hoi-vien.css" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <header class="site-header">
+            <div class="page-width header-inner">
+                <a class="brand" href="HoiVien.aspx"><span class="brand-mark" aria-hidden="true"><i class="bi bi-activity"></i></span>N7 Fitness</a>
+                <nav class="site-nav" aria-label="Khu vực hội viên">
+                    <a href="HoiVien.aspx" aria-current='<%: CurrentLink("~/HoiVien.aspx") %>'>Tổng quan</a>
+                    <a href="GoiTapHoiVien.aspx" aria-current='<%: CurrentLink("~/GoiTapHoiVien.aspx") %>'>Gói tập</a>
+                    <a href="LichTapHoiVien.aspx" aria-current='<%: CurrentLink("~/LichTapHoiVien.aspx") %>'>Lịch tập</a>
+                    <a href="HoSoHoiVien.aspx" aria-current='<%: CurrentLink("~/HoSoHoiVien.aspx") %>'>Hồ sơ</a>
+                </nav>
+                <asp:LinkButton ID="Logout" runat="server" CssClass="logout" CausesValidation="false" OnClick="Logout_Click">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Đăng xuất
+                </asp:LinkButton>
+            </div>
+        </header>
+
+        <main class="page-width main-content">
+            <% if (DataLoaded) { %>
+                <asp:ContentPlaceHolder ID="MemberContent" runat="server" />
+            <% } else { %>
+                <section class="panel detail-panel" aria-labelledby="error-heading">
+                    <h1 id="error-heading">Khu vực hội viên</h1>
+                    <p role="alert">Chưa thể tải dữ liệu hội viên. Vui lòng thử lại sau.</p>
+                    <a class="hero-action" href='<%: Request.Path %>'>Tải lại</a>
+                </section>
+            <% } %>
+        </main>
+    </form>
+</body>
+</html>

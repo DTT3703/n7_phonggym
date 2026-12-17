@@ -64,6 +64,7 @@
     <Reference Include="System.EnterpriseServices" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="anh\hoi-vien-gym.jpg" />
     <Content Include="Caidathethong.aspx" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
@@ -83,7 +84,13 @@
     <Content Include="Content\bootstrap.rtl.min.css" />
     <Content Include="DangNhap.aspx" />
     <Content Include="GoiTap.aspx" />
+    <Content Include="GoiTapHoiVien.aspx" />
+    <Content Include="HoiVien.aspx" />
+    <Content Include="HoSoHoiVien.aspx" />
+    <Content Include="Content\hoi-vien.css" />
     <Content Include="LichTap.aspx" />
+    <Content Include="LichTapHoiVien.aspx" />
+    <Content Include="Member.Master" />
     <Content Include="Nhanvien.aspx" />
     <Content Include="QuanLyHoiVien.aspx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
@@ -93,10 +100,13 @@
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="SidebarAccount.ascx" />
+    <Content Include="TaiKhoanHoiVien.aspx" />
     <Content Include="Web.config" />
     <Content Include="WebForm1.aspx" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AccountSession.cs" />
+    <Compile Include="MemberPage.cs" />
     <Compile Include="Caidathethong.aspx.cs">
       <DependentUpon>Caidathethong.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -118,12 +128,32 @@
     <Compile Include="GoiTap.aspx.designer.cs">
       <DependentUpon>GoiTap.aspx</DependentUpon>
     </Compile>
+    <Compile Include="GoiTapHoiVien.aspx.cs">
+      <DependentUpon>GoiTapHoiVien.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="HoiVien.aspx.cs">
+      <DependentUpon>HoiVien.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="HoSoHoiVien.aspx.cs">
+      <DependentUpon>HoSoHoiVien.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="LichTap.aspx.cs">
       <DependentUpon>LichTap.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="LichTap.aspx.designer.cs">
       <DependentUpon>LichTap.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="LichTapHoiVien.aspx.cs">
+      <DependentUpon>LichTapHoiVien.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Member.Master.cs">
+      <DependentUpon>Member.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Nhanvien.aspx.cs">
       <DependentUpon>Nhanvien.aspx</DependentUpon>
@@ -143,6 +173,13 @@
     <Compile Include="SidebarAccount.ascx.cs">
       <DependentUpon>SidebarAccount.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="TaiKhoanHoiVien.aspx.cs">
+      <DependentUpon>TaiKhoanHoiVien.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="TaiKhoanHoiVien.aspx.designer.cs">
+      <DependentUpon>TaiKhoanHoiVien.aspx</DependentUpon>
     </Compile>
     <Compile Include="Site1.Master.cs">
       <DependentUpon>Site1.Master</DependentUpon>
@@ -191,9 +228,7 @@
       <DependentUpon>Web.config</DependentUpon>
     </None>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="anh\" />
-  </ItemGroup>
+  <ItemGroup />
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>

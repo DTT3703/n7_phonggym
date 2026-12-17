@@ -173,6 +173,10 @@
                                                     OnClientClick="return confirm('Bạn có chắc muốn xóa hội viên này?');">
                                                     <i class="bi bi-trash"></i> Xóa
                                                 </asp:LinkButton>
+                                                <asp:HyperLink ID="lnkTaiKhoan" runat="server"
+                                                    Visible='<%# IsAdminAccount %>'
+                                                    NavigateUrl='<%# Eval("ID_MHV", "~/TaiKhoanHoiVien.aspx?id={0}") %>'
+                                                    CssClass="btn btn-sm btn-outline-success ms-1">Tài khoản</asp:HyperLink>
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                     </Columns>

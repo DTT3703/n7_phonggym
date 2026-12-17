@@ -75,7 +75,7 @@
             <div class="login-header">
                 <i class="bi bi-activity"></i>
                 <h4 class="fw-bold mb-1">QUẢN LÝ PHÒNG GYM</h4>
-                <p class="small mb-0 opacity-75">Đăng nhập hệ thống quản trị</p>
+                <p class="small mb-0 opacity-75">Đăng nhập bằng tài khoản phòng gym</p>
             </div>
 
             <!-- Body Card -->
@@ -86,19 +86,19 @@
 
                 <!-- Tên đăng nhập -->
                 <div class="mb-3">
-                    <label class="form-label text-secondary fw-semibold small">Tên đăng nhập / Email</label>
+                    <asp:Label runat="server" AssociatedControlID="txtUsername" CssClass="form-label text-secondary fw-semibold small">Tên đăng nhập</asp:Label>
                     <div class="input-group">
                         <span class="input-group-text bg-light text-muted"><i class="bi bi-person"></i></span>
-                        <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" Placeholder="Nhập tên đăng nhập"></asp:TextBox>
+                        <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" MaxLength="50" autocomplete="username" Placeholder="Nhập tên đăng nhập"></asp:TextBox>
                     </div>
                 </div>
 
                 <!-- Mật khẩu -->
                 <div class="mb-3">
-                    <label class="form-label text-secondary fw-semibold small">Mật khẩu</label>
+                    <asp:Label runat="server" AssociatedControlID="txtPassword" CssClass="form-label text-secondary fw-semibold small">Mật khẩu</asp:Label>
                     <div class="input-group">
                         <span class="input-group-text bg-light text-muted"><i class="bi bi-lock"></i></span>
-                        <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" CssClass="form-control" Placeholder="Nhập mật khẩu"></asp:TextBox>
+                        <asp:TextBox ID="txtPassword" runat="server" TextMode="Password" ValidateRequestMode="Disabled" CssClass="form-control" MaxLength="128" autocomplete="current-password" Placeholder="Nhập mật khẩu"></asp:TextBox>
                     </div>
                 </div>
 
@@ -106,9 +106,8 @@
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <div class="form-check">
                         <asp:CheckBox ID="chkRemember" runat="server" CssClass="form-check-input" />
-                        <label class="form-check-label small text-secondary" for="chkRemember">Ghi nhớ đăng nhập</label>
+                        <label class="form-check-label small text-secondary" for="chkRemember">Ghi nhớ tên đăng nhập</label>
                     </div>
-                    <a href="#" class="small text-decoration-none text-success">Quên mật khẩu?</a>
                 </div>
 
                 <!-- Nút đăng nhập -->
@@ -116,7 +115,7 @@
 
                 <!-- Footer thông tin thêm -->
                 <div class="text-center mt-3">
-                    <p class="small text-muted mb-0">Chưa có tài khoản? <a href="#" class="text-success fw-bold text-decoration-none">Liên hệ Admin</a></p>
+                    <p class="small text-muted mb-0">Liên hệ lễ tân nếu bạn cần được cấp tài khoản.</p>
                 </div>
             </div>
         </div>
