@@ -1,141 +1,149 @@
 using System;
-using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
-using System.Web;
-using System.Web.Services;
+using System.Linq;
 
 namespace n7_phonggym
 {
-    public partial class WebForm1 : StaffPage
+    public partial class WebForm1 : GymAdminPage
     {
-        // Giá trị trạng thái - trùng với CHECK constraint của bảng LK_DANG_KY
-        private const string TT_HIEU_LUC = "Đang hiệu lực";
-        private const string TT_HET_HAN = "Hết hạn";
-        private const string TT_DA_HUY = "Đã hủy";
-        private const string TT_SAP_HET = "Sắp hết hạn";   // chỉ dùng để hiển thị
-        private const int NGAY_SAP_HET_HAN = 7;            // còn <= 7 ngày là "sắp hết hạn"
-        private const int SO_DONG_HIEN_THI = 10;
-
-        protected void Page_Load(object sender, EventArgs e)
+        protected DataTable Members, Plans, Registrations, Receipts;
+        protected decimal Cash, Transfers;
+        protected int ActiveMembers, Expiring, Sessions;
+        protected readonly string[] Labels = { "Đang hiệu lực", "Sắp hết hạn", "Hết hạn", "Đã hủy", "Sắp bắt đầu" };
+        protected int[] Counts;
+        protected readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
+        protected string Money(decimal amount) { return amount.ToString("#,##0.##", Vi) + " ₫"; }
+        protected string Initials(string name)
         {
+            var parts = name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            return string.Concat(parts.Skip(Math.Max(0, parts.Length - 2)).Select(s => s.Substring(0, 1))).ToUpper(Vi);
         }
 
-        // Lấy các đăng ký gói tập gần đây từ SQL cho bảng trên trang
-        [WebMethod(EnableSession = true)]
-        public static RegistrationList GetRecentRegistrations()
+        protected override void LoadContent()
         {
-            HttpContext context = HttpContext.Current;
-            if (context == null || !AccountSession.IsStaff(context.Session))
+            if (!IsPostBack) ViewState["requestId"] = Guid.NewGuid();
+            const string sql = @"
+SELECT ID_MHV, HoTen FROM dbo.HOI_VIEN ORDER BY HoTen, ID_MHV;
+SELECT c.ID_CTG, c.TenChiTietGoi, g.TenGoiTap, g.SoThang, g.MucGia,
+       c.SoLuongHVToiDa - (SELECT COUNT(*) FROM dbo.LK_DANG_KY d WHERE d.ID_CTG=c.ID_CTG
+       AND d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today
+       AND d.NgayKichHoat<=DATEADD(month,g.SoThang,@today)) AS ConCho
+FROM dbo.CHI_TIET_DANG_KI c JOIN dbo.GOI_TAP g ON g.ID_MGT=c.ID_MGT ORDER BY c.ID_CTG;
+SELECT d.ID_MHV, d.ID_CTG, h.HoTen, d.NgayKichHoat, d.NgayHetHan, g.TenGoiTap, c.TenChiTietGoi,
+    CASE WHEN d.TrangThai=N'Đã hủy' THEN 3
+         WHEN d.TrangThai=N'Hết hạn' OR d.NgayHetHan<@today THEN 2
+         WHEN d.NgayKichHoat>@today THEN 4
+         WHEN d.NgayHetHan<=DATEADD(day,@days,@today) THEN 1 ELSE 0 END AS State
+FROM dbo.LK_DANG_KY d JOIN dbo.HOI_VIEN h ON h.ID_MHV=d.ID_MHV
+JOIN dbo.CHI_TIET_DANG_KI c ON c.ID_CTG=d.ID_CTG JOIN dbo.GOI_TAP g ON g.ID_MGT=c.ID_MGT
+ORDER BY d.NgayKichHoat DESC, d.ID_MHV DESC, d.ID_CTG;
+SELECT p.ID, p.ID_MHV, h.HoTen, p.TenGoi, p.NgayThu, p.SoTien, p.HinhThuc, t.TenDangNhap
+FROM dbo.PHIEU_THU_GOI p JOIN dbo.HOI_VIEN h ON h.ID_MHV=p.ID_MHV
+JOIN dbo.TAI_KHOAN t ON t.ID_TK=p.ID_TK ORDER BY p.NgayThu DESC, p.ID DESC;
+SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today;";
+            var data = new DataSet();
+            using (var db = Connection())
+            using (var adapter = new SqlDataAdapter(sql, db))
             {
-                if (context != null)
-                    context.Response.StatusCode = 403;
-                return new RegistrationList { Ok = false, Message = "Bạn không có quyền xem dữ liệu quản trị." };
+                adapter.SelectCommand.Parameters.Add("@today", SqlDbType.Date).Value = Today;
+                adapter.SelectCommand.Parameters.Add("@days", SqlDbType.Int).Value = Gym["SoNgayNhac"];
+                adapter.Fill(data);
+            }
+            Members = data.Tables[0];
+            Plans = data.Tables[1];
+            Registrations = data.Tables[2];
+            Receipts = data.Tables[3];
+            Sessions = (int)data.Tables[4].Rows[0][0];
+            Counts = new int[Labels.Length];
+            foreach (DataRow row in Registrations.Rows) Counts[(int)row["State"]]++;
+            Expiring = Counts[1];
+            ActiveMembers = Registrations.AsEnumerable().Where(r => (int)r["State"] <= 1)
+                .Select(r => (int)r["ID_MHV"]).Distinct().Count();
+            var start = Today.AddDays(1 - Today.Day);
+            foreach (DataRow row in Receipts.Rows)
+            {
+                var date = (DateTime)row["NgayThu"];
+                if (date < start || date >= start.AddMonths(1)) continue;
+                if ((string)row["HinhThuc"] == "QR") Transfers += (decimal)row["SoTien"];
+                else Cash += (decimal)row["SoTien"];
+            }
+        }
+
+        protected void RegisterPlan(object sender, EventArgs e)
+        {
+            if (Gym == null) return;
+            int member, plan;
+            decimal amount;
+            string method = Request.Form["method"];
+            if (!int.TryParse(Request.Form["member"], out member) || !int.TryParse(Request.Form["plan"], out plan)
+                || !decimal.TryParse(Request.Form["amount"], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount)
+                || (method != "CASH" && method != "QR") || Request.Form["received"] != "yes")
+            {
+                ErrorMessage = "Chọn hội viên, gói tập và xác nhận đã nhận đủ tiền.";
+                return;
             }
 
-            RegistrationList result = new RegistrationList();
-            result.Rows = new List<RegRow>();
-
+            // The registration key is (member, class). Reuse expired rows and keep each receipt separately.
             const string sql = @"
-DECLARE @today date = CAST(GETDATE() AS date);
-SELECT TOP (@Top)
-    hv.ID_MHV,
-    hv.HoTen,
-    gt.TenGoiTap,
-    ct.TenChiTietGoi,
-    dk.NgayKichHoat,
-    dk.NgayHetHan,
-    DATEDIFF(DAY, @today, dk.NgayHetHan) AS ConNgay,
-    CASE
-        WHEN dk.TrangThai = @DaHuy THEN @DaHuy
-        WHEN dk.TrangThai = @HetHan OR dk.NgayHetHan < @today THEN @HetHan
-        WHEN dk.NgayHetHan <= DATEADD(DAY, @Canh, @today) THEN @SapHet
-        ELSE @HieuLuc
-    END AS TrangThaiHienThi
-FROM LK_DANG_KY dk
-JOIN HOI_VIEN hv ON hv.ID_MHV = dk.ID_MHV
-JOIN CHI_TIET_DANG_KI ct ON ct.ID_CTG = dk.ID_CTG
-JOIN GOI_TAP gt ON gt.ID_MGT = ct.ID_MGT
-ORDER BY dk.NgayKichHoat DESC, hv.ID_MHV DESC;";
-
+DECLARE @start date=CAST(GETDATE() AS date), @end date, @price decimal(12,2), @name nvarchar(100),
+        @visits int, @capacity int;
+IF EXISTS (SELECT 1 FROM dbo.PHIEU_THU_GOI WITH (UPDLOCK,HOLDLOCK) WHERE MaYeuCau=@request)
+    THROW 51000, N'Phiếu thu này đã được ghi nhận.', 1;
+IF @method='QR' AND NOT EXISTS (SELECT 1 FROM dbo.CAI_DAT_GYM WITH (HOLDLOCK)
+    WHERE ID=1 AND AnhQR IS NOT NULL AND PhienBan=@version)
+    THROW 51000, N'Mã QR chưa được thiết lập hoặc đã thay đổi. Hãy kiểm tra lại.', 1;
+SELECT @end=DATEADD(month,g.SoThang,@start), @price=g.MucGia, @name=g.TenGoiTap,
+       @visits=g.SoLuotPT+g.SoLuotTuDo, @capacity=c.SoLuongHVToiDa
+FROM dbo.CHI_TIET_DANG_KI c WITH (UPDLOCK,HOLDLOCK)
+JOIN dbo.GOI_TAP g WITH (HOLDLOCK) ON g.ID_MGT=c.ID_MGT WHERE c.ID_CTG=@plan;
+IF @price IS NULL OR @amount<>@price OR NOT EXISTS (SELECT 1 FROM dbo.HOI_VIEN WITH (HOLDLOCK) WHERE ID_MHV=@member)
+    THROW 51000, N'Hội viên hoặc gói tập đã thay đổi. Hãy kiểm tra lại.', 1;
+IF EXISTS (SELECT 1 FROM dbo.LK_DANG_KY WITH (UPDLOCK,HOLDLOCK) WHERE ID_MHV=@member
+    AND ID_CTG=@plan AND TrangThai=N'Đang hiệu lực' AND NgayHetHan>=@start)
+    THROW 51000, N'Hội viên đã có đăng ký còn hạn hoặc sắp bắt đầu cho gói này.', 1;
+IF (SELECT COUNT(*) FROM dbo.LK_DANG_KY WITH (UPDLOCK,HOLDLOCK) WHERE ID_CTG=@plan
+    AND TrangThai=N'Đang hiệu lực' AND NgayHetHan>=@start AND NgayKichHoat<=@end)>=@capacity
+    THROW 51000, N'Ca tập đã đủ số lượng hội viên.', 1;
+UPDATE dbo.LK_DANG_KY SET NgayKichHoat=@start, NgayHetHan=@end, SoLuotConLai=@visits,
+    TrangThai=N'Đang hiệu lực' WHERE ID_MHV=@member AND ID_CTG=@plan;
+IF @@ROWCOUNT=0
+    INSERT dbo.LK_DANG_KY (ID_MHV,ID_CTG,NgayKichHoat,NgayHetHan,SoLuotConLai,TrangThai)
+    VALUES (@member,@plan,@start,@end,@visits,N'Đang hiệu lực');
+INSERT dbo.PHIEU_THU_GOI (MaYeuCau,ID_MHV,ID_CTG,ID_TK,TenGoi,NgayKichHoat,NgayHetHan,SoTien,HinhThuc)
+VALUES (@request,@member,@plan,@staff,@name,@start,@end,@price,@method);";
             try
             {
-                using (SqlConnection conn = OpenConnection())
+                using (var db = Connection())
                 {
-                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    db.Open();
+                    using (var transaction = db.BeginTransaction())
+                    using (var cmd = new SqlCommand(sql, db, transaction))
                     {
-                        cmd.Parameters.Add("@Top", SqlDbType.Int).Value = SO_DONG_HIEN_THI;
-                        cmd.Parameters.Add("@HieuLuc", SqlDbType.NVarChar, 30).Value = TT_HIEU_LUC;
-                        cmd.Parameters.Add("@HetHan", SqlDbType.NVarChar, 30).Value = TT_HET_HAN;
-                        cmd.Parameters.Add("@DaHuy", SqlDbType.NVarChar, 30).Value = TT_DA_HUY;
-                        cmd.Parameters.Add("@SapHet", SqlDbType.NVarChar, 30).Value = TT_SAP_HET;
-                        cmd.Parameters.Add("@Canh", SqlDbType.Int).Value = NGAY_SAP_HET_HAN;
-
-                        using (SqlDataReader rd = cmd.ExecuteReader())
-                        {
-                            while (rd.Read())
-                            {
-                                RegRow r = new RegRow();
-                                r.MaHV = "HV" + rd.GetInt32(0).ToString(CultureInfo.InvariantCulture);
-                                r.HoTen = rd.GetString(1);
-                                r.TenGoi = rd.GetString(2);
-                                r.TenChiTiet = rd.GetString(3);
-                                r.NgayKichHoat = rd.GetDateTime(4).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-                                r.NgayHetHan = rd.GetDateTime(5).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-                                r.ConNgay = rd.GetInt32(6);
-                                r.TrangThai = rd.GetString(7);
-                                result.Rows.Add(r);
-                            }
-                        }
-                    }
-
-                    using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM LK_DANG_KY", conn))
-                    {
-                        result.Total = Convert.ToInt32(cmd.ExecuteScalar());
+                        cmd.Parameters.AddWithValue("@request", (Guid)ViewState["requestId"]);
+                        cmd.Parameters.AddWithValue("@staff", (int)Session["ID_TK"]);
+                        cmd.Parameters.AddWithValue("@member", member);
+                        cmd.Parameters.AddWithValue("@plan", plan);
+                        cmd.Parameters.AddWithValue("@amount", amount);
+                        cmd.Parameters.Add("@method", SqlDbType.VarChar, 4).Value = method;
+                        cmd.Parameters.Add("@version", SqlDbType.Timestamp).Value = Version;
+                        cmd.ExecuteNonQuery();
+                        transaction.Commit();
                     }
                 }
-                result.Ok = true;
+                Saved("Đã kích hoạt gói và ghi nhận " + Money(amount) + (method == "QR" ? " qua QR." : " tiền mặt."));
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                result.Ok = false;
-                result.Message = "Không đọc được CSDL: " + ex.Message;
+                if (ex.Number == 51000)
+                {
+                    ErrorMessage = ex.Message;
+                    ViewState["version"] = Gym["PhienBan"];
+                    ViewState["requestId"] = Guid.NewGuid();
+                }
+                else ReportDatabaseError(ex);
             }
-            return result;
         }
-
-        private static SqlConnection OpenConnection()
-        {
-            // Ưu tiên chuỗi kết nối tên "n7_phongGym" trong Web.config, nếu không có thì dùng mặc định
-            ConnectionStringSettings cs = ConfigurationManager.ConnectionStrings["n7_phongGym"];
-            string str = (cs != null)
-                ? cs.ConnectionString
-                : @"Data Source=.\SQLEXPRESS;Initial Catalog=n7_phongGym;Integrated Security=True";
-            SqlConnection conn = new SqlConnection(str);
-            conn.Open();
-            return conn;
-        }
-    }
-
-    public class RegistrationList
-    {
-        public bool Ok { get; set; }
-        public string Message { get; set; }
-        public int Total { get; set; }
-        public List<RegRow> Rows { get; set; }
-    }
-
-    public class RegRow
-    {
-        public string MaHV { get; set; }
-        public string HoTen { get; set; }
-        public string TenGoi { get; set; }
-        public string TenChiTiet { get; set; }
-        public string NgayKichHoat { get; set; }
-        public string NgayHetHan { get; set; }
-        public int ConNgay { get; set; }
-        public string TrangThai { get; set; }
     }
 }

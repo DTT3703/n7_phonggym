@@ -47,7 +47,7 @@ namespace n7_phonggym
             if (!AccountSession.IsStaff(Session))
                 Response.Redirect(ResolveUrl(AccountSession.LoginPage));
             if (RequiresAdmin && !IsAdminAccount)
-                throw new HttpException(403, "Bạn không có quyền cấp tài khoản hội viên.");
+                throw new HttpException(403, "Chỉ quản trị viên được truy cập chức năng này.");
 
             ViewStateUserKey = Session.SessionID;
             base.OnPreInit(e);

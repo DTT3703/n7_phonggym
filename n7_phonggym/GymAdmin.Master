@@ -1,0 +1,59 @@
+<%@ Master Language="C#" %>
+<%@ Register Src="~/SidebarAccount.ascx" TagPrefix="gym" TagName="SidebarAccount" %>
+<%@ Import Namespace="n7_phonggym" %>
+<script runat="server">
+    protected GymAdminPage Admin { get { return (GymAdminPage)Page; } }
+</script>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title></title>
+    <link href="Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="Content/gym-admin.css" rel="stylesheet" />
+</head>
+<body>
+<form runat="server" id="adminForm" enctype="multipart/form-data">
+    <aside id="side">
+        <div class="brand">
+            <% if (Admin.Gym != null && !Admin.Gym.IsNull("Logo")) { %>
+                <img src="<%= Admin.ImageUrl("Logo") %>" alt="" />
+            <% } else { %>
+                <b><svg><use href="Content/gym.svg#gym"/></svg></b>
+            <% } %>
+            <div><strong><%: Admin.Gym == null ? "N7" : Admin.Field("TenGym") %></strong><small>QUẢN LÝ PHÒNG GYM</small></div>
+        </div>
+        <nav aria-label="Menu chính">
+            <a class="<%= Page is WebForm1 ? "current" : "" %>" href="WebForm1.aspx"><svg><use href="Content/gym.svg#grid"/></svg>Tổng quan</a>
+            <a href="QuanLyHoiVien.aspx"><svg><use href="Content/gym.svg#people"/></svg>Quản lý hội viên</a>
+            <a href="GoiTap.aspx"><svg><use href="Content/gym.svg#box"/></svg>Gói tập &amp; Dịch vụ</a>
+            <a href="LichTap.aspx"><svg><use href="Content/gym.svg#calendar"/></svg>Lịch tập &amp; PT</a>
+            <a href="Nhanvien.aspx"><svg><use href="Content/gym.svg#id"/></svg>Nhân viên</a>
+            <% if (AccountSession.IsAdmin(Session)) { %>
+            <a class="<%= Page is CaiDatHeThong ? "current" : "" %>" href="Caidathethong.aspx"><svg><use href="Content/gym.svg#settings"/></svg>Cài đặt hệ thống</a>
+            <% } %>
+        </nav>
+        <gym:SidebarAccount runat="server" ID="account" />
+    </aside>
+    <div id="shade" hidden></div>
+    <div class="workspace">
+        <header>
+            <button type="button" class="plain menu" aria-label="Mở trình đơn" aria-controls="side" aria-expanded="false"><svg><use href="Content/gym.svg#menu"/></svg></button>
+            <h1><%: Page.Title %></h1>
+            <% if (Admin.Gym != null) { %>
+            <span class="hours" title="<%: Admin.Field("DiaChi") %>"><svg><use href="Content/gym.svg#clock"/></svg><%: Admin.OpeningStatus %></span>
+            <span class="today"><svg><use href="Content/gym.svg#calendar"/></svg><%: Admin.Today.ToString("dd/MM/yyyy") %></span>
+            <% } %>
+        </header>
+        <main>
+            <% if (Admin.ErrorMessage != null) { %><p role="alert" class="alert alert-danger"><%: Admin.ErrorMessage %></p><% } %>
+            <% if (Admin.Notice != null) { %><p role="status" class="alert alert-success"><%: Admin.Notice %></p><% } %>
+            <% if (Admin.Gym != null) { %><asp:ContentPlaceHolder ID="Body" runat="server" /><% } %>
+        </main>
+    </div>
+</form>
+<script src="Scripts/bootstrap.bundle.min.js"></script>
+<script src="Scripts/gym-admin.js"></script>
+</body>
+</html>

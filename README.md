@@ -24,8 +24,8 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
 
 ## 🔐 3. Phân Quyền Hệ Thống (Access Levels)
 
-1. **Chủ sở hữu / Admin hệ thống (Full Access):** Quản lý toàn bộ hệ thống, chi nhánh, nhân sự, cấu hình tham số và phê duyệt chính sách.
-2. **Quản lý Chi nhánh (Branch Manager):** Quản lý nhân viên, hội viên, doanh thu chi nhánh và thiết bị.
+1. **Chủ sở hữu / Admin hệ thống** quản lý một phòng gym, nhân sự và cài đặt hệ thống, bao gồm ảnh QR nhận tiền.
+2. **Quản lý phòng gym** theo dõi nhân viên, hội viên, doanh thu và thiết bị.
 3. **Nhân viên Lễ tân (Receptionist):** Check-in/out khách hàng, đăng ký gói tập, quản lý tủ đồ (Locker), bán lẻ dịch vụ/sản phẩm bổ sung.
 4. **Huấn luyện viên cá nhân (PT):** Quản lý lịch tập 1-on-1, theo dõi chỉ số cơ thể (InBody), xây dựng giáo án, check-in ca dạy.
 5. **Nhân viên Kỹ thuật & Bảo trì:** Quản lý máy móc, cơ sở vật chất, lên lịch bảo dưỡng và cập nhật trạng thái thiết bị.
@@ -110,6 +110,15 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
    ```bash
    git clone https://github.com/DTT3703/n7_phonggym.git
    ```
+
+### Tổng quan và Cài đặt hệ thống
+
+1. Giữ nguyên `n7_phonggym.sql`. Sau khi tạo cơ sở dữ liệu gốc, chọn đúng database trong `GymConnectionString` và chạy [script bổ sung](database/02-tong-quan-cai-dat.sql). Nếu đã có database, chỉ chạy script bổ sung. Hai bảng mới là `CAI_DAT_GYM` và `PHIEU_THU_GOI`. Chạy lại script sẽ giữ dữ liệu đã lưu.
+2. Mở `n7_phonggym.sln` bằng Visual Studio, khôi phục NuGet, chạy IIS Express và đăng nhập bằng Admin. Vào **Cài đặt hệ thống** để lưu thông tin, giờ hoạt động, ngày nghỉ, số ngày cảnh báo và ảnh QR của ngân hàng. Quét thử ảnh và đối chiếu thông tin người nhận trước khi dùng.
+3. Vào **Tổng quan → Đăng ký gói tập**. Chọn hội viên và ca tập đã có trong `CHI_TIET_DANG_KI`. Nếu là khách mới, tạo hồ sơ trong **Quản lý hội viên** trước. Chọn tiền mặt hoặc chuyển khoản QR. Khi chưa có ảnh, hệ thống chỉ cho chọn tiền mặt.
+4. Kiểm tra tiền mặt hoặc báo có của ngân hàng rồi xác nhận đã nhận đủ tiền. Hệ thống ghi phiếu thu và kích hoạt gói trong cùng một giao dịch. QR là ảnh tĩnh, không có kết nối xác nhận tự động với ngân hàng.
+
+Gói bắt đầu vào ngày thu, hết hạn vào ngày tương ứng sau số tháng của gói. Số lượt ban đầu bằng lượt PT cộng lượt tự do. Khi đăng ký lại cùng ca sau khi hết hạn hoặc hủy, bản ghi đăng ký được cập nhật theo khóa hội viên và ca tập. Các phiếu thu trước đó vẫn được giữ. Biểu đồ gói tập tính lần kích hoạt gần nhất trên mỗi bản ghi. Doanh thu chỉ tính phiếu thu đã xác nhận, không suy ra từ giá các gói cũ.
 
 ### Tài khoản hội viên
 

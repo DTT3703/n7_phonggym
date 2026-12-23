@@ -4,7 +4,7 @@
     <% if (Session["ID_TK"] != null) { %>
         <div class="dropup">
             <button type="button" class="btn btn-link text-white text-decoration-none w-100 fw-semibold dropdown-toggle"
-                id="sidebarAccountToggle" data-bs-toggle="dropdown" aria-expanded="false">Admin</button>
+                id="sidebarAccountToggle" data-bs-toggle="dropdown" aria-expanded="false"><%: Session["TenDangNhap"] %> · <%: Session["VaiTro"] %></button>
             <ul class="dropdown-menu w-100" aria-labelledby="sidebarAccountToggle">
                 <li>
                     <asp:LinkButton ID="LogoutButton" runat="server" CssClass="dropdown-item" CausesValidation="false" OnClick="LogoutButton_Click">

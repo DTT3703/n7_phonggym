@@ -105,6 +105,11 @@
     <Content Include="WebForm1.aspx" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="GymAdmin.Master" />
+    <Content Include="Content\gym-admin.css" />
+    <Content Include="Content\gym.svg" />
+    <Content Include="Scripts\gym-admin.js" />
+    <Compile Include="GymAdminPage.cs" />
     <Compile Include="AccountSession.cs" />
     <Compile Include="MemberPage.cs" />
     <Compile Include="Caidathethong.aspx.cs">
