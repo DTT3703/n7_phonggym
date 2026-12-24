@@ -1,5 +1,5 @@
 <%@ Page Language="C#" AutoEventWireup="true" CodeBehind="NhanVien.aspx.cs" Inherits="n7_phonggym.NhanVien" %>
-<%@ Register Src="~/SidebarAccount.ascx" TagPrefix="gym" TagName="SidebarAccount" %>
+<%@ Register Src="~/AdminSidebar.ascx" TagPrefix="gym" TagName="AdminSidebar" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="vi">
@@ -8,21 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quản Lý Nhân Viên & PT | N7</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="Content/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
-        :root {
-            --sidebar-bg: var(--brand);
-            --sidebar-hover: var(--brand-hover);
-            --sidebar-active: var(--brand-selected);
-        }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--brand-page); }
-        .sidebar { width: 250px; background-color: var(--sidebar-bg); min-height: 100vh; color: #fff; }
-        .sidebar .brand-title { font-size: 1.25rem; font-weight: bold; padding: 20px 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-        .sidebar .nav-link { color: rgba(255, 255, 255, 0.85); padding: 12px 20px; margin: 4px 10px; border-radius: 6px; font-weight: 500; }
-        .sidebar .nav-link:hover { color: #fff; background-color: var(--sidebar-hover); }
-        .sidebar .nav-link.active { color: var(--brand-ink); background-color: var(--sidebar-active); }
         .top-header { background-color: #fff; padding: 15px 30px; border-bottom: 1px solid #e9ecef; }
         .main-content { padding: 30px; }
         footer.main-footer { text-align: center; padding: 15px; color: #6c757d; font-size: 0.875rem; margin-top: auto; }
@@ -33,43 +23,19 @@
         .pager-grid span { background: var(--brand-selected); color: var(--brand-ink); font-weight: 700; }
     </style>
     <link rel="stylesheet" href="Content/gym-theme.css" />
+    <link rel="stylesheet" href="Content/gym-navigation.css" />
     <link rel="icon" type="image/png" href="Content/gym-logo.png" />
 </head>
 <body>
     <form id="form1" runat="server">
-        <div class="d-flex">
-            <!-- Sidebar Navigation -->
-            <nav class="sidebar d-flex flex-column flex-shrink-0">
-                <div class="brand-title">
-                    <img class="gym-logo me-2" src="Content/gym-logo.png" alt="" /><span class="d-inline-flex flex-column align-middle"><strong>N7</strong><small>QUẢN LÝ PHÒNG GYM</small></span>
-                </div>
-                <ul class="nav nav-pills flex-column mb-auto mt-2">
-                    <li class="nav-item">
-                        <a href="WebForm1.aspx" class="nav-link"><i class="bi bi-speedometer2 me-2"></i>Tổng quan</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="QuanLyHoiVien.aspx" class="nav-link"><i class="bi bi-people me-2"></i>Quản lý hội viên</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="GoiTap.aspx" class="nav-link"><i class="bi bi-box-seam me-2"></i>Gói tập & Dịch vụ</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="LichTap.aspx" class="nav-link"><i class="bi bi-calendar-week me-2"></i>Lịch tập & PT</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="NhanVien.aspx" class="nav-link active"><i class="bi bi-person-badge me-2"></i>Nhân viên</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="CaiDatHeThong.aspx" class="nav-link"><i class="bi bi-gear me-2"></i>Cài đặt hệ thống</a>
-                    </li>
-                </ul>
-                <gym:SidebarAccount ID="SidebarAccountMenu" runat="server" />
-            </nav>
+        <div>
+            <gym:AdminSidebar ID="AdminSidebar" runat="server" />
 
             <!-- Main Content Container -->
-            <div class="w-100 d-flex flex-column min-vh-100">
-                <header class="top-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0 fw-bold">Quản Lý Nhân Viên & Huấn Luyện Viên (PT)</h5>
+            <div class="workspace d-flex flex-column min-vh-100">
+                <header class="top-header d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="gym-menu" aria-label="Mở trình đơn" aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="Content/gym.svg#menu"/></svg></button>
+                    <h5 class="mb-0 fw-bold me-auto">Quản Lý Nhân Viên & Huấn Luyện Viên (PT)</h5>
                     <span class="text-muted small"><i class="bi bi-clock me-1"></i><%= DateTime.Now.ToString("dd/MM/yyyy HH:mm") %></span>
                 </header>
 
@@ -282,7 +248,7 @@
         </div>
     </form>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="Scripts/bootstrap.bundle.min.js"></script>
     <script>
         // Tìm theo hậu tố ID để không phụ thuộc cách ASP.NET sinh ClientID
         function getEl(suffix) {

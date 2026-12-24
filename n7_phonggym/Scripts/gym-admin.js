@@ -1,16 +1,6 @@
 (() => {
     'use strict';
     const $ = id => document.getElementById(id);
-    const menu = document.querySelector('.menu');
-    function toggleMenu(open) {
-        $('side').classList.toggle('open', open);
-        $('shade').hidden = !open;
-        menu.setAttribute('aria-expanded', open);
-    }
-    menu.onclick = () => toggleMenu(true);
-    $('shade').onclick = () => toggleMenu(false);
-    document.addEventListener('keydown', event => { if (event.key === 'Escape') toggleMenu(false); });
-
     if ($('holidays')) {
         $('addDay').onclick = () => {
             $('holidays').append($('dayTemplate').content.cloneNode(true));

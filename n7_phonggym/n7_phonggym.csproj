@@ -102,6 +102,7 @@
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="SidebarAccount.ascx" />
+    <Content Include="AdminSidebar.ascx" />
     <Content Include="TaiKhoanHoiVien.aspx" />
     <Content Include="Web.config" />
     <Content Include="WebForm1.aspx" />
@@ -109,8 +110,10 @@
   <ItemGroup>
     <Content Include="GymAdmin.Master" />
     <Content Include="Content\gym-admin.css" />
+    <Content Include="Content\gym-navigation.css" />
     <Content Include="Content\gym.svg" />
     <Content Include="Scripts\gym-admin.js" />
+    <Content Include="Scripts\gym-navigation.js" />
     <Compile Include="GymAdminPage.cs" />
     <Compile Include="AccountSession.cs" />
     <Compile Include="MemberPage.cs" />

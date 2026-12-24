@@ -1,5 +1,5 @@
 <%@ Master Language="C#" %>
-<%@ Register Src="~/SidebarAccount.ascx" TagPrefix="gym" TagName="SidebarAccount" %>
+<%@ Register Src="~/AdminSidebar.ascx" TagPrefix="gym" TagName="AdminSidebar" %>
 <%@ Import Namespace="n7_phonggym" %>
 <script runat="server">
     protected GymAdminPage Admin { get { return (GymAdminPage)Page; } }
@@ -13,35 +13,15 @@
     <link href="Content/bootstrap.min.css" rel="stylesheet" />
     <link href="Content/gym-theme.css" rel="stylesheet" />
     <link href="Content/gym-admin.css" rel="stylesheet" />
+    <link href="Content/gym-navigation.css" rel="stylesheet" />
     <link rel="icon" type="image/png" href="Content/gym-logo.png" />
 </head>
 <body>
 <form runat="server" id="adminForm" enctype="multipart/form-data">
-    <aside id="side">
-        <div class="brand">
-            <% if (Admin.Gym != null && !Admin.Gym.IsNull("Logo")) { %>
-                <img class="gym-logo gym-logo-uploaded" src="<%= Admin.ImageUrl("Logo") %>" alt="" />
-            <% } else { %>
-                <img class="gym-logo" src="Content/gym-logo.png" alt="" />
-            <% } %>
-            <div><strong><%: Admin.Gym == null ? "N7" : Admin.Field("TenGym") %></strong><small>QUẢN LÝ PHÒNG GYM</small></div>
-        </div>
-        <nav aria-label="Menu chính">
-            <a class="<%= Page is WebForm1 ? "current" : "" %>" href="WebForm1.aspx"><svg><use href="Content/gym.svg#grid"/></svg>Tổng quan</a>
-            <a href="QuanLyHoiVien.aspx"><svg><use href="Content/gym.svg#people"/></svg>Quản lý hội viên</a>
-            <a href="GoiTap.aspx"><svg><use href="Content/gym.svg#box"/></svg>Gói tập &amp; Dịch vụ</a>
-            <a href="LichTap.aspx"><svg><use href="Content/gym.svg#calendar"/></svg>Lịch tập &amp; PT</a>
-            <a href="Nhanvien.aspx"><svg><use href="Content/gym.svg#id"/></svg>Nhân viên</a>
-            <% if (AccountSession.IsAdmin(Session)) { %>
-            <a class="<%= Page is CaiDatHeThong ? "current" : "" %>" href="Caidathethong.aspx"><svg><use href="Content/gym.svg#settings"/></svg>Cài đặt hệ thống</a>
-            <% } %>
-        </nav>
-        <gym:SidebarAccount runat="server" ID="account" />
-    </aside>
-    <div id="shade" hidden></div>
+    <gym:AdminSidebar ID="AdminSidebar" runat="server" />
     <div class="workspace">
         <header>
-            <button type="button" class="plain menu" aria-label="Mở trình đơn" aria-controls="side" aria-expanded="false"><svg><use href="Content/gym.svg#menu"/></svg></button>
+            <button type="button" class="gym-menu" aria-label="Mở trình đơn" aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="Content/gym.svg#menu"/></svg></button>
             <h1><%: Page.Title %></h1>
             <% if (Admin.Gym != null) { %>
             <span class="hours" title="<%: Admin.Field("DiaChi") %>"><svg><use href="Content/gym.svg#clock"/></svg><%: Admin.OpeningStatus %></span>
