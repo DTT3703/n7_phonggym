@@ -111,10 +111,14 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
    git clone https://github.com/DTT3703/n7_phonggym.git
    ```
 
+2. Trong SQL Server Management Studio, kết nối đến SQL Server của dự án (mặc định `.\SQLEXPRESS`). Mở [n7_phonggym.sql](n7_phonggym.sql) ở thư mục gốc và nhấn **F5** để chạy toàn bộ tệp. Đây là tệp SQL duy nhất cho cả cài mới và cập nhật.
+3. Chờ thông báo thành công. Khi cài mới, script tạo `n7_phongGym` và nạp dữ liệu ban đầu. Nếu đã chạy bản cũ, chạy lại tệp này trên cùng máy chủ để bổ sung tài khoản hội viên, cài đặt và phiếu thu. Không cần xóa database.
+4. Kiểm tra `GymConnectionString` trong `n7_phonggym/Web.config` trỏ đến đúng máy chủ và database `n7_phongGym`. Mở `n7_phonggym.sln` bằng Visual Studio, khôi phục NuGet và chạy IIS Express.
+
 ### Tổng quan và Cài đặt hệ thống
 
-1. Giữ nguyên `n7_phonggym.sql`. Sau khi tạo cơ sở dữ liệu gốc, chọn đúng database trong `GymConnectionString` và chạy [script bổ sung](database/02-tong-quan-cai-dat.sql). Nếu đã có database, chỉ chạy script bổ sung. Hai bảng mới là `CAI_DAT_GYM` và `PHIEU_THU_GOI`. Chạy lại script sẽ giữ dữ liệu đã lưu.
-2. Mở `n7_phonggym.sln` bằng Visual Studio, khôi phục NuGet, chạy IIS Express và đăng nhập bằng Admin. Vào **Cài đặt hệ thống** để lưu thông tin, giờ hoạt động, ngày nghỉ, số ngày cảnh báo và ảnh QR của ngân hàng. Quét thử ảnh và đối chiếu thông tin người nhận trước khi dùng.
+1. Đăng nhập bằng Admin để truy cập cả **Tổng quan** và **Cài đặt hệ thống**.
+2. Vào **Cài đặt hệ thống** để lưu thông tin, giờ hoạt động, ngày nghỉ, số ngày cảnh báo và ảnh QR của ngân hàng. Quét thử ảnh và đối chiếu thông tin người nhận trước khi dùng.
 3. Vào **Tổng quan → Đăng ký gói tập**. Chọn hội viên và ca tập đã có trong `CHI_TIET_DANG_KI`. Nếu là khách mới, tạo hồ sơ trong **Quản lý hội viên** trước. Chọn tiền mặt hoặc chuyển khoản QR. Khi chưa có ảnh, hệ thống chỉ cho chọn tiền mặt.
 4. Kiểm tra tiền mặt hoặc báo có của ngân hàng rồi xác nhận đã nhận đủ tiền. Hệ thống ghi phiếu thu và kích hoạt gói trong cùng một giao dịch. QR là ảnh tĩnh, không có kết nối xác nhận tự động với ngân hàng.
 
@@ -122,6 +126,5 @@ Gói bắt đầu vào ngày thu, hết hạn vào ngày tương ứng sau số 
 
 ### Tài khoản hội viên
 
-- Nếu đã có cơ sở dữ liệu `n7_phongGym`, chạy [script cập nhật](database/01-tai-khoan-hoi-vien.sql) trên cơ sở dữ liệu mà `GymConnectionString` trỏ tới. Bản cài mới dùng schema trong [n7_phonggym.sql](n7_phonggym.sql).
 - Đăng nhập bằng Admin, mở **Hội viên**, chọn **Tài khoản** trên dòng hội viên rồi cấp tên đăng nhập và mật khẩu ban đầu.
 - Hội viên đăng nhập tại `DangNhap.aspx` để xem hồ sơ, gói đã đăng ký, lượt còn lại và lịch tập theo gói.

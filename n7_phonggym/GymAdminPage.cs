@@ -64,7 +64,7 @@ namespace n7_phonggym
         {
             System.Diagnostics.Trace.TraceError(ex.ToString());
             ErrorMessage = ex.Number == 208
-                ? "Thiếu bảng dữ liệu. Hãy chạy database/02-tong-quan-cai-dat.sql trên cơ sở dữ liệu của dự án."
+                ? "Thiếu bảng dữ liệu. Hãy chạy toàn bộ n7_phonggym.sql trên máy chủ SQL được cấu hình trong Web.config."
                 : "Không thể xử lý dữ liệu. Hãy kiểm tra kết nối SQL Server và thử lại.";
         }
 
