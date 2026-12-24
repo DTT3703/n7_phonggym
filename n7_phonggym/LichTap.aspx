@@ -13,13 +13,13 @@
 
     <style>
         :root {
-            --sidebar-bg: #10854d;
-            --sidebar-hover: #0c6b3e;
-            --sidebar-active: #0d6efd;
+            --sidebar-bg: var(--brand);
+            --sidebar-hover: var(--brand-hover);
+            --sidebar-active: var(--brand-selected);
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
+            background-color: var(--brand-page);
         }
         .sidebar {
             width: 250px;
@@ -45,7 +45,7 @@
             background-color: var(--sidebar-hover);
         }
         .sidebar .nav-link.active {
-            color: #fff;
+            color: var(--brand-ink);
             background-color: var(--sidebar-active);
         }
         .top-header {
@@ -81,6 +81,7 @@
             font-size: 1.4rem;
         }
     </style>
+    <link rel="stylesheet" href="Content/gym-theme.css" />
 </head>
 <body>
     <form id="form1" runat="server">
@@ -144,7 +145,7 @@
                         <div class="col-md-3 col-sm-6">
                             <div class="card stat-card shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center">
-                                    <div class="stat-icon bg-success bg-opacity-10 text-success me-3">
+                                    <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
                                         <i class="bi bi-person-workspace"></i>
                                     </div>
                                     <div>
@@ -201,7 +202,7 @@
                                 <div class="col-md-3 d-flex gap-2 justify-content-md-end mt-3 mt-md-0">
                                     <asp:Button ID="btnSearch" runat="server" Text="Lọc" CssClass="btn btn-outline-primary" OnClick="btnSearch_Click" />
                                     <asp:Button ID="btnReset" runat="server" Text="Tất cả" CssClass="btn btn-outline-secondary" OnClick="btnReset_Click" />
-                                    <button type="button" class="btn btn-success text-nowrap" onclick="moFormThem(); return false;">
+                                    <button type="button" class="btn btn-primary text-nowrap" onclick="moFormThem(); return false;">
                                         <i class="bi bi-plus-circle me-1"></i> Đặt Lịch Mới
                                     </button>
                                 </div>
@@ -213,7 +214,7 @@
                     <div class="card shadow-sm">
                         <div class="card-header bg-white py-3">
                             <h6 class="card-title mb-0 fw-bold">
-                                <i class="bi bi-calendar-check me-2 text-success"></i>Danh Sách Buổi Tập & Phân Công PT
+                                <i class="bi bi-calendar-check me-2 text-primary"></i>Danh Sách Buổi Tập & Phân Công PT
                             </h6>
                         </div>
                         <div class="card-body p-0">
@@ -356,7 +357,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <asp:Button ID="btnSaveLichTap" runat="server" Text="Lưu Lịch Tập" CssClass="btn btn-success" OnClick="btnSaveLichTap_Click" />
+                        <asp:Button ID="btnSaveLichTap" runat="server" Text="Lưu Lịch Tập" CssClass="btn btn-primary" OnClick="btnSaveLichTap_Click" />
                     </div>
                 </div>
             </div>

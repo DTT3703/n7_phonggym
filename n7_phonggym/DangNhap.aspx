@@ -11,15 +11,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="Content/gym-theme.css" rel="stylesheet" />
 
     <style>
-        :root {
-            --primary-color: #10854d;
-            --primary-hover: #0c6b3e;
-        }
-
         body {
-            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            background: linear-gradient(135deg, var(--brand-page), var(--brand-selected));
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -37,7 +33,7 @@
         }
 
         .login-header {
-            background-color: var(--primary-color);
+            background-color: var(--brand);
             color: #ffffff;
             padding: 30px 20px;
             text-align: center;
@@ -49,7 +45,7 @@
         }
 
         .btn-custom {
-            background-color: var(--primary-color);
+            background-color: var(--brand);
             color: #ffffff;
             font-weight: 600;
             padding: 10px;
@@ -58,13 +54,15 @@
         }
 
         .btn-custom:hover {
-            background-color: var(--primary-hover);
+            background-color: var(--brand-hover);
             color: #ffffff;
         }
 
-        .form-control:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.25rem rgba(16, 133, 77, 0.25);
+        .btn-custom:focus-visible {
+            color: #fff;
+            background-color: var(--brand-hover);
+            outline: 2px solid var(--brand-ink);
+            outline-offset: 2px;
         }
     </style>
 </head>

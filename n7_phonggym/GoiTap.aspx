@@ -14,15 +14,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
+
         :root {
-            --sidebar-bg: #10854d;
-            --sidebar-hover: #0c6b3e;
-            --sidebar-active: #0d6efd;
+            --sidebar-bg: var(--brand);
+            --sidebar-hover: var(--brand-hover);
+            --sidebar-active: var(--brand-selected);
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
+            background-color: var(--brand-page);
         }
 
         .sidebar {
@@ -53,7 +54,7 @@
         }
 
         .sidebar .nav-link.active {
-            color: #fff;
+            color: var(--brand-ink);
             background-color: var(--sidebar-active);
         }
 
@@ -104,6 +105,7 @@
             border: 1px solid #dee2e6;
         }
     </style>
+    <link rel="stylesheet" href="Content/gym-theme.css" />
 </head>
 <body>
     <form id="form1" runat="server" enctype="multipart/form-data">
@@ -167,7 +169,7 @@
                             </div>
                         </div>
                         <div class="col-md-6 text-end">
-                            <button type="button" id="btnThemMoi" class="btn btn-success" onclick="moFormThem(); return false;">
+                            <button type="button" id="btnThemMoi" class="btn btn-primary" onclick="moFormThem(); return false;">
                                 <i class="bi bi-plus-circle me-1"></i> Thêm Gói Tập Mới
                             </button>
                         </div>
@@ -285,7 +287,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <asp:Button ID="btnSaveGoiTap" runat="server" Text="Lưu Gói Tập" CssClass="btn btn-success" OnClick="btnSaveGoiTap_Click" />
+                        <asp:Button ID="btnSaveGoiTap" runat="server" Text="Lưu Gói Tập" CssClass="btn btn-primary" OnClick="btnSaveGoiTap_Click" />
                     </div>
                 </div>
             </div>

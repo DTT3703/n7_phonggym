@@ -14,15 +14,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
 
     <style>
+
         :root {
-            --sidebar-bg: #10854d;
-            --sidebar-hover: #0c6b3e;
-            --sidebar-active: #0d6efd;
+            --sidebar-bg: var(--brand);
+            --sidebar-hover: var(--brand-hover);
+            --sidebar-active: var(--brand-selected);
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
+            background-color: var(--brand-page);
         }
 
         .sidebar {
@@ -53,7 +54,7 @@
         }
 
         .sidebar .nav-link.active {
-            color: #fff;
+            color: var(--brand-ink);
             background-color: var(--sidebar-active);
         }
 
@@ -75,6 +76,7 @@
             margin-top: auto;
         }
     </style>
+    <link rel="stylesheet" href="Content/gym-theme.css" />
 </head>
 <body>
     <form id="form1" runat="server">
@@ -176,7 +178,7 @@
                                                 <asp:HyperLink ID="lnkTaiKhoan" runat="server"
                                                     Visible='<%# IsAdminAccount %>'
                                                     NavigateUrl='<%# Eval("ID_MHV", "~/TaiKhoanHoiVien.aspx?id={0}") %>'
-                                                    CssClass="btn btn-sm btn-outline-success ms-1">Tài khoản</asp:HyperLink>
+                                                    CssClass="btn btn-sm btn-outline-primary ms-1">Tài khoản</asp:HyperLink>
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                     </Columns>
@@ -231,7 +233,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <asp:Button ID="btnSave" runat="server" Text="Lưu Hội Viên" CssClass="btn btn-success" OnClick="btnSave_Click" />
+                        <asp:Button ID="btnSave" runat="server" Text="Lưu Hội Viên" CssClass="btn btn-primary" OnClick="btnSave_Click" />
                     </div>
                 </div>
             </div>

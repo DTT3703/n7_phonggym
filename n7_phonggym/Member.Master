@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>N7 Fitness</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/Content/gym-theme.css" runat="server" />
     <link rel="stylesheet" href="~/Content/hoi-vien.css" runat="server" />
 </head>
 <body>

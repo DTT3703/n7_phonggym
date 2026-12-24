@@ -6,13 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tài khoản hội viên | N7 Fitness</title>
     <link rel="stylesheet" href="Content/bootstrap.min.css" />
+    <link rel="stylesheet" href="Content/gym-theme.css" />
 </head>
-<body class="bg-body-tertiary">
-    <header class="bg-success text-white py-3">
+<body style="background-color: var(--brand-page)">
+    <header class="bg-primary text-white py-3">
         <div class="container fw-bold">N7 Fitness <span class="fw-normal ms-2">Quản trị</span></div>
     </header>
     <main class="container py-5" style="max-width: 40rem">
-        <a class="link-success d-inline-block mb-3" href="QuanLyHoiVien.aspx">&larr; Danh sách hội viên</a>
+        <a class="link-primary d-inline-block mb-3" href="QuanLyHoiVien.aspx">&larr; Danh sách hội viên</a>
         <form id="form1" runat="server" class="card border-0 shadow-sm">
             <div class="card-body p-4 p-md-5">
                 <h1 class="h3 fw-bold mb-3">Tài khoản hội viên</h1>
@@ -37,7 +38,7 @@
                         <asp:TextBox ID="Password" runat="server" CssClass="form-control" TextMode="Password" ValidateRequestMode="Disabled" MaxLength="128" minlength="12" autocomplete="new-password" required="required" aria-describedby="passwordHelp" />
                         <div id="passwordHelp" class="form-text">Dùng ít nhất 12 ký tự.</div>
                     </div>
-                    <asp:Button ID="CreateAccount" runat="server" Text="Cấp tài khoản" CssClass="btn btn-success" OnClick="CreateAccount_Click" />
+                    <asp:Button ID="CreateAccount" runat="server" Text="Cấp tài khoản" CssClass="btn btn-primary" OnClick="CreateAccount_Click" />
                 </asp:PlaceHolder>
             </div>
         </form>

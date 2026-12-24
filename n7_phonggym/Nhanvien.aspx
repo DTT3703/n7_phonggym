@@ -13,25 +13,26 @@
 
     <style>
         :root {
-            --sidebar-bg: #10854d;
-            --sidebar-hover: #0c6b3e;
-            --sidebar-active: #0d6efd;
+            --sidebar-bg: var(--brand);
+            --sidebar-hover: var(--brand-hover);
+            --sidebar-active: var(--brand-selected);
         }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--brand-page); }
         .sidebar { width: 250px; background-color: var(--sidebar-bg); min-height: 100vh; color: #fff; }
         .sidebar .brand-title { font-size: 1.25rem; font-weight: bold; padding: 20px 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
         .sidebar .nav-link { color: rgba(255, 255, 255, 0.85); padding: 12px 20px; margin: 4px 10px; border-radius: 6px; font-weight: 500; }
         .sidebar .nav-link:hover { color: #fff; background-color: var(--sidebar-hover); }
-        .sidebar .nav-link.active { color: #fff; background-color: var(--sidebar-active); }
+        .sidebar .nav-link.active { color: var(--brand-ink); background-color: var(--sidebar-active); }
         .top-header { background-color: #fff; padding: 15px 30px; border-bottom: 1px solid #e9ecef; }
         .main-content { padding: 30px; }
         footer.main-footer { text-align: center; padding: 15px; color: #6c757d; font-size: 0.875rem; margin-top: auto; }
         .table th, .table td { white-space: nowrap; }
         .pager-grid td { text-align: center; padding: 12px; }
         .pager-grid a, .pager-grid span { display: inline-block; padding: 4px 10px; margin: 0 2px; border-radius: 4px; text-decoration: none; }
-        .pager-grid a { color: #0d6efd; border: 1px solid #dee2e6; }
-        .pager-grid span { background: #0d6efd; color: #fff; }
+        .pager-grid a { color: var(--brand); border: 1px solid var(--brand-line); }
+        .pager-grid span { background: var(--brand-selected); color: var(--brand-ink); font-weight: 700; }
     </style>
+    <link rel="stylesheet" href="Content/gym-theme.css" />
 </head>
 <body>
     <form id="form1" runat="server">
@@ -243,7 +244,7 @@
 
                             <div id="boxHLV" class="col-12">
                                 <hr />
-                                <h6 class="fw-bold text-success mb-3"><i class="bi bi-award me-1"></i>Thông tin Huấn Luyện Viên</h6>
+                                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-award me-1"></i>Thông tin Huấn Luyện Viên</h6>
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Giá Biểu Dạy (đ/buổi)</label>
@@ -273,7 +274,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <asp:Button ID="btnSaveNhanVien" runat="server" Text="Lưu Nhân Viên" CssClass="btn btn-success" OnClick="btnSaveNhanVien_Click" />
+                        <asp:Button ID="btnSaveNhanVien" runat="server" Text="Lưu Nhân Viên" CssClass="btn btn-primary" OnClick="btnSaveNhanVien_Click" />
                     </div>
                 </div>
             </div>
