@@ -7,10 +7,11 @@
     <title>Tài khoản hội viên | N7 Fitness</title>
     <link rel="stylesheet" href="Content/bootstrap.min.css" />
     <link rel="stylesheet" href="Content/gym-theme.css" />
+    <link rel="icon" type="image/png" href="Content/gym-logo.png" />
 </head>
 <body style="background-color: var(--brand-page)">
     <header class="bg-primary text-white py-3">
-        <div class="container fw-bold">N7 Fitness <span class="fw-normal ms-2">Quản trị</span></div>
+        <div class="container fw-bold"><img class="gym-logo me-2" src="Content/gym-logo.png" alt="" />N7 Fitness <span class="fw-normal ms-2">Quản trị</span></div>
     </header>
     <main class="container py-5" style="max-width: 40rem">
         <a class="link-primary d-inline-block mb-3" href="QuanLyHoiVien.aspx">&larr; Danh sách hội viên</a>

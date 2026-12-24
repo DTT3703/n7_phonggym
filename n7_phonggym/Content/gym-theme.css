@@ -52,3 +52,14 @@
     background-color: var(--brand);
     border-color: var(--brand);
 }
+
+.gym-logo {
+    width: var(--logo-size, 42px);
+    height: var(--logo-size, 42px);
+    flex: none;
+    padding: 4px;
+    border-radius: 10px;
+    background: #fff;
+    object-fit: contain;
+    vertical-align: middle;
+}

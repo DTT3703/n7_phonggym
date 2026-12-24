@@ -6,7 +6,7 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quản Lý Gói Tập & Dịch Vụ - Admin Panel</title>
+    <title>Quản Lý Gói Tập & Dịch Vụ | N7</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
@@ -106,6 +106,7 @@
         }
     </style>
     <link rel="stylesheet" href="Content/gym-theme.css" />
+    <link rel="icon" type="image/png" href="Content/gym-logo.png" />
 </head>
 <body>
     <form id="form1" runat="server" enctype="multipart/form-data">
@@ -113,7 +114,7 @@
             <!-- Sidebar Navigation -->
             <nav class="sidebar d-flex flex-column flex-shrink-0">
                 <div class="brand-title">
-                    <i class="bi bi-activity me-2"></i>Admin Panel
+                    <img class="gym-logo me-2" src="Content/gym-logo.png" alt="" /><span class="d-inline-flex flex-column align-middle"><strong>N7</strong><small>QUẢN LÝ PHÒNG GYM</small></span>
                 </div>
 
                 <ul class="nav nav-pills flex-column mb-auto mt-2">

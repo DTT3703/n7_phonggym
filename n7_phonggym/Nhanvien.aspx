@@ -6,7 +6,7 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quản Lý Nhân Viên & PT - Admin Panel</title>
+    <title>Quản Lý Nhân Viên & PT | N7</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
@@ -33,6 +33,7 @@
         .pager-grid span { background: var(--brand-selected); color: var(--brand-ink); font-weight: 700; }
     </style>
     <link rel="stylesheet" href="Content/gym-theme.css" />
+    <link rel="icon" type="image/png" href="Content/gym-logo.png" />
 </head>
 <body>
     <form id="form1" runat="server">
@@ -40,7 +41,7 @@
             <!-- Sidebar Navigation -->
             <nav class="sidebar d-flex flex-column flex-shrink-0">
                 <div class="brand-title">
-                    <i class="bi bi-activity me-2"></i>Admin Panel
+                    <img class="gym-logo me-2" src="Content/gym-logo.png" alt="" /><span class="d-inline-flex flex-column align-middle"><strong>N7</strong><small>QUẢN LÝ PHÒNG GYM</small></span>
                 </div>
                 <ul class="nav nav-pills flex-column mb-auto mt-2">
                     <li class="nav-item">

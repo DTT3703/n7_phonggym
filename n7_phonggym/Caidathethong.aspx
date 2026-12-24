@@ -11,7 +11,7 @@
             <article>
                 <h3><svg><use href="Content/gym.svg#gym"/></svg>Thông tin phòng gym</h3>
                 <div class="upload" data-key="Logo">
-                    <div class="preview"><svg><use href="Content/gym.svg#gym"/></svg><img alt="Logo" <%= Gym.IsNull("Logo") ? "hidden" : "src=\"" + ImageUrl("Logo") + "\"" %> /></div>
+                    <div class="preview logo-preview"><img alt="Logo" <%= Gym.IsNull("Logo") ? "hidden" : "src=\"" + ImageUrl("Logo") + "\"" %> /></div>
                     <div>
                         <label class="secondary"><svg><use href="Content/gym.svg#upload"/></svg>Chọn logo<input type="file" name="Logo" class="visually-hidden" accept="image/png,image/jpeg" /></label>
                         <button type="button" class="plain remove">Xóa</button><input type="hidden" name="removeLogo" />

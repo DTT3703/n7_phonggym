@@ -16,10 +16,8 @@ a:hover,.plain:hover{color:var(--brand-hover);text-decoration:underline}
 :disabled{opacity:.55;cursor:default}
 #side{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--brand);color:white;display:flex;flex-direction:column;z-index:1041;overflow-y:auto}
 .brand{display:flex;align-items:center;gap:12px;margin:27px 18px 35px}
-.brand b,.brand img{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;object-fit:contain;background:white}
-.brand b{background:var(--brand-selected);color:var(--brand-ink)}
-.brand svg{width:31px;height:31px;transform:rotate(-30deg)}
-.brand strong{font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.brand .gym-logo-uploaded{padding:0}
+.brand strong{display:block;font-size:20px;line-height:1.25;letter-spacing:-.5px;overflow-wrap:anywhere}
 .brand small{color:var(--brand-soft);font-size:10px;letter-spacing:1.15px;font-weight:600}
 nav{padding:0 12px}
 nav a{display:flex;align-items:center;gap:13px;padding:13px 15px;color:#fff;margin-bottom:6px;border-radius:10px;font-size:14px;font-weight:500}
@@ -110,6 +108,7 @@ tr:nth-child(3n) .person b{color:#865c1e;background:#fff1dc}
 .wide{grid-column:1/-1}
 .upload{gap:18px;margin:20px 0 12px}
 .preview{width:76px;height:76px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);position:relative;overflow:hidden}
+.preview.logo-preview{background:#fff url("gym-logo.png") center / 86% no-repeat;border:1px solid var(--brand-line)}
 .preview img{position:absolute;width:100%;height:100%;object-fit:contain;background:white;inset:0}
 .preview svg{width:33px;height:33px}
 .settings .secondary{display:inline-flex;padding:8px 13px}

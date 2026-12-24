@@ -12,6 +12,7 @@
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
     <link href="Content/gym-theme.css" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="Content/gym-logo.png" />
 
     <style>
         body {
@@ -39,9 +40,9 @@
             text-align: center;
         }
 
-        .login-header i {
-            font-size: 2.5rem;
-            margin-bottom: 8px;
+        .login-header .gym-logo {
+            --logo-size: 66px;
+            margin-bottom: 10px;
         }
 
         .btn-custom {
@@ -71,7 +72,7 @@
         <div class="card login-card">
             <!-- Header Card -->
             <div class="login-header">
-                <i class="bi bi-activity"></i>
+                <img class="gym-logo" src="Content/gym-logo.png" alt="" />
                 <h4 class="fw-bold mb-1">QUẢN LÝ PHÒNG GYM</h4>
                 <p class="small mb-0 opacity-75">Đăng nhập bằng tài khoản phòng gym</p>
             </div>

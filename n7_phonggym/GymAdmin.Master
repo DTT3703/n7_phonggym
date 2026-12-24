@@ -13,15 +13,16 @@
     <link href="Content/bootstrap.min.css" rel="stylesheet" />
     <link href="Content/gym-theme.css" rel="stylesheet" />
     <link href="Content/gym-admin.css" rel="stylesheet" />
+    <link rel="icon" type="image/png" href="Content/gym-logo.png" />
 </head>
 <body>
 <form runat="server" id="adminForm" enctype="multipart/form-data">
     <aside id="side">
         <div class="brand">
             <% if (Admin.Gym != null && !Admin.Gym.IsNull("Logo")) { %>
-                <img src="<%= Admin.ImageUrl("Logo") %>" alt="" />
+                <img class="gym-logo gym-logo-uploaded" src="<%= Admin.ImageUrl("Logo") %>" alt="" />
             <% } else { %>
-                <b><svg><use href="Content/gym.svg#gym"/></svg></b>
+                <img class="gym-logo" src="Content/gym-logo.png" alt="" />
             <% } %>
             <div><strong><%: Admin.Gym == null ? "N7" : Admin.Field("TenGym") %></strong><small>QUẢN LÝ PHÒNG GYM</small></div>
         </div>

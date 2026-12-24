@@ -89,6 +89,7 @@
     <Content Include="HoSoHoiVien.aspx" />
     <Content Include="Content\hoi-vien.css" />
     <Content Include="Content\gym-theme.css" />
+    <Content Include="Content\gym-logo.png" />
     <Content Include="LichTap.aspx" />
     <Content Include="LichTapHoiVien.aspx" />
     <Content Include="Member.Master" />

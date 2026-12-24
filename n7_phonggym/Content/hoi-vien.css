@@ -15,7 +15,7 @@ a:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; }
 .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brand, .logout, .site-nav a, .hero-action, .stat { text-decoration: none; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 750; white-space: nowrap; }
-.brand-mark { display: grid; place-items: center; width: 37px; height: 37px; border-radius: 10px; color: var(--brand-ink); background: var(--brand-selected); }
+.brand-mark { --logo-size: 40px; border: 1px solid var(--line); }
 .site-nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); }
 .site-nav a { padding-block: 6px; border-bottom: 2px solid transparent; color: var(--muted); font-size: .91rem; font-weight: 650; white-space: nowrap; }
 .site-nav a:hover, .site-nav a:focus-visible { color: var(--brand); }
