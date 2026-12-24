@@ -128,5 +128,7 @@ tr:nth-child(3n) .person b{color:#865c1e;background:#fff1dc}
     .split{min-height:160px}
     #ring{max-width:152px}
     .section-head{flex-wrap:wrap}
+    .filters{flex-wrap:wrap;max-width:100%}
+    .filters label,.filters select,.filters input[type=search]{max-width:100%}
     .hours{display:none}
 }
