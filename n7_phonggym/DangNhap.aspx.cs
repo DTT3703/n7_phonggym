@@ -9,8 +9,10 @@ namespace n7_phonggym
 {
     public partial class DangNhap : Page
     {
+        protected readonly GymBrand Brand=GymBrand.Read();
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["LoginForm"]==null) Session["LoginForm"]=Guid.NewGuid().ToString("N");
             if (!IsPostBack)
             {
                 if (AccountSession.IsStaff(Session) || AccountSession.IsMember(Session))
@@ -47,9 +49,10 @@ namespace n7_phonggym
             }
 
             const string query = @"SELECT ID_TK, TenDangNhap, VaiTro, ID_MNV, TrangThai,
+                                          CASE WHEN VaiTro = N'Admin' THEN MatKhau END AS AdminSecret,
                                           CASE WHEN VaiTro = @HoiVien THEN MatKhau END AS MatKhauHoiVien
                                    FROM dbo.TAI_KHOAN
-                                   WHERE TenDangNhap = @TenDangNhap AND (VaiTro = @HoiVien OR MatKhau = @MatKhau)";
+                                   WHERE TenDangNhap = @TenDangNhap AND (VaiTro = @HoiVien OR VaiTro = N'Admin' OR MatKhau = @MatKhau)";
 
             try
             {
@@ -72,10 +75,18 @@ namespace n7_phonggym
                     using (SqlDataReader reader = cmd.ExecuteReader())
                     {
                         // SAI tên đăng nhập hoặc mật khẩu -> báo lỗi, ở lại trang
-                        if (!reader.Read() || (string.Equals(Convert.ToString(reader["VaiTro"]).Trim(),
+                        bool found=reader.Read();
+                        bool admin=found && reader["AdminSecret"]!=DBNull.Value;
+                        if (admin && (string)Session["LoginForm"]!=Request.Form["loginFormKey"])
+                        {
+                            ShowError("Biểu mẫu đã hết hạn. Hãy tải lại trang.");
+                            return;
+                        }
+                        if (!found || (admin && !AdminPassword.Matches(matKhau, (string)reader["AdminSecret"])) || (string.Equals(Convert.ToString(reader["VaiTro"]).Trim(),
                             AccountSession.MemberRole, StringComparison.OrdinalIgnoreCase) &&
                             !string.Equals(matKhau, Convert.ToString(reader["MatKhauHoiVien"]), StringComparison.Ordinal)))
                         {
+                            if(admin) AdminLog.Record((int)reader["ID_TK"],"Đăng nhập","Xác thực không thành công.",false);
                             ShowError("Tên đăng nhập hoặc mật khẩu không đúng.");
                             return;
                         }
@@ -84,11 +95,17 @@ namespace n7_phonggym
                                          && Convert.ToBoolean(reader["TrangThai"]);
                         if (!trangThai)
                         {
+                            if(admin) AdminLog.Record((int)reader["ID_TK"],"Đăng nhập","Tài khoản bị khóa.",false);
                             ShowError("Tài khoản đã bị khóa. Vui lòng liên hệ phòng gym.");
                             return;
                         }
 
                         Session.Clear();
+                        if (admin)
+                        {
+                            Session["AdminStamp"]=AdminPassword.Stamp((string)reader["AdminSecret"]);
+                            Session["AdminForm"]=Guid.NewGuid().ToString("N");
+                        }
                         Session["ID_TK"] = reader["ID_TK"];
                         Session["TenDangNhap"] = reader["TenDangNhap"].ToString();
                         Session["VaiTro"] = reader["VaiTro"].ToString();
@@ -102,6 +119,7 @@ namespace n7_phonggym
                 return;
             }
 
+            AdminLog.Add(Session,"Đăng nhập","Bắt đầu phiên quản trị.");
             // Ghi nhớ đăng nhập bằng cookie (30 ngày)
             if (chkRemember.Checked)
             {

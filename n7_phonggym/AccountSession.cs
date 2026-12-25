@@ -23,8 +23,31 @@ namespace n7_phonggym
 
         public static void SignOut(HttpSessionState session)
         {
+            AdminLog.Add(session,"Đăng xuất","Kết thúc phiên quản trị.");
             session.Clear();
             session.Abandon();
+        }
+
+        internal static bool ActiveAdmin(HttpSessionState session)
+        {
+            if (!IsAdmin(session) || session["AdminStamp"]==null) return false;
+            var setting=System.Configuration.ConfigurationManager.ConnectionStrings["GymConnectionString"];
+            if(setting==null) return false;
+            try
+            {
+                using(var db=new System.Data.SqlClient.SqlConnection(setting.ConnectionString))
+                using(var cmd=db.CreateCommand())
+                {
+                    cmd.CommandText=@"SELECT MatKhau FROM dbo.TAI_KHOAN WHERE ID_TK=@id AND VaiTro='Admin'
+                        AND TrangThai=1 AND TenDangNhap=@name";
+                    cmd.Parameters.AddWithValue("@id",session["ID_TK"]);
+                    cmd.Parameters.AddWithValue("@name",session["TenDangNhap"]);
+                    db.Open();
+                    string stored=cmd.ExecuteScalar() as string;
+                    return stored!=null && AdminPassword.Stamp(stored)==(string)session["AdminStamp"];
+                }
+            }
+            catch(System.Data.SqlClient.SqlException) { return false; }
         }
 
         private static bool HasRole(HttpSessionState session, string role)
@@ -46,6 +69,11 @@ namespace n7_phonggym
                 Response.Redirect(ResolveUrl(AccountSession.MemberHome));
             if (!AccountSession.IsStaff(Session))
                 Response.Redirect(ResolveUrl(AccountSession.LoginPage));
+            if (IsAdminAccount && !AccountSession.ActiveAdmin(Session))
+            {
+                AccountSession.SignOut(Session);
+                Response.Redirect(ResolveUrl(AccountSession.LoginPage));
+            }
             if (RequiresAdmin && !IsAdminAccount)
                 throw new HttpException(403, "Chỉ quản trị viên được truy cập chức năng này.");
 

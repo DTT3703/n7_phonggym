@@ -5,7 +5,7 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Đăng Nhập - Hệ Thống Quản Lý Phòng Gym</title>
+    <title>Đăng nhập · <%: Brand.Name %></title>
     
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
@@ -69,11 +69,12 @@
 </head>
 <body>
     <form id="form1" runat="server">
+        <input type="hidden" name="loginFormKey" value="<%: Session["LoginForm"] %>" />
         <div class="card login-card">
             <!-- Header Card -->
             <div class="login-header">
-                <img class="gym-logo" src="Content/gym-logo.png" alt="" />
-                <h4 class="fw-bold mb-1">QUẢN LÝ PHÒNG GYM</h4>
+                <img class="gym-logo" src="<%: Brand.Logo %>" alt="" />
+                <h4 class="fw-bold mb-1" style="overflow-wrap:anywhere"><%: Brand.Name %></h4>
                 <p class="small mb-0 opacity-75">Đăng nhập bằng tài khoản phòng gym</p>
             </div>
 
@@ -121,6 +122,6 @@
     </form>
 
     <!-- Bootstrap 5 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/bootstrap.bundle.min.js"></script>
+    <script src="Scripts/bootstrap.bundle.min.js"></script>
 </body>
 </html>

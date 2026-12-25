@@ -9,6 +9,8 @@
         $('holidays').onclick = event => {
             if (event.target.matches('.remove')) event.target.parentNode.remove();
         };
+    }
+    {
         document.querySelectorAll('.upload').forEach(box => {
             const file = box.querySelector('[type=file]');
             const remove = box.querySelector('.remove');
@@ -30,9 +32,9 @@
             }
             file.onchange = () => {
                 const image = file.files[0];
-                if (image && (image.size > 1572864 || !['image/png', 'image/jpeg'].includes(image.type))) {
+                if (image && (image.size > 2097152 || !['image/png', 'image/jpeg'].includes(image.type))) {
                     file.value = '';
-                    alert('Hãy chọn ảnh JPG hoặc PNG tối đa 1,5 MB.');
+                    alert('Hãy chọn ảnh JPG hoặc PNG tối đa 2 MB.');
                 }
                 if (file.files.length) flag.value = '';
                 refresh();

@@ -106,14 +106,51 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
 
 ## 🛠️ Hướng Dẫn Cài Đặt & Chạy Dự Án
 
-1. **Clone Repository:**
-   ```bash
-   git clone https://github.com/DTT3703/n7_phonggym.git
-   ```
+### 1. Chuẩn bị trên Windows
 
-2. Trong SQL Server Management Studio, kết nối đến SQL Server của dự án (mặc định `.\SQLEXPRESS`). Mở [n7_phonggym.sql](n7_phonggym.sql) ở thư mục gốc và nhấn **F5** để chạy toàn bộ tệp. Đây là tệp SQL duy nhất cho cả cài mới và cập nhật.
-3. Chờ thông báo thành công. Khi cài mới, script tạo `n7_phongGym` và nạp dữ liệu ban đầu. Nếu đã chạy bản cũ, chạy lại tệp này trên cùng máy chủ để bổ sung tài khoản hội viên, cài đặt và phiếu thu. Không cần xóa database.
-4. Kiểm tra `GymConnectionString` trong `n7_phonggym/Web.config` trỏ đến đúng máy chủ và database `n7_phongGym`. Mở `n7_phonggym.sln` bằng Visual Studio, khôi phục NuGet và chạy IIS Express.
+Cài Git, Visual Studio 2022 với workload **ASP.NET and web development**, IIS Express, .NET Framework **4.7.2 Developer Pack** và NuGet Package Manager. Cài SQL Server Express, SQL Server Management Studio (SSMS) và sqlcmd để dùng menu. Dự án dùng ASP.NET Web Forms. Ưu tiên Windows Authentication.
+
+### 2. Tải đúng nhánh Admin
+
+~~~powershell
+git clone --branch feature/tandat-admin https://github.com/DTT3703/n7_phonggym.git
+Set-Location n7_phonggym
+git branch --show-current
+~~~
+
+Nếu đã có bản làm việc, kiểm tra `git status` và bảo toàn thay đổi cùng cấu hình của mình trước. Có thể clone sang thư mục khác. Với bản sạch, chạy `git fetch origin` và `git switch --track origin/feature/tandat-admin` nếu chưa có nhánh local. Nếu đã có nhánh, dùng `git switch feature/tandat-admin` và đối chiếu với remote trước khi cập nhật. Không cần ghép vào master để chạy thử.
+
+### 3. Chọn cách cài SQL
+
+Mở [hướng dẫn SQL](Database/README_SQL.md) trước khi dùng [Setup_Database.cmd](Setup_Database.cmd) ở thư mục chứa solution.
+
+- **A. Đã có dữ liệu riêng**. Sao lưu Full trong SSMS, khôi phục thử sang tên khác. Chọn mục 3 để chạy [02_Update_Admin.sql](Database/02_Update_Admin.sql) trên bản sao. Sau khi kiểm tra bằng mục 4 và đối chiếu dữ liệu, cập nhật CSDL cá nhân đã sao lưu. Giữ tài khoản đang dùng.
+- **B. Máy mới**. Chọn mục 2 để chạy [01_Install_New.sql](Database/01_Install_New.sql) với tên chưa tồn tại. Tệp này gọi luôn 02. Tạo Admin đầu tiên khi được hỏi và chọn mục 4. Muốn trình diễn, cài mới với tên `N7_Demo`, tạo Admin rồi chọn mục 5. Dùng chính tài khoản vừa tạo để đăng nhập.
+- Dự án chỉ dùng một phòng gym. Không nạp mẫu vào CSDL cá nhân. Không chạy lại script gốc ở thư mục gốc khi làm theo hướng dẫn này.
+
+### 4. Kết nối web trên máy cá nhân
+
+Xác nhận tạo tệp cục bộ ở cuối mục 1, 2 hoặc 3. Hoặc chạy Windows PowerShell tại thư mục chứa solution và thay đích đúng với SSMS.
+
+~~~powershell
+.\Database\Set-Connection.ps1 -Server '.\SQLEXPRESS' -Database 'n7_phongGym'
+~~~
+
+`n7_phonggym/Web.config` đọc **n7_phonggym/Connections.local.config**. Tệp này cần có trên từng máy, được Git bỏ qua. Nếu đã có tệp khác đích, sao lưu bên ngoài Git và đổi tên tệp cũ trước khi tạo lại. Cách thủ công là sao chép [Connections.example.config](n7_phonggym/Connections.example.config) thành Connections.local.config trong cùng thư mục. Giữ bốn tên kết nối, cho cả bốn dùng cùng Data Source và Initial Catalog. Không đưa thông tin đăng nhập hoặc tệp cục bộ lên Git.
+
+### 5. Mở và chạy
+
+1. Mở `n7_phonggym.sln` trong Visual Studio 2022. Nhấp phải solution → **Restore NuGet Packages**. Có thể dùng Developer PowerShell và chạy `MSBuild.exe n7_phonggym.sln /t:Restore /p:RestorePackagesConfig=true`.
+2. Chọn dự án web `n7_phonggym` → **Set as Startup Project**, chọn `DangNhap.aspx` → **Set As Start Page**. Chọn **Build → Rebuild Solution**.
+3. Chọn IIS Express, nhấn Ctrl+F5. Đăng nhập bằng Admin. Kiểm tra Tổng quan, Cài đặt hệ thống, Hồ sơ, Báo cáo, Nhật ký, Thiết bị, Bảo trì và Thông báo. Dùng giao diện máy tính.
+
+### 6. Xử lý sự cố và giới hạn
+
+- Thiếu Connections.local.config hoặc lỗi đọc cấu hình khi mở trang đầu tiên thì làm lại bước 4. Nếu SQL báo không kết nối được, kiểm tra dịch vụ SQL Server đang chạy, tên instance, tên CSDL và quyền tài khoản Windows bằng SSMS. Không tự đổi sang CSDL khác.
+- Thiếu bảng hoặc cột thì kiểm tra đúng đích bằng mục 4 của menu SQL. Với nền tương thích đã sao lưu, chạy 02. Nếu khác cấu trúc, giữ nguyên và trao đổi với nhóm.
+- Thiếu Roslyn, thư mục packages hoặc thư viện khi build thì kiểm tra nguồn NuGet và khôi phục lại. Thiếu targeting pack thì cài bộ phát triển đúng phiên bản.
+- Khi ghép, giữ đồng bộ Web.config, mẫu kết nối, tệp dự án, menu, xử lý phiên và đăng nhập hỗ trợ mật khẩu băm. Thử lại trên bản sao trước khi đổi cấu hình đang dùng.
+- Nhóm còn chờ thống nhất ngày tạo hội viên cho Tổng quan và Báo cáo, cách phân biệt đăng ký mới với gia hạn, và trạng thái lịch tập. Chưa có căn cứ để tính chính xác bốn mục này. Các vấn đề cũ về phiên nhân viên, ca tập, trùng lịch PT, kiểm tra biểu mẫu và lưu đồng thời vẫn cần chủ phân hệ xử lý.
 
 ### Tổng quan và Cài đặt hệ thống
 

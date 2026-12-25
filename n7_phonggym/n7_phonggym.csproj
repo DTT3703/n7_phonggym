@@ -114,6 +114,38 @@
     <Content Include="Content\gym.svg" />
     <Content Include="Scripts\gym-admin.js" />
     <Content Include="Scripts\gym-navigation.js" />
+    <Content Include="AdminPeriod.ascx" />
+    <Content Include="Content\admin-tools.css" />
+    <Content Include="Scripts\admin-tools.js" />
+    <Content Include="BaoCao.aspx" />
+    <Compile Include="BaoCao.aspx.cs">
+      <DependentUpon>BaoCao.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Content Include="NhatKy.aspx" />
+    <Compile Include="NhatKy.aspx.cs">
+      <DependentUpon>NhatKy.aspx</DependentUpon>
+    </Compile>
+    <Content Include="ThietBi.aspx" />
+    <Compile Include="ThietBi.aspx.cs">
+      <DependentUpon>ThietBi.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Content Include="ThongBao.aspx" />
+    <Compile Include="ThongBao.aspx.cs">
+      <DependentUpon>ThongBao.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminPage.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Content Include="HoSoAdmin.aspx" />
+    <Compile Include="HoSoAdmin.aspx.cs">
+      <DependentUpon>HoSoAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminStats.cs" />
+    <Compile Include="AdminInput.cs" />
     <Compile Include="GymAdminPage.cs" />
     <Compile Include="AccountSession.cs" />
     <Compile Include="MemberPage.cs" />

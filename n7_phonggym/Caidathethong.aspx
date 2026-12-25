@@ -3,7 +3,7 @@
     <div class="section-head">
         <div><h2>Cấu hình phòng gym</h2><small>Thông tin dùng chung cho quản trị viên và nhân viên.</small></div>
         <div class="actions"><a href="Caidathethong.aspx" class="secondary">Hủy thay đổi</a>
-            <asp:Button runat="server" ID="Save" OnClick="SaveSettings" CssClass="primary" Text="Lưu cài đặt" />
+            <asp:Button runat="server" ID="Save" OnClientClick="return confirm('Lưu thay đổi cài đặt?')" OnClick="SaveSettings" CssClass="primary" Text="Lưu cài đặt" />
         </div>
     </div>
     <div class="settings">
@@ -15,13 +15,14 @@
                     <div>
                         <label class="secondary"><svg><use href="Content/gym.svg#upload"/></svg>Chọn logo<input type="file" name="Logo" class="visually-hidden" accept="image/png,image/jpeg" /></label>
                         <button type="button" class="plain remove">Xóa</button><input type="hidden" name="removeLogo" />
-                        <small>PNG hoặc JPG, tối đa 1,5 MB.</small>
+                        <small>PNG, JPG hoặc JPEG, tối đa 2 MB.</small>
                     </div>
                 </div>
                 <div class="fields">
                     <label class="wide">Tên phòng gym<input name="TenGym" maxlength="100" required value="<%: Value("TenGym") %>" /></label>
                     <label>Điện thoại<input type="tel" name="DienThoai" maxlength="25" placeholder="Số liên hệ" value="<%: Value("DienThoai") %>" /></label>
                     <label>Email<input type="email" name="Email" maxlength="150" placeholder="Email liên hệ" value="<%: Value("Email") %>" /></label>
+                    <label class="wide">Mô tả<textarea name="MoTa" maxlength="500" rows="3"><%: Value("MoTa") %></textarea></label>
                     <label class="wide">Địa chỉ<input name="DiaChi" maxlength="255" placeholder="Nhập địa chỉ phòng gym" value="<%: Value("DiaChi") %>" /></label>
                 </div>
             </article>
@@ -46,7 +47,7 @@
                     <div>
                         <label class="secondary"><svg><use href="Content/gym.svg#upload"/></svg>Tải ảnh QR lên<input type="file" name="AnhQR" class="visually-hidden" accept="image/png,image/jpeg" /></label>
                         <button type="button" class="plain remove">Xóa</button><input type="hidden" name="removeAnhQR" />
-                        <small>Ảnh QR ngân hàng của phòng gym.<br />PNG hoặc JPG, tối đa 1,5 MB.</small>
+                        <small>Ảnh QR ngân hàng của phòng gym.<br />PNG, JPG hoặc JPEG, tối đa 2 MB.</small>
                     </div>
                 </div>
                 <small>Quét thử để kiểm tra người nhận trước khi lưu. Nhân viên xác nhận thủ công khi tiền đã vào tài khoản.</small>

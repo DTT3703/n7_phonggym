@@ -1,7 +1,14 @@
-<%@ Master Language="C#" %>
+﻿<%@ Master Language="C#" %>
 <%@ Register Src="~/AdminSidebar.ascx" TagPrefix="gym" TagName="AdminSidebar" %>
 <%@ Import Namespace="n7_phonggym" %>
 <script runat="server">
+    protected string Heading;
+    protected override void OnPreRender(EventArgs e)
+    {
+        Heading=Page.Title;
+        if (Admin.AdminMode && Admin.Gym!=null) Page.Title=Heading+" · "+Admin.Field("TenGym");
+        base.OnPreRender(e);
+    }
     protected GymAdminPage Admin { get { return (GymAdminPage)Page; } }
 </script>
 <!DOCTYPE html>
@@ -15,21 +22,44 @@
     <link href="Content/gym-admin.css" rel="stylesheet" />
     <link href="Content/gym-navigation.css" rel="stylesheet" />
     <link rel="icon" type="image/png" href="Content/gym-logo.png" />
+    <link href="Content/admin-tools.css" rel="stylesheet" />
 </head>
-<body>
+<body class="<%= Admin.AdminMode ? "adm-root" : "" %>">
 <form runat="server" id="adminForm" enctype="multipart/form-data">
+    <% if(Admin.AdminMode){ %><input type="hidden" name="adminFormKey" value="<%: Session["AdminForm"] %>" /><% } %>
     <gym:AdminSidebar ID="AdminSidebar" runat="server" />
     <div class="workspace">
         <header>
             <button type="button" class="gym-menu" aria-label="Mở trình đơn" aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="Content/gym.svg#menu"/></svg></button>
-            <h1><%: Page.Title %></h1>
+            <h1><%: Heading %><% if(Admin.AdminMode && Admin.Gym!=null){ %><small class="adm-brand"><img alt="" src="<%= AdminInput.Picture(Admin.Gym["Logo"]) %>" /> <%: Admin.Field("TenGym") %></small><% } %></h1>
             <% if (Admin.Gym != null) { %>
             <span class="hours" title="<%: Admin.Field("DiaChi") %>"><svg><use href="Content/gym.svg#clock"/></svg><%: Admin.OpeningStatus %></span>
             <span class="today"><svg><use href="Content/gym.svg#calendar"/></svg><%: Admin.Today.ToString("dd/MM/yyyy") %></span>
             <% } %>
+            <% if (Admin.AdminMode && Admin.AdminProfile!=null) { %>
+            <a class="adm-bell" href="ThongBao.aspx" aria-label="Thông báo, <%= Admin.Unread %> chưa đọc">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4"/></svg>
+                <b><%= Admin.Unread %></b>
+            </a>
+            <div class="dropdown">
+                <button type="button" class="plain adm-avatar" aria-label="Tài khoản Admin" data-bs-toggle="dropdown" aria-expanded="false">
+                    <% if(Admin.AdminProfile.IsNull("AnhDaiDien")) { %><svg><use href="Content/gym.svg#id"/></svg>
+                    <% } else { %><img src="<%= AdminInput.Picture(Admin.AdminProfile["AnhDaiDien"]) %>" alt="Đại diện"><% } %>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <strong class="dropdown-header"><%: Admin.AdminProfile["HoTen"] %></strong>
+                    <a class="dropdown-item" href="HoSoAdmin.aspx">Hồ sơ cá nhân</a>
+                    <a class="dropdown-item" href="HoSoAdmin.aspx#password">Đổi mật khẩu</a>
+                    <button type="button" id="admLogout" class="dropdown-item">Đăng xuất</button>
+                </div>
+            </div>
+            <% } %>
         </header>
         <main>
-            <% if (Admin.ErrorMessage != null) { %><p role="alert" class="alert alert-danger"><%: Admin.ErrorMessage %></p><% } %>
+            <% if (Admin.AdminMode && Admin.Gym!=null && !Admin.Gym.Table.Columns.Contains("MoTa")) { %>
+            <p class="alert alert-warning">Tính năng Admin mới cần bản cập nhật cơ sở dữ liệu Database/02_Update_Admin.sql. Hãy xem hướng dẫn trong README.</p>
+            <% } %>
+            <% if (Admin.ErrorMessage != null) { %><p role="alert" class="alert alert-danger"><%: Admin.ErrorMessage %> <a href="<%: Request.Path %>">Tải lại</a></p><% } %>
             <% if (Admin.Notice != null) { %><p role="status" class="alert alert-success"><%: Admin.Notice %></p><% } %>
             <% if (Admin.Gym != null) { %><asp:ContentPlaceHolder ID="Body" runat="server" /><% } %>
         </main>
@@ -37,5 +67,6 @@
 </form>
 <script src="Scripts/bootstrap.bundle.min.js"></script>
 <script src="Scripts/gym-admin.js"></script>
+<% if (Admin.AdminMode) { %><script src="Scripts/admin-tools.js"></script><% } %>
 </body>
 </html>
