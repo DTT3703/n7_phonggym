@@ -34,6 +34,21 @@ namespace n7_phonggym
             return new SqlConnection(ConfigurationManager.ConnectionStrings["GymConnectionString"].ConnectionString);
         }
 
+        protected override void OnPreInit(EventArgs e)
+        {
+            base.OnPreInit(e);
+            if (!AdminMode) return;
+            var key=Session["AdminForm"] as string;
+            if (string.IsNullOrEmpty(key) || (Request.HttpMethod=="POST" && Request.Form["adminFormKey"]!=key))
+            {
+                Response.StatusCode=403;
+                Response.TrySkipIisCustomErrors=true;
+                Response.Write("Biểu mẫu đã hết hạn. Hãy tải lại trang.");
+                Response.End();
+            }
+            ViewStateUserKey=key;
+        }
+
         protected override void OnLoad(EventArgs e)
         {
             try
