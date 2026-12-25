@@ -36,6 +36,20 @@
             <span class="hours" title="<%: Admin.Field("DiaChi") %>"><svg><use href="Content/gym.svg#clock"/></svg><%: Admin.OpeningStatus %></span>
             <span class="today"><svg><use href="Content/gym.svg#calendar"/></svg><%: Admin.Today.ToString("dd/MM/yyyy") %></span>
             <% } %>
+            <% if (Admin.AdminMode && Admin.AdminProfile!=null) { %>
+            <div class="dropdown">
+                <button type="button" class="plain adm-avatar" aria-label="Tài khoản Admin" data-bs-toggle="dropdown" aria-expanded="false">
+                    <% if(Admin.AdminProfile.IsNull("AnhDaiDien")) { %><svg><use href="Content/gym.svg#id"/></svg>
+                    <% } else { %><img src="<%= AdminInput.Picture(Admin.AdminProfile["AnhDaiDien"]) %>" alt="Đại diện"><% } %>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <strong class="dropdown-header"><%: Admin.AdminProfile["HoTen"] %></strong>
+                    <a class="dropdown-item" href="HoSoAdmin.aspx">Hồ sơ cá nhân</a>
+                    <a class="dropdown-item" href="HoSoAdmin.aspx#password">Đổi mật khẩu</a>
+                    <button type="button" id="admLogout" class="dropdown-item">Đăng xuất</button>
+                </div>
+            </div>
+            <% } %>
         </header>
         <main>
             <% if (Admin.AdminMode && Admin.Gym!=null && !Admin.Gym.Table.Columns.Contains("MoTa")) { %>

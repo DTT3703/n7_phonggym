@@ -124,6 +124,11 @@
     <Compile Include="AdminPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
+    <Content Include="HoSoAdmin.aspx" />
+    <Compile Include="HoSoAdmin.aspx.cs">
+      <DependentUpon>HoSoAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="AdminStats.cs" />
     <Compile Include="AdminInput.cs" />
     <Compile Include="GymAdminPage.cs" />
