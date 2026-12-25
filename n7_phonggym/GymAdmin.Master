@@ -22,6 +22,7 @@
     <link href="Content/gym-admin.css" rel="stylesheet" />
     <link href="Content/gym-navigation.css" rel="stylesheet" />
     <link rel="icon" type="image/png" href="Content/gym-logo.png" />
+    <link href="Content/admin-tools.css" rel="stylesheet" />
 </head>
 <body class="<%= Admin.AdminMode ? "adm-root" : "" %>">
 <form runat="server" id="adminForm" enctype="multipart/form-data">
@@ -48,5 +49,6 @@
 </form>
 <script src="Scripts/bootstrap.bundle.min.js"></script>
 <script src="Scripts/gym-admin.js"></script>
+<% if (Admin.AdminMode) { %><script src="Scripts/admin-tools.js"></script><% } %>
 </body>
 </html>
