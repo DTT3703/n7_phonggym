@@ -114,6 +114,7 @@
     <Content Include="Content\gym.svg" />
     <Content Include="Scripts\gym-admin.js" />
     <Content Include="Scripts\gym-navigation.js" />
+    <Content Include="AdminPeriod.ascx" />
     <Content Include="Content\admin-tools.css" />
     <Content Include="Scripts\admin-tools.js" />
     <Content Include="NhatKy.aspx" />

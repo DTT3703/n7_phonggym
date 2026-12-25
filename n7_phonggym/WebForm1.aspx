@@ -1,5 +1,7 @@
-<%@ Page Language="C#" MasterPageFile="~/GymAdmin.Master" Title="Tổng quan" CodeBehind="WebForm1.aspx.cs" Inherits="n7_phonggym.WebForm1" %>
+﻿<%@ Page Language="C#" MasterPageFile="~/GymAdmin.Master" Title="Tổng quan" CodeBehind="WebForm1.aspx.cs" Inherits="n7_phonggym.WebForm1" %>
 <%@ Import Namespace="System.Data" %>
+<%@ Import Namespace="System.Linq" %>
+<%@ Register Src="~/AdminPeriod.ascx" TagPrefix="gym" TagName="Period" %>
 <%@ Import Namespace="System.Globalization" %>
 <asp:Content ContentPlaceHolderID="Body" runat="server">
     <div class="section-head">
@@ -16,6 +18,56 @@
         <article><div><i><svg><use href="Content/gym.svg#clock"/></svg></i>Gói sắp hết hạn</div>
             <strong><%: Expiring %></strong><button type="button" class="plain" id="expiring">Trong <%: Field("SoNgayNhac") %> ngày tới →</button></article>
     </section>
+    <% if (AdminMode) { %>
+    <div class="adm-facts">
+        <div>Thu hôm nay<strong><%: Money(Stats.TodayIncome) %></strong></div>
+        <div>Hết hạn trong 7 ngày<strong><%: Stats.Soon.Length %></strong></div>
+        <div>Đã hết hạn<strong><%: Stats.Expired %></strong></div>
+        <div>Nhân viên · PT<strong><%: Stats.Staff %> · <%: Stats.Trainers %></strong></div>
+        <div>Gói có người còn hạn<strong><%: Stats.ActivePlans %></strong></div>
+    </div>
+    <% if(Stats.Stale>0) { %><small class="alert alert-warning"><%: Stats.Stale %> đăng ký còn ghi hiệu lực dù đã quá hạn. Thống kê tính theo ngày thực tế.</small><% } %>
+    <details class="adm-details" open>
+        <summary>Phân tích theo kỳ · <%: Stats.Entries.Length %> lượt kích hoạt · <%: Money(Stats.Sales.Sum(r=>(decimal)r["SoTien"])) %></summary>
+        <gym:Period runat="server" />
+        <div class="charts">
+            <div><h3>Gói được đăng ký nhiều nhất</h3>
+                <% if (Stats.Entries.Length==0) { %><small>Chưa có lượt kích hoạt trong kỳ.</small><% } %>
+                <% foreach (var group in Stats.Entries.GroupBy(r=>r["ID_MGT"]).OrderByDescending(g=>g.Count()).Take(5)) { %>
+                    <div class="adm-list"><%: group.First()["TenGoiTap"] %><b><%: group.Count() %> lượt</b></div>
+                    <div class="adm-track"><i style="width:<%= 100*group.Count()/Stats.Entries.Length %>%"></i></div>
+                <% } %>
+                <h3>Tình trạng hội viên hôm nay</h3>
+                <% foreach(var item in new[]{new {Name="Còn hạn",N=Stats.Active},new {Name="Hết hạn",N=Stats.Expired},new {Name="Khác",N=Stats.Members-Stats.Active-Stats.Expired}}) { %>
+                    <div class="line"><%: item.Name %><b><%: item.N %> · <%: Stats.Members==0 ? "—" : (100m*item.N/Stats.Members).ToString("0.#",Vi)+"%" %></b></div>
+                    <div class="adm-track"><i style="width:<%= 100*item.N/Math.Max(1,Stats.Members) %>%"></i></div>
+                <% } %>
+            </div>
+            <div><h3>Hội viên đăng ký theo tháng</h3>
+                <small>Lần kích hoạt đầu tiên còn lưu, không phải ngày tạo hồ sơ.</small>
+                <% foreach(var m in Stats.NewMembers.GroupBy(r=>((DateTime)r["LanDau"]).ToString("MM/yyyy"))) { %>
+                    <div class="line"><%: m.Key %><b><%: m.Count() %></b></div>
+                    <div class="adm-track"><i style="width:<%= 100*m.Count()/Stats.NewMembers.Length %>%"></i></div>
+                <% } %>
+                <% if(Stats.NewMembers.Length==0) { %><small>Chưa có dữ liệu trong kỳ.</small><% } %>
+                <% foreach(DataRow row in Stats.NewMembers.Take(5)) { %><div class="adm-list"><%: row["HoTen"] %><b><%: ((DateTime)row["LanDau"]).ToString("dd/MM/yyyy") %></b></div><% } %>
+                <h3>Giao dịch gần nhất trong kỳ</h3>
+                <% if(Stats.Sales.Length==0) { %><small>Chưa có phiếu thu. Không suy ra doanh thu từ đăng ký.</small><% } %>
+                <% foreach(DataRow row in Stats.Sales.Take(5)) { %><div class="adm-list"><%: row["HoTen"] %> · <%: ((DateTime)row["NgayThu"]).ToString("dd/MM/yyyy") %><b><%: Money((decimal)row["SoTien"]) %></b></div><% } %>
+            </div>
+        </div>
+    </details>
+    <details class="adm-details"><summary>Lịch hôm nay và hội viên sắp hết hạn</summary>
+        <h3>Lịch tập hôm nay</h3>
+        <% if (Sessions==0) { %><small>Không có lịch tập hôm nay.</small><% } %>
+        <% foreach(var row in Stats.Schedule.AsEnumerable().Where(r=>(DateTime)r["NgayTap"]==Today)) { %>
+            <div class="adm-list"><%: row["TenChiTietGoi"] %> · <%: row["HoTen"] %><b><%: row["KhungGio"] %></b></div>
+        <% } %>
+        <h3>Hội viên hết hạn trong 7 ngày</h3>
+        <% if(Stats.Soon.Length==0) { %><small>Không có hội viên sắp hết hạn.</small><% } %>
+        <% foreach(var row in Stats.Soon) { %><div class="adm-list"><%: row["HoTen"] %><b><%: ((DateTime)row["ConDen"]).ToString("dd/MM/yyyy") %></b></div><% } %>
+    </details>
+    <% } %>
     <section class="charts">
         <article>
             <div class="line"><h3>Thống kê 6 tháng</h3><select id="series" aria-label="Chọn chỉ số"><option value="packages">Gói kích hoạt</option><option value="income">Doanh thu</option></select></div>

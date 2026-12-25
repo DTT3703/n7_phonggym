@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -31,17 +31,7 @@ SELECT c.ID_CTG, c.TenChiTietGoi, g.TenGoiTap, g.SoThang, g.MucGia,
        AND d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today
        AND d.NgayKichHoat<=DATEADD(month,g.SoThang,@today)) AS ConCho
 FROM dbo.CHI_TIET_DANG_KI c JOIN dbo.GOI_TAP g ON g.ID_MGT=c.ID_MGT ORDER BY c.ID_CTG;
-SELECT d.ID_MHV, d.ID_CTG, h.HoTen, d.NgayKichHoat, d.NgayHetHan, g.TenGoiTap, c.TenChiTietGoi,
-    CASE WHEN d.TrangThai=N'Đã hủy' THEN 3
-         WHEN d.TrangThai=N'Hết hạn' OR d.NgayHetHan<@today THEN 2
-         WHEN d.NgayKichHoat>@today THEN 4
-         WHEN d.NgayHetHan<=DATEADD(day,@days,@today) THEN 1 ELSE 0 END AS State
-FROM dbo.LK_DANG_KY d JOIN dbo.HOI_VIEN h ON h.ID_MHV=d.ID_MHV
-JOIN dbo.CHI_TIET_DANG_KI c ON c.ID_CTG=d.ID_CTG JOIN dbo.GOI_TAP g ON g.ID_MGT=c.ID_MGT
-ORDER BY d.NgayKichHoat DESC, d.ID_MHV DESC, d.ID_CTG;
-SELECT p.ID, p.ID_MHV, h.HoTen, p.TenGoi, p.NgayThu, p.SoTien, p.HinhThuc, t.TenDangNhap
-FROM dbo.PHIEU_THU_GOI p JOIN dbo.HOI_VIEN h ON h.ID_MHV=p.ID_MHV
-JOIN dbo.TAI_KHOAN t ON t.ID_TK=p.ID_TK ORDER BY p.NgayThu DESC, p.ID DESC;
+" + AdminStats.RegistrationSql + AdminStats.ReceiptSql + @"
 SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today;";
             var data = new DataSet();
             using (var db = Connection())
@@ -56,6 +46,8 @@ SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today;";
             Registrations = data.Tables[2];
             Receipts = data.Tables[3];
             Sessions = (int)data.Tables[4].Rows[0][0];
+            if (AdminMode)
+                using (var db = Connection()) Stats = new AdminStats(db, Request, Today, Registrations, Receipts);
             Counts = new int[Labels.Length];
             foreach (DataRow row in Registrations.Rows) Counts[(int)row["State"]]++;
             Expiring = Counts[1];
