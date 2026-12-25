@@ -81,6 +81,7 @@ namespace n7_phonggym
                         var profile = new DataTable();
                         adapter.Fill(profile);
                         if (profile.Rows.Count==0) throw new ArgumentException("Tài khoản không còn tồn tại.");
+                        Alerts=ThongBao.ListAlerts((int)Session["ID_TK"],Today);
                         AdminProfile=profile.Rows[0];
                     }
                 }

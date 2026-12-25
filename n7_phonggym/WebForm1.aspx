@@ -67,7 +67,13 @@
         <% if(Stats.Soon.Length==0) { %><small>Không có hội viên sắp hết hạn.</small><% } %>
         <% foreach(var row in Stats.Soon) { %><div class="adm-list"><%: row["HoTen"] %><b><%: ((DateTime)row["ConDen"]).ToString("dd/MM/yyyy") %></b></div><% } %>
     </details>
-    <% } %>
+    <% if(Alerts!=null) {
+        var due=Alerts.AsEnumerable().Where(r=>!r.IsNull("ID_TB")).ToArray(); %>
+        <details class="adm-details"><summary>Cảnh báo thiết bị · <%= due.Length %></summary>
+            <% if(due.Length==0){ %><small>Chưa có cảnh báo thiết bị.</small><% } %>
+            <% foreach(var row in due){ %><div class="adm-list"><a href="ThietBi.aspx?id=<%= row["ID_TB"] %>"><%: row["Ten"] %></a><span><%: row["Loai"] %> · <%: row["ChiTiet"] %></span></div><% } %>
+        </details>
+    <% } } %>
     <section class="charts">
         <article>
             <div class="line"><h3>Thống kê 6 tháng</h3><select id="series" aria-label="Chọn chỉ số"><option value="packages">Gói kích hoạt</option><option value="income">Doanh thu</option></select></div>
