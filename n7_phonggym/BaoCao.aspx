@@ -1,0 +1,29 @@
+﻿<%@ Page Language="C#" MasterPageFile="~/GymAdmin.Master" Title="Thống kê &amp; Báo cáo" CodeBehind="BaoCao.aspx.cs" Inherits="n7_phonggym.BaoCao" %>
+<%@ Register Src="~/AdminPeriod.ascx" TagPrefix="gym" TagName="Period" %>
+<asp:Content ContentPlaceHolderID="Body" runat="server">
+    <article>
+        <div class="section-head">
+            <div><h2><%: Names[Kind] %></h2><small><%: Stats.From.ToString("dd/MM/yyyy") %> – <%: Stats.To.ToString("dd/MM/yyyy") %><%: QueryText==""?"":" · "+QueryText %></small></div>
+            <div class="actions"><button type="button" class="secondary" onclick="window.print()">In báo cáo</button>
+            <button class="primary" name="action" value="csv">Xuất CSV</button></div>
+        </div>
+        <div class="adm-tools" data-filters>
+            <label>Báo cáo<select name="kind" data-value="<%= Kind %>"><% for(int i=0;i<Names.Length;i++){ %><option value="<%= i %>"><%: Names[i] %></option><% } %></select></label>
+            <label>Tìm trong kết quả<input type="search" name="q" maxlength="100" value="<%: QueryText %>" /></label>
+        </div>
+        <gym:Period runat="server" />
+        <% if(Kind==6) { %>
+        <div class="adm-facts"><div>Hội viên<strong><%= Stats.Members %></strong></div><div>Mới trong kỳ*<strong><%= Stats.NewMembers.Length %></strong></div>
+            <div>Còn hạn<strong><%= Stats.Active %></strong></div><div>Trong 7 ngày<strong><%= Stats.Soon.Length %></strong></div><div>Đã hết hạn<strong><%= Stats.Expired %></strong></div></div>
+        <small>* Theo lần kích hoạt đầu còn lưu. Chưa có ngày tạo hồ sơ và dữ liệu tách gia hạn. Trạng thái tính trên toàn bộ hội viên hôm nay.</small>
+        <% } else if(Kind>=7) { %>
+        <small>Hiện có <%: Stats.Staff %> nhân viên, trong đó <%: Stats.Trainers %> PT. Chưa có trường trạng thái buổi tập.</small>
+        <% } else { %>
+        <small>Chỉ cộng phiếu thu đã ghi nhận. Không đủ căn cứ xác định doanh thu của đăng ký thiếu phiếu.</small>
+        <% if(Kind==5){ %><small>Xếp theo lượt kích hoạt mới nhất còn lưu trên mỗi cặp hội viên và ca, bỏ qua gói hủy. Doanh thu theo ngày thu.</small><% } %>
+        <% } %>
+        <div class="adm-list"><b>Tổng sau lọc</b><strong id="total"><%: Total %></strong></div>
+        <div class="scroll"><table data-page><thead><tr><% foreach(var col in Head){ %><th><%: col %></th><% } %></tr></thead>
+        <tbody><% foreach(var row in ReportRows){ %><tr><% foreach(var cell in row){ %><td><%: cell %></td><% } %></tr><% } %></tbody></table></div>
+    </article>
+</asp:Content>

@@ -1,0 +1,129 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Text;
+
+namespace n7_phonggym
+{
+    public partial class BaoCao : AdminPage
+    {
+        protected readonly string[] Names={"Chi tiết giao dịch","Doanh thu ngày","Doanh thu tháng","Doanh thu năm",
+            "Phương thức thanh toán","Gói tập và doanh thu","Hội viên","Lịch theo PT","Chi tiết lịch tập"};
+        protected int Kind;
+        protected string[] Head;
+        protected string QueryText, Total;
+        protected readonly List<string[]> ReportRows=new List<string[]>();
+        private decimal income;
+        private int count;
+
+        private void Add(decimal amount,int n,params string[] cells)
+        {
+            if(!cells.Any(s=>s.IndexOf(QueryText,StringComparison.CurrentCultureIgnoreCase)>=0)) return;
+            ReportRows.Add(cells);
+            income+=amount;
+            count+=n;
+        }
+        private static string Date(object value)
+        {
+            return value==DBNull.Value?"—":((DateTime)value).ToString("dd/MM/yyyy");
+        }
+        private static string Method(DataRow row) { return (string)row["HinhThuc"]=="QR"?"Chuyển khoản QR":"Tiền mặt"; }
+
+        protected override void LoadAdmin()
+        {
+            if(!int.TryParse(Filter("kind"),out Kind) || Kind<0 || Kind>=Names.Length) Kind=0;
+            QueryText=Filter("q");
+            var entries=Rows(AdminStats.RegistrationSql,P("@today",Today),P("@days",Gym["SoNgayNhac"]));
+            var receipts=Rows(AdminStats.ReceiptSql);
+            using(var db=Connection()) Stats=new AdminStats(db,Request,Today,entries,receipts);
+            if(Kind==0)
+            {
+                Head=new[]{"Phiếu","Ngày thu","Hội viên","Gói tập","Thanh toán","Người thu","Số tiền"};
+                foreach(var r in Stats.Sales)
+                    Add((decimal)r["SoTien"],1,"PT"+r["ID"],((DateTime)r["NgayThu"]).ToString("dd/MM/yyyy HH:mm"),
+                        r["HoTen"]+" · HV"+r["ID_MHV"],(string)r["TenGoi"],Method(r),(string)r["TenDangNhap"],
+                        AdminStats.Money((decimal)r["SoTien"]));
+            }
+            else if(Kind<=4)
+            {
+                Head=new[]{Kind==4?"Hình thức":"Kỳ thu","Số phiếu","Doanh thu"};
+                var formats=new[]{"","dd/MM/yyyy","MM/yyyy","yyyy"};
+                foreach(var g in Stats.Sales.GroupBy(r=>Kind==4?Method(r):((DateTime)r["NgayThu"]).ToString(formats[Kind])))
+                {
+                    decimal sum=g.Sum(r=>(decimal)r["SoTien"]);
+                    Add(sum,g.Count(),g.Key,g.Count().ToString(),AdminStats.Money(sum));
+                }
+            }
+            else if(Kind==5)
+            {
+                Head=new[]{"Gói có ca tập","Lượt kích hoạt","Số phiếu","Doanh thu"};
+                var sales=Stats.Sales.ToLookup(r=>r["ID_MGT"]);
+                var activations=Stats.Entries.ToLookup(r=>r["ID_MGT"]);
+                foreach(var plan in Stats.Packages.AsEnumerable().OrderByDescending(r=>activations[r["ID_MGT"]].Count()).ThenBy(r=>r["ID_MGT"]))
+                {
+                    var paid=sales[plan["ID_MGT"]];
+                    decimal sum=paid.Sum(r=>(decimal)r["SoTien"]);
+                    int n=activations[plan["ID_MGT"]].Count();
+                    Add(sum,n,plan["TenGoiTap"]+" · G"+plan["ID_MGT"],n.ToString(),paid.Count().ToString(),
+                        paid.Any()?AdminStats.Money(sum):"Chưa có phiếu");
+                }
+            }
+            else if(Kind==6)
+            {
+                Head=new[]{"Hội viên","Kích hoạt đầu còn lưu","Mới trong kỳ","Trạng thái hôm nay","Hạn gần nhất"};
+                var first=new HashSet<DataRow>(Stats.NewMembers);
+                var soon=new HashSet<DataRow>(Stats.Soon);
+                foreach(DataRow r in Stats.People.Rows)
+                    Add(0,1,r["HoTen"]+" · HV"+r["ID_MHV"],Date(r["LanDau"]),first.Contains(r)?"Có":"—",
+                        !r.IsNull("ConDen")?(soon.Contains(r)?"Sắp hết hạn":"Còn hạn"):r.IsNull("HetHan")?"Chưa kích hoạt":"Hết hạn",
+                        Date(r.IsNull("ConDen")?r["HetHan"]:r["ConDen"]));
+            }
+            else
+            {
+                var schedule=Stats.Schedule.AsEnumerable().Where(r=>Stats.InPeriod(r["NgayTap"]));
+                if(Kind==7)
+                {
+                    Head=new[]{"Người phụ trách","Số lịch trong kỳ"};
+                    var byTrainer=schedule.ToLookup(r=>r["ID_MNV"]);
+                    foreach(DataRow r in Rows(@"SELECT n.ID_MNV,n.HoTen FROM dbo.NHAN_VIEN n
+                        WHERE EXISTS(SELECT 1 FROM dbo.HUAN_LUYEN_VIEN h WHERE h.ID_MNV=n.ID_MNV)
+                        OR EXISTS(SELECT 1 FROM dbo.LK_LICH_TAP l WHERE l.ID_MNV=n.ID_MNV AND l.NgayTap BETWEEN @start AND @end)
+                        ORDER BY n.HoTen,n.ID_MNV",P("@start",Stats.From),P("@end",Stats.To)).Rows)
+                    {
+                        int n=byTrainer[r["ID_MNV"]].Count();
+                        Add(0,n,r["HoTen"]+" · NV"+r["ID_MNV"],n.ToString());
+                    }
+                }
+                else
+                {
+                    Head=new[]{"Ngày tập","Khung giờ","Ca tập","Người phụ trách","Số hội viên"};
+                    foreach(var r in schedule) Add(0,1,Date(r["NgayTap"]),(string)r["KhungGio"],(string)r["TenChiTietGoi"],
+                        r["HoTen"]+" · NV"+r["ID_MNV"],r["SoLuongHV"].ToString());
+                }
+            }
+            Total=count+(Kind<5?" phiếu":Kind==5?" lượt kích hoạt":Kind==6?" hội viên":" lịch tập");
+            if(Kind<=5) Total+=" · "+AdminStats.Money(income);
+            if(IsPostBack && Request.Form["action"]=="csv") Export();
+        }
+        private static string Escape(string cell)
+        {
+            string clean=cell.TrimStart();
+            if(clean.Length>0 && "=+-@".Contains(clean[0])) cell="'"+cell;
+            return "\""+cell.Replace("\"","\"\"")+"\"";
+        }
+        private void Export()
+        {
+            var output=new StringBuilder();
+            output.AppendLine(string.Join(",",Head.Select(Escape)));
+            foreach(var row in ReportRows) output.AppendLine(string.Join(",",row.Select(Escape)));
+            Response.Clear();
+            Response.ContentType="text/csv";
+            Response.AddHeader("Content-Disposition","attachment; filename=N7-"+Kind+"-"+AdminStats.Iso(Stats.From)+"-"+AdminStats.Iso(Stats.To)+".csv");
+            Response.BinaryWrite(Encoding.UTF8.GetPreamble());
+            Response.BinaryWrite(Encoding.UTF8.GetBytes(output.ToString()));
+            AdminLog.Add(Session,"Xuất báo cáo",Names[Kind]+" · "+ReportRows.Count+" dòng CSV.");
+            Response.End();
+        }
+    }
+}

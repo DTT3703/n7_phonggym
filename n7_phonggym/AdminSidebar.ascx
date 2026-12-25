@@ -29,6 +29,7 @@
         <a href="LichTap.aspx" aria-current='<%= CurrentLink("LichTap.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#calendar"/></svg>Lịch tập &amp; PT</a>
         <a href="Nhanvien.aspx" aria-current='<%= CurrentLink("Nhanvien.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#id"/></svg>Nhân viên</a>
         <% if (AccountSession.IsAdmin(Session)) { %>
+        <a href="BaoCao.aspx" aria-current='<%= CurrentLink("BaoCao.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#wallet"/></svg>Thống kê &amp; Báo cáo</a>
         <a href="NhatKy.aspx" aria-current='<%= CurrentLink("NhatKy.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#clock"/></svg>Nhật ký hoạt động</a>
         <a href="Caidathethong.aspx" aria-current='<%= CurrentLink("Caidathethong.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#settings"/></svg>Cài đặt hệ thống</a>
         <% } %>
