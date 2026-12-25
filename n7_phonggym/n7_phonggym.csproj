@@ -114,6 +114,10 @@
     <Content Include="Content\gym.svg" />
     <Content Include="Scripts\gym-admin.js" />
     <Content Include="Scripts\gym-navigation.js" />
+    <Content Include="NhatKy.aspx" />
+    <Compile Include="NhatKy.aspx.cs">
+      <DependentUpon>NhatKy.aspx</DependentUpon>
+    </Compile>
     <Compile Include="AdminPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
