@@ -361,3 +361,21 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# N7 - môi trường cá nhân, bản sao SQL và nghiệm thu
+.vscode/
+*.local.config
+*.Local.config
+*.bak
+*.ndf
+*.ldf
+*.zip
+*.bundle
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+NghiemThu/
+Screenshots/
+TestOutput/
