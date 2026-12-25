@@ -1,0 +1,98 @@
+﻿using System;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Net.Mail;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Web;
+
+namespace n7_phonggym
+{
+    public static class AdminInput
+    {
+        public static string Text(string value,int limit,bool required=true)
+        {
+            value=(value??"").Trim();
+            if (value.Length>limit || (required && value.Length==0))
+                throw new ArgumentException("Điền đủ trường bắt buộc và kiểm tra độ dài nội dung.");
+            return value;
+        }
+        public static string Phone(string value)
+        {
+            int digits=value.Count(c=>c>='0' && c<='9');
+            if (value!="" && (digits<8 || digits>15 || value.Length>25 || !Regex.IsMatch(value,@"^\+?[0-9][0-9 .()-]*[0-9]$")))
+                throw new ArgumentException("Điện thoại phải có từ 8 đến 15 chữ số.");
+            return value;
+        }
+        public static string Email(string value)
+        {
+            if (value!="" && (value.Length>150 || !Regex.IsMatch(value,@"^[^\s@.]+(?:\.[^\s@.]+)*@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$")))
+                throw new ArgumentException("Email không đúng định dạng.");
+            if (value!="")
+            {
+                try
+                {
+                    if (new MailAddress(value).Address!=value) throw new FormatException();
+                }
+                catch (FormatException) { throw new ArgumentException("Email không đúng định dạng."); }
+            }
+            return value;
+        }
+        public static object ImageFile(HttpRequest request,string key,object original)
+        {
+            var file=request.Files[key];
+            if (request.Form["remove"+key]=="1") return DBNull.Value;
+            if (file==null || (file.FileName=="" && file.ContentLength==0)) return original;
+            const string error="Chọn ảnh PNG, JPG hoặc JPEG hợp lệ, tối đa 2 MB và 3000 × 3000 px.";
+            if (file.ContentLength>2097152 || !Regex.IsMatch(file.FileName,@"\.(png|jpe?g)$",RegexOptions.IgnoreCase))
+                throw new ArgumentException(error);
+            try
+            {
+                using(var source=Image.FromStream(file.InputStream,false,false))
+                {
+                    if ((source.RawFormat.Guid!=ImageFormat.Png.Guid && source.RawFormat.Guid!=ImageFormat.Jpeg.Guid)
+                        || source.Width>3000 || source.Height>3000) throw new ArgumentException(error);
+                    using(var bitmap=new Bitmap(source))
+                    using(var output=new MemoryStream())
+                    {
+                        bitmap.Save(output,ImageFormat.Png);
+                        if(output.Length>4194304) throw new ArgumentException(error);
+                        return output.ToArray();
+                    }
+                }
+            }
+            catch(Exception ex) when(ex is ArgumentException || ex is OutOfMemoryException || ex is System.Runtime.InteropServices.ExternalException)
+            { throw new ArgumentException(error); }
+        }
+        public static string Picture(object image,string fallback="Content/gym-logo.png")
+        {
+            return image is byte[] ? "data:image/png;base64,"+Convert.ToBase64String((byte[])image) : fallback;
+        }
+    }
+
+    public sealed class GymBrand
+    {
+        public string Name="N7", Logo="Content/gym-logo.png";
+        public static GymBrand Read()
+        {
+            var brand=new GymBrand();
+            var setting=ConfigurationManager.ConnectionStrings["GymConnectionString"];
+            if(setting==null) return brand;
+            try
+            {
+                using(var db=new SqlConnection(setting.ConnectionString))
+                using(var cmd=new SqlCommand("SELECT TenGym,Logo FROM dbo.CAI_DAT_GYM WHERE ID=1",db))
+                {
+                    db.Open();
+                    using(var row=cmd.ExecuteReader())
+                        if(row.Read()) { brand.Name=(string)row[0]; brand.Logo=AdminInput.Picture(row[1]); }
+                }
+            }
+            catch(SqlException) { /* Giữ nhận diện mặc định khi SQL chưa sẵn sàng. */ }
+            return brand;
+        }
+    }
+}

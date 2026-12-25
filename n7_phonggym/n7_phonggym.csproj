@@ -114,6 +114,11 @@
     <Content Include="Content\gym.svg" />
     <Content Include="Scripts\gym-admin.js" />
     <Content Include="Scripts\gym-navigation.js" />
+    <Compile Include="AdminPage.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AdminStats.cs" />
+    <Compile Include="AdminInput.cs" />
     <Compile Include="GymAdminPage.cs" />
     <Compile Include="AccountSession.cs" />
     <Compile Include="MemberPage.cs" />
