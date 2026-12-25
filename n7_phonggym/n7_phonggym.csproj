@@ -126,6 +126,11 @@
     <Compile Include="NhatKy.aspx.cs">
       <DependentUpon>NhatKy.aspx</DependentUpon>
     </Compile>
+    <Content Include="ThietBi.aspx" />
+    <Compile Include="ThietBi.aspx.cs">
+      <DependentUpon>ThietBi.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
     <Compile Include="AdminPage.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
