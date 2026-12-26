@@ -61,3 +61,6 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Kiểm thử nội bộ vẫn được lưu trong Git, không cần trong gói tải về.
+/Tests export-ignore

@@ -106,7 +106,7 @@ namespace n7_phonggym
         {
             System.Diagnostics.Trace.TraceError("Lỗi SQL {0}",ex.Number);
             ErrorMessage = ex.Number == 208
-                ? "Thiếu bảng dữ liệu. Hãy kiểm tra CSDL và hướng dẫn cập nhật Database/02_Update_Admin.sql."
+                ? "Thiếu bảng dữ liệu. Hãy kiểm tra CSDL và hướng dẫn cập nhật n7_phonggym.sql."
                 : "Không thể xử lý dữ liệu. Hãy kiểm tra kết nối SQL Server và thử lại.";
         }
 
