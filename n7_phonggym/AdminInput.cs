@@ -76,11 +76,33 @@ namespace n7_phonggym
     public sealed class GymBrand
     {
         public string Name="N7", Logo="Content/gym-logo.png";
+        public string ConnectionIssue { get; private set; }
+
+        internal static string SqlHint(int number)
+        {
+            switch (number)
+            {
+                case 207:
+                case 208:
+                    return "Thiếu bảng hoặc cột N7. Kiểm tra đúng CSDL trong SSMS và kết quả chạy n7_phonggym.sql.";
+                case 4060:
+                case 18456:
+                case 229:
+                    return "Không mở được CSDL. Kiểm tra Initial Catalog trong Connections.local.config và quyền của tài khoản Windows.";
+                default:
+                    return "Không kết nối được SQL Server. Kiểm tra dịch vụ SQL và Data Source ở cả bốn dòng trong Connections.local.config.";
+            }
+        }
+
         public static GymBrand Read()
         {
             var brand=new GymBrand();
             var setting=ConfigurationManager.ConnectionStrings["GymConnectionString"];
-            if(setting==null) return brand;
+            if (setting==null || string.IsNullOrWhiteSpace(setting.ConnectionString))
+            {
+                brand.ConnectionIssue="Kiểm tra mục GymConnectionString trong Connections.local.config.";
+                return brand;
+            }
             try
             {
                 using(var db=new SqlConnection(setting.ConnectionString))
@@ -91,7 +113,8 @@ namespace n7_phonggym
                         if(row.Read()) { brand.Name=(string)row[0]; brand.Logo=AdminInput.Picture(row[1]); }
                 }
             }
-            catch(SqlException) { /* Giữ nhận diện mặc định khi SQL chưa sẵn sàng. */ }
+            catch (SqlException ex) { brand.ConnectionIssue=SqlHint(ex.Number); }
+            catch (ArgumentException) { brand.ConnectionIssue="Kiểm tra cú pháp chuỗi kết nối trong Connections.local.config."; }
             return brand;
         }
     }

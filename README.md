@@ -126,13 +126,16 @@ Kết nối đúng máy chủ bằng Windows Authentication, thường là `.\SQ
 
 ### 3. Kết nối website
 
-Trong thư mục `n7_phonggym`, nếu đã có **Connections.local.config** thì giữ tệp đó và kiểm tra đúng đích. Nếu chưa có, sao chép [Connections.example.config](n7_phonggym/Connections.example.config) thành **Connections.local.config** trong cùng thư mục. Đây là cấu hình riêng của máy, Git đã bỏ qua.
+Mở `n7_phonggym.sln` trong Visual Studio 2022, nhấp phải solution → **Restore NuGet Packages**, sau đó chọn **Build → Rebuild Solution**. Lần build đầu tạo `n7_phonggym/Connections.local.config` từ [tệp mẫu](n7_phonggym/Connections.example.config) nếu chưa có. Build lại giữ nguyên tệp riêng của bạn. Tệp này nằm ngoài Git.
 
-Mẫu mặc định dùng `.\SQLEXPRESS` và `n7_phongGym`. Nếu SSMS dùng tên khác, sửa Data Source và Initial Catalog của cả bốn mục trong Connections.local.config về cùng đích. Giữ nguyên tên từng mục, không sửa mã nghiệp vụ. Nếu lỗi kết nối, kiểm tra dịch vụ SQL Server, tên instance, quyền tài khoản Windows và tên tệp cấu hình.
+- Nếu SSMS kết nối bằng Windows Authentication tới `.\SQLEXPRESS` và CSDL là `n7_phongGym`, có thể dùng ngay cấu hình mặc định.
+- Nếu khác, mở **Connections.local.config** cạnh Web.config. Thay `Data Source` bằng đúng tên máy chủ đã kết nối trong SSMS, chẳng hạn `.` hoặc `(localdb)\MSSQLLocalDB`. Thay `Initial Catalog` bằng tên CSDL đã cài. Sửa **cả bốn dòng** về cùng đích, giữ nguyên tên các mục và không đưa mật khẩu vào Git.
+- Nếu dùng bản tải cũ báo lỗi `Unable to open configSource file`, sao chép `Connections.example.config` thành `Connections.local.config` cạnh `Web.config`. Kiểm tra Windows không thêm đuôi `.txt`.
+- Để kiểm tra đích trong SSMS, chọn đúng CSDL và chạy `SELECT @@SERVERNAME AS MayChu, DB_NAME() AS CSDL, OBJECT_ID(N'dbo.TAI_KHOAN', N'U') AS BangTaiKhoan;`. Nếu cột cuối là NULL, kiểm tra lại tên CSDL, quyền truy cập và kết quả chạy tệp SQL. Không xóa hay tạo lại CSDL đang có dữ liệu.
 
 ### 4. Chạy bằng Visual Studio
 
-Mở `n7_phonggym.sln` → **Restore NuGet Packages** → **Rebuild Solution**. Chọn dự án web làm Startup Project, đặt `DangNhap.aspx` làm Start Page, chọn IIS Express và nhấn **Ctrl+F5**. Nếu thiếu thư viện, kiểm tra nguồn NuGet hoặc dùng Developer PowerShell với `MSBuild.exe n7_phonggym.sln /t:Restore /p:RestorePackagesConfig=true`.
+Chọn dự án web làm Startup Project, đặt `DangNhap.aspx` làm Start Page, chọn IIS Express và nhấn **Ctrl+F5**. Nếu thiếu thư viện, kiểm tra nguồn NuGet hoặc dùng Developer PowerShell với `MSBuild.exe n7_phonggym.sln /t:Restore /p:RestorePackagesConfig=true`.
 
 CSDL mới không có hội viên, phiếu thu hoặc ca tập mẫu. Khi thử thu phí, cần có hội viên, gói và ca tập tương ứng. Chỉ có hai hình thức thanh toán là tiền mặt và chuyển khoản qua QR của phòng gym.
 

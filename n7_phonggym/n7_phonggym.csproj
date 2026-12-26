@@ -105,6 +105,8 @@
     <Content Include="AdminSidebar.ascx" />
     <Content Include="TaiKhoanHoiVien.aspx" />
     <Content Include="Web.config" />
+    <None Include="Connections.example.config" />
+    <None Include="Connections.local.config" />
     <Content Include="WebForm1.aspx" />
   </ItemGroup>
   <ItemGroup>
@@ -297,6 +299,12 @@
     </VisualStudio>
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" />
+  <!-- Tệp kết nối thuộc riêng từng máy. Không ghi đè khi build lại hoặc đổi cấu hình. -->
+  <Target Name="EnsureN7ConnectionConfig" BeforeTargets="PrepareForBuild"
+          Condition="!Exists('$(MSBuildProjectDirectory)\Connections.local.config')">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Connections.example.config"
+          DestinationFiles="$(MSBuildProjectDirectory)\Connections.local.config" />
+  </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
