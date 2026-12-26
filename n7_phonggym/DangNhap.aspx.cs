@@ -21,6 +21,9 @@ namespace n7_phonggym
                     return;
                 }
 
+                if (Request.IsLocal && Brand.ConnectionIssue!=null)
+                    ShowError(Brand.ConnectionIssue);
+
                 // Tự điền lại tên đăng nhập nếu có cookie "ghi nhớ đăng nhập"
                 HttpCookie cookie = Request.Cookies["RememberLogin"];
                 if (cookie != null && cookie.Values["TenDangNhap"] != null)
@@ -113,9 +116,14 @@ namespace n7_phonggym
                     }
                 }
             }
-            catch (SqlException)
+            catch (ArgumentException) when (Brand.ConnectionIssue!=null)
             {
-                ShowError("Hiện chưa thể đăng nhập. Vui lòng thử lại sau.");
+                ShowError(Request.IsLocal ? Brand.ConnectionIssue : "Hiện chưa thể đăng nhập. Vui lòng liên hệ phòng gym.");
+                return;
+            }
+            catch (SqlException ex)
+            {
+                ShowError(Request.IsLocal ? GymBrand.SqlHint(ex.Number) : "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.");
                 return;
             }
 
