@@ -7,7 +7,7 @@
 - **Tải lại trên cùng máy** · Giữ nguyên CSDL và dùng đúng máy chủ. Nếu chương trình hỏi tạo mới khi bạn đã có dữ liệu, hãy dừng và kiểm tra kết nối. Chương trình không đặt lại mật khẩu cá nhân. Git không sao chép dữ liệu, mật khẩu hoặc cấu hình riêng giữa các máy.
 - **Khi trình duyệt mở** · Giữ cửa sổ lệnh trong lúc dùng, nhấn Enter tại dòng yêu cầu dừng để tắt website. Lần sau chạy lại `Chay-N7.cmd`. Địa chỉ localhost có thể đổi cổng.
 
-Nếu **Thiết bị**, **Báo cáo** hoặc **Nhật ký** yêu cầu chạy SQL, hãy kiểm tra đúng máy chủ và tên CSDL trong `Connections.local.config`. Dừng website, sao lưu CSDL cũ rồi chạy toàn bộ [n7_phonggym.sql](n7_phonggym.sql) trong SSMS trên đúng máy chủ. Chỉ mở lại khi kết quả cuối báo **SẴN SÀNG**. Không xóa CSDL cũ.
+Nếu **Thiết bị**, **Báo cáo** hoặc **Nhật ký** yêu cầu chạy SQL, hãy kiểm tra đúng máy chủ và tên CSDL trong cấu hình SQL ở bước 3. Dừng website, sao lưu CSDL cũ rồi chạy toàn bộ [n7_phonggym.sql](n7_phonggym.sql) trong SSMS trên đúng máy chủ. Chỉ mở lại khi kết quả cuối báo **SẴN SÀNG**. Không xóa CSDL cũ.
 
 > **Dự án số hóa quy trình vận hành phòng Gym:** Giúp tối ưu hóa nguồn lực, quản lý hội viên, lịch tập PT, bảo trì thiết bị và theo dõi doanh thu theo thời gian thực.
 
@@ -117,6 +117,8 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
 
 **Chỉ chạy [n7_phonggym.sql](n7_phonggym.sql) ở thư mục gốc.** Cùng một tệp dùng cho máy mới và máy đã có dữ liệu. Không cần bật SQLCMD Mode, không có bước chạy tệp SQL thứ hai hoặc nạp demo.
 
+[Bản xuất cấu trúc từ SSMS](database/n7_phonggym-export.sql) dùng để đối chiếu các bảng và ràng buộc. Bản xuất chứa cấu trúc SQL, bỏ dữ liệu của máy và đường dẫn lưu tệp CSDL.
+
 ### 1. Tải dự án
 
 Cài Visual Studio 2022 với workload **ASP.NET and web development**, IIS Express, .NET Framework 4.7.2 Developer Pack và SQL Server Express hoặc LocalDB. Cần kết nối NuGet khi tải thư viện lần đầu. SSMS dùng để sao lưu, nâng cấp hoặc cài thủ công. Trên GitHub chọn nhánh **master → Code → Download ZIP** rồi giải nén. Nếu dùng Git, có thể chạy lệnh sau.
@@ -135,13 +137,15 @@ Kết nối đúng máy chủ bằng Windows Authentication, thường là `.\SQ
 - **Đã có dữ liệu** thì dừng website và sao lưu trước. Trong SSMS chọn **Tasks → Back Up → Full → Copy-only**, lưu thành tệp .bak riêng ngoài dự án. Phục hồi thử với tên và đường dẫn tệp riêng, dùng đúng tên bản sao như hướng dẫn trên. Kiểm tra dữ liệu và đăng nhập trước khi cập nhật CSDL cá nhân. Tệp kiểm tra cấu trúc nền N7 gồm 13 bảng, bổ sung phần Admin còn thiếu và giữ tài khoản cũ. Không xóa CSDL cũ. Chạy lại không đặt lại mật khẩu và không in lại mã ban đầu.
 - **Kiểm tra** tên máy chủ, CSDL, số dòng từng bảng và kết quả cuối. Nếu thấy lỗi, thiếu bảng nền, sai kiểu cột hoặc `CHƯA SẴN SÀNG`, dừng và đối chiếu với bản sao lưu. Không chạy riêng từng đoạn hay xóa CSDL để xử lý lỗi. Nếu cần phục hồi, dùng bản sao riêng và mã đăng nhập tương thích với mật khẩu băm.
 
+Bản N7 cũ dùng `CAI_DAT_HE_THONG` và `NGAY_NGHI` sẽ chuyển thông tin phòng gym, giờ mở cửa, thông tin chuyển khoản và ngày nghỉ vào cấu hình mới khi tạo `CAI_DAT_GYM`. Script giữ lại các bảng cũ và tài khoản đã có. Lịch sử thu tiền bắt đầu từ khi có phiếu thu thực tế.
+
 ### 3. Kết nối website
 
-Mở `n7_phonggym.sln` trong Visual Studio 2022, nhấp phải solution → **Restore NuGet Packages**, sau đó chọn **Build → Rebuild Solution**. Lần build đầu tạo `n7_phonggym/Connections.local.config` từ [tệp mẫu](n7_phonggym/Connections.example.config) nếu chưa có. Build lại giữ nguyên tệp riêng của bạn. Tệp này nằm ngoài Git.
+Mở `n7_phonggym.sln` trong Visual Studio 2022, nhấp phải solution → **Restore NuGet Packages**, sau đó chọn **Build → Rebuild Solution**. Lần build đầu tạo `n7_phonggym/Database.local.config` từ [tệp mẫu](n7_phonggym/Connections.example.config) nếu máy chưa có cấu hình SQL. Build lại giữ nguyên tệp riêng của bạn. Tệp này nằm ngoài Git.
 
 - Nếu SSMS kết nối bằng Windows Authentication tới `.\SQLEXPRESS` và CSDL là `n7_phongGym`, có thể dùng ngay cấu hình mặc định.
-- Nếu khác, mở **Connections.local.config** cạnh Web.config. Thay `Data Source` bằng đúng tên máy chủ đã kết nối trong SSMS, chẳng hạn `.` hoặc `(localdb)\MSSQLLocalDB`. Thay `Initial Catalog` bằng tên CSDL đã cài. Sửa **cả bốn dòng** về cùng đích, giữ nguyên tên các mục và không đưa mật khẩu vào Git.
-- Nếu dùng bản tải cũ báo lỗi `Unable to open configSource file`, sao chép `Connections.example.config` thành `Connections.local.config` cạnh `Web.config`. Kiểm tra Windows không thêm đuôi `.txt`.
+- Nếu khác, mở **Database.local.config** cạnh `Web.config` và sửa mục `GymDatabase`. Dùng `Data Source` giống tên máy chủ đã kết nối trong SSMS và đặt `Initial Catalog` theo tên CSDL đã cài. Giữ tệp cấu hình có mật khẩu ngoài Git.
+- Máy đã có **Connections.local.config** tiếp tục dùng giá trị của `GymConnectionString` khi chưa có tệp mới. Khi chuyển sang tệp mới, sao chép tệp mẫu thành `Database.local.config` rồi điền giá trị cũ vào mục `GymDatabase`. Website đọc các thiết lập này khi chạy.
 - Để kiểm tra đích trong SSMS, chọn đúng CSDL và chạy `SELECT @@SERVERNAME AS MayChu, DB_NAME() AS CSDL, OBJECT_ID(N'dbo.TAI_KHOAN', N'U') AS BangTaiKhoan;`. Nếu cột cuối là NULL, kiểm tra lại tên CSDL, quyền truy cập và kết quả chạy tệp SQL. Không xóa hay tạo lại CSDL đang có dữ liệu.
 
 ### 4. Chạy bằng Visual Studio
