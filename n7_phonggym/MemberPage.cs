@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -83,7 +82,7 @@ ORDER BY l.NgayTap, l.KhungGio, l.ID_CTG, l.ID_MNV;";
 
             try
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["GymConnectionString"].ConnectionString))
+                using (var connection = GymDatabase.CreateConnection())
                 using (var command = new SqlCommand(sql, connection))
                 {
                     command.Parameters.Add("@accountId", SqlDbType.Int).Value = accountId;

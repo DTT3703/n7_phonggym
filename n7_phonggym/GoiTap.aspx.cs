@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -15,18 +14,6 @@ namespace n7_phonggym
         private const string ThuMucAnh = "Uploads/GoiTap/";
         private const int AnhToiDaByte = 2 * 1024 * 1024; // 2 MB
         private static readonly string[] DuoiChoPhep = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
-
-        // Ưu tiên chuỗi kết nối "n7_phongGym" trong Web.config, nếu không có thì dùng SQL Express mặc định
-        private static string ConnStr
-        {
-            get
-            {
-                ConnectionStringSettings cs = ConfigurationManager.ConnectionStrings["n7_phongGym"];
-                if (cs != null && !string.IsNullOrWhiteSpace(cs.ConnectionString))
-                    return cs.ConnectionString;
-                return @"Data Source=.\SQLEXPRESS;Initial Catalog=n7_phongGym;Integrated Security=True";
-            }
-        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -59,7 +46,7 @@ namespace n7_phonggym
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
                 {
                     if (kw.Length > 0)
@@ -102,7 +89,7 @@ namespace n7_phonggym
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 using (SqlCommand cmd = new SqlCommand(
                     "SELECT TenGoiTap, SoThang, SoLuotPT, SoLuotTuDo, MucGia, HinhAnh FROM GOI_TAP WHERE ID_MGT = @id", conn))
                 {
@@ -159,7 +146,7 @@ namespace n7_phonggym
             string anhCanXoa = null;
             try
             {
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     conn.Open();
 
@@ -268,7 +255,7 @@ namespace n7_phonggym
                 if (coAnhMoi)
                     anhMoi = LuuFileAnh(duoiAnh);
 
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     conn.Open();
                     noiLuu = conn.DataSource + " / " + conn.Database;

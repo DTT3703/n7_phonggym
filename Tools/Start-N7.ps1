@@ -5,7 +5,8 @@ param([switch]$NoBrowser)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $web=Join-Path $root 'n7_phonggym'
-$config=Join-Path $web 'Connections.local.config'
+$config=Join-Path $web 'Database.local.config'
+$legacyConfig=Join-Path $web 'Connections.local.config'
 $example=Join-Path $web 'Connections.example.config'
 $iisExe="$env:ProgramFiles\IIS Express\iisexpress.exe"
 $vswhere=Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -20,25 +21,28 @@ if($LASTEXITCODE){throw 'Không khôi phục được gói NuGet. Kiểm tra m�
 & $msbuild $sln /t:Build /v:quiet | Out-Host
 if($LASTEXITCODE){throw 'Build thất bại. Xem thông báo MSBuild ở trên.'}
 
-# Chỉ hỗ trợ Windows Authentication trên máy này. Không đổi đích cấu hình riêng.
-$xml=[xml][IO.File]::ReadAllText($config)
-foreach($key in 'GymConnectionString','n7_phongGym','n7_phongGymConn','GymDBConnectionString'){
-    $entry=@($xml.connectionStrings.add | Where-Object name -eq $key)
-    if($entry.Count -ne 1){throw "Thiếu hoặc trùng $key trong Connections.local.config."}
-    $setting=[Data.SqlClient.SqlConnectionStringBuilder]::new($entry[0].connectionString)
-    if(!$setting.IntegratedSecurity -or $setting.AttachDBFilename -or $setting.FailoverPartner){
-        throw 'Trình khởi chạy chỉ hỗ trợ SQL cục bộ với Windows Authentication. Dùng Visual Studio cho cấu hình riêng.'
-    }
-    if($key -eq 'GymConnectionString'){
-        $server=$setting.DataSource
-        $db=$setting.InitialCatalog
-    }elseif($setting.DataSource -ne $server -or $setting.InitialCatalog -ne $db){
-        throw 'Hãy sửa cả bốn kết nối trong Connections.local.config về cùng máy chủ và CSDL.'
-    }
+# Đọc cùng cấu hình với website. Giữ nguyên đích đã cấu hình trên máy cũ.
+$hasCurrentConfig=Test-Path -LiteralPath $config
+if($hasCurrentConfig){
+    $xml=[xml][IO.File]::ReadAllText($config)
+    $entry=@($xml.appSettings.add | Where-Object key -eq 'GymDatabase')
+    if($entry.Count -ne 1){throw 'Thiếu hoặc trùng GymDatabase trong Database.local.config.'}
+    $connectionString=$entry[0].value
+}else{
+    $legacyXml=[xml][IO.File]::ReadAllText($legacyConfig)
+    $entry=@($legacyXml.connectionStrings.add | Where-Object name -eq 'GymConnectionString')
+    if($entry.Count -ne 1){throw 'Thiếu hoặc trùng GymConnectionString trong Connections.local.config.'}
+    $connectionString=$entry[0].connectionString
 }
+$setting=[Data.SqlClient.SqlConnectionStringBuilder]::new($connectionString)
+if(!$setting.IntegratedSecurity -or $setting.AttachDBFilename -or $setting.FailoverPartner){
+    throw 'Trình khởi chạy chỉ hỗ trợ SQL cục bộ với Windows Authentication. Dùng Visual Studio cho cấu hình riêng.'
+}
+$server=$setting.DataSource
+$db=$setting.InitialCatalog
 if($db -notmatch '^n7_phongGym$|^N7_Test_[a-f0-9]{32}$' -or
    $server -notmatch '^(?:(?:\.|localhost|127\.0\.0\.1)(?:\\[a-z0-9_]+)?|\(localdb\)\\MSSQLLocalDB)$'){
-    throw 'Cấu hình riêng. Hãy kiểm tra Connections.local.config và chạy bằng Visual Studio theo README.'
+    throw 'Cấu hình riêng. Hãy kiểm tra đích SQL và chạy bằng Visual Studio theo README.'
 }
 
 function Open-N7Server([string]$name){
@@ -46,20 +50,17 @@ function Open-N7Server([string]$name){
     try{$cn.Open();return $cn}catch [Data.SqlClient.SqlException]{$cn.Dispose();return $null}
 }
 $conn=Open-N7Server $server
-if(!$conn -and (Get-FileHash $config).Hash -eq (Get-FileHash $example).Hash){
+if(!$conn -and $hasCurrentConfig -and (Get-FileHash $config).Hash -eq (Get-FileHash $example).Hash){
     foreach($candidate in '.','(localdb)\MSSQLLocalDB'){
         $conn=Open-N7Server $candidate
         if(!$conn){continue}
         if((Read-Host "Không mở được $server. Dùng $candidate cho bản này? Gõ Y để đồng ý") -ne 'Y'){
             $conn.Dispose()
-            throw 'Đã dừng. Hãy kiểm tra SQL Server và Connections.local.config.'
+            throw 'Đã dừng. Hãy kiểm tra SQL Server và Database.local.config.'
         }
         $server=$candidate
-        foreach($item in $xml.connectionStrings.add){
-            $cs=[Data.SqlClient.SqlConnectionStringBuilder]::new($item.connectionString)
-            $cs['Data Source']=$server
-            $item.connectionString=$cs.ConnectionString
-        }
+        $setting['Data Source']=$server
+        $entry[0].value=$setting.ConnectionString
         $xml.Save($config)
         break
     }

@@ -36,12 +36,19 @@ try{
 }finally{$conn.Dispose()}
 if(!$Url){return}
 $Url=$Url.TrimEnd('/')
-[xml]$config=Get-Content (Join-Path $PSScriptRoot '..\n7_phonggym\Connections.local.config') -Encoding UTF8 -Raw
-foreach($key in 'GymConnectionString','n7_phongGym','n7_phongGymConn','GymDBConnectionString'){
-    $item=$config.connectionStrings.add | Where-Object name -eq $key
-    $dest=[Data.SqlClient.SqlConnectionStringBuilder]::new($item.connectionString)
-    if($dest.DataSource -ne $Server -or $dest.InitialCatalog -ne $Database){throw "Sai cấu hình $key"}
+$projectPath=Join-Path $PSScriptRoot '..\n7_phonggym'
+$currentConfig=Join-Path $projectPath 'Database.local.config'
+if(Test-Path -LiteralPath $currentConfig){
+    [xml]$config=Get-Content -LiteralPath $currentConfig -Encoding UTF8 -Raw
+    $item=$config.appSettings.add | Where-Object key -eq 'GymDatabase'
+    $connectionString=$item.value
+}else{
+    [xml]$config=Get-Content -LiteralPath (Join-Path $projectPath 'Connections.local.config') -Encoding UTF8 -Raw
+    $item=$config.connectionStrings.add | Where-Object name -eq 'GymConnectionString'
+    $connectionString=$item.connectionString
 }
+$dest=[Data.SqlClient.SqlConnectionStringBuilder]::new($connectionString)
+if($dest.DataSource -ne $Server -or $dest.InitialCatalog -ne $Database){throw 'Sai cấu hình SQL của phòng gym'}
 $pages='WebForm1','Caidathethong','HoSoAdmin','BaoCao','NhatKy','ThietBi','ThongBao',
        'QuanLyHoiVien','GoiTap','LichTap','Nhanvien'
 $markers=@{

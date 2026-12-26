@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $root=Split-Path $PSScriptRoot
 $start=Join-Path $root 'Tools\Start-N7.ps1'
-$cfg=Join-Path $root 'n7_phonggym\Connections.local.config'
+$cfg=Join-Path $root 'n7_phonggym\Database.local.config'
 if(!(Test-Path "$root\Chay-N7.cmd") -or !(Test-Path $start)){throw 'Thiếu trình khởi chạy.'}
 $previous=[IO.File]::ReadAllBytes($cfg)
 $db='N7_Test_'+[guid]::NewGuid().ToString('N')
@@ -29,12 +29,11 @@ try{
     if($cmd.ExecuteScalar() -isnot [DBNull]){throw 'Tên thử đã tồn tại.'}
     $clean=$true
     $xml=[xml][IO.File]::ReadAllText("$root\n7_phonggym\Connections.example.config")
-    foreach($item in $xml.connectionStrings.add){
-        $b=[Data.SqlClient.SqlConnectionStringBuilder]::new($item.connectionString)
-        $b['Initial Catalog']=$db
-        $b['Data Source']=$Server
-        $item.connectionString=$b.ConnectionString
-    }
+    $item=$xml.appSettings.add | Where-Object key -eq 'GymDatabase'
+    $b=[Data.SqlClient.SqlConnectionStringBuilder]::new($item.value)
+    $b['Initial Catalog']=$db
+    $b['Data Source']=$Server
+    $item.value=$b.ConnectionString
     $xml.Save($cfg)
     foreach($round in 1,2){
         $site=& $start -NoBrowser

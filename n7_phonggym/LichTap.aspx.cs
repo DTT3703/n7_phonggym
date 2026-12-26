@@ -1,5 +1,4 @@
 using System;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web.UI;
@@ -9,15 +8,6 @@ namespace n7_phonggym
 {
     public partial class LichTap : StaffPage
     {
-        private string GetConnStr()
-        {
-            var cs = ConfigurationManager.ConnectionStrings["n7_phongGymConn"];
-            if (cs != null && !string.IsNullOrWhiteSpace(cs.ConnectionString))
-                return cs.ConnectionString;
-
-            return @"Data Source=.\SQLEXPRESS;Initial Catalog=n7_phongGym;Integrated Security=True";
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -37,7 +27,7 @@ namespace n7_phonggym
 
         private void LoadDropdowns()
         {
-            using (SqlConnection conn = new SqlConnection(GetConnStr()))
+            using (SqlConnection conn = GymDatabase.CreateConnection())
             {
                 conn.Open();
 
@@ -86,7 +76,7 @@ namespace n7_phonggym
 
         private void LoadThongKe()
         {
-            using (SqlConnection conn = new SqlConnection(GetConnStr()))
+            using (SqlConnection conn = GymDatabase.CreateConnection())
             {
                 string sql = @"
                     SELECT 
@@ -118,7 +108,7 @@ namespace n7_phonggym
             DateTime parsedFilterNgay;
             bool coLocNgay = DateTime.TryParse(txtFilterNgay.Text.Trim(), out parsedFilterNgay);
 
-            using (SqlConnection conn = new SqlConnection(GetConnStr()))
+            using (SqlConnection conn = GymDatabase.CreateConnection())
             {
                 string sql = @"
                     SELECT lt.ID_CTG, lt.ID_MNV, lt.NgayTap, lt.KhungGio, lt.SoLuongHV, lt.DanhGiaBuoi,
@@ -200,7 +190,7 @@ namespace n7_phonggym
 
             string mode = hfMode.Value;
 
-            using (SqlConnection conn = new SqlConnection(GetConnStr()))
+            using (SqlConnection conn = GymDatabase.CreateConnection())
             {
                 conn.Open();
 
@@ -315,7 +305,7 @@ namespace n7_phonggym
 
             if (e.CommandName == "SuaLich")
             {
-                using (SqlConnection conn = new SqlConnection(GetConnStr()))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     string sql = @"SELECT * FROM LK_LICH_TAP 
                                    WHERE ID_CTG = @ctg AND ID_MNV = @mnv AND NgayTap = @ngay AND KhungGio = @gio";
@@ -357,7 +347,7 @@ namespace n7_phonggym
             }
             else if (e.CommandName == "XoaLich")
             {
-                using (SqlConnection conn = new SqlConnection(GetConnStr()))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     string sqlDel = @"DELETE FROM LK_LICH_TAP 
                                       WHERE ID_CTG = @ctg AND ID_MNV = @mnv AND NgayTap = @ngay AND KhungGio = @gio";

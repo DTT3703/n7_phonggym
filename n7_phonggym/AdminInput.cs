@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Configuration;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -87,27 +86,27 @@ namespace n7_phonggym
                 case 208:
                     return "Thiếu bảng hoặc cột N7. Kiểm tra đúng CSDL trong SSMS và kết quả chạy n7_phonggym.sql.";
                 case 4060:
-                    return "Không mở được CSDL. Kiểm tra tên máy chủ và Initial Catalog trong Connections.local.config. Nếu cài mới, chạy toàn bộ n7_phonggym.sql trong SSMS trên đúng máy chủ.";
+                    return "Không mở được CSDL. Kiểm tra tên máy chủ và Initial Catalog trong cấu hình SQL của phòng gym. Nếu cài mới, chạy toàn bộ n7_phonggym.sql trong SSMS trên đúng máy chủ.";
                 case 18456:
                 case 229:
-                    return "Không mở được CSDL. Kiểm tra Initial Catalog trong Connections.local.config và quyền của tài khoản Windows.";
+                    return "Không mở được CSDL. Kiểm tra Initial Catalog trong cấu hình SQL của phòng gym và quyền của tài khoản Windows.";
                 default:
-                    return "Không kết nối được SQL Server. Kiểm tra dịch vụ SQL và Data Source ở cả bốn dòng trong Connections.local.config.";
+                    return "Không kết nối được SQL Server. Kiểm tra dịch vụ SQL và Data Source trong cấu hình SQL của phòng gym.";
             }
         }
 
         public static GymBrand Read()
         {
             var brand=new GymBrand();
-            var setting=ConfigurationManager.ConnectionStrings["GymConnectionString"];
-            if (setting==null || string.IsNullOrWhiteSpace(setting.ConnectionString))
+            string connectionString=GymDatabase.ConnectionString;
+            if (string.IsNullOrWhiteSpace(connectionString))
             {
-                brand.ConnectionIssue="Kiểm tra mục GymConnectionString trong Connections.local.config.";
+                brand.ConnectionIssue="Kiểm tra mục GymDatabase trong Database.local.config.";
                 return brand;
             }
             try
             {
-                using(var db=new SqlConnection(setting.ConnectionString))
+                using(var db=new SqlConnection(connectionString))
                 using(var cmd=new SqlCommand(@"SELECT TenGym, Logo,
                     CASE WHEN COL_LENGTH('dbo.CAI_DAT_GYM','MoTa') IS NOT NULL
                         AND OBJECT_ID('dbo.HO_SO_ADMIN','U') IS NOT NULL
@@ -138,7 +137,7 @@ namespace n7_phonggym
                 }
             }
             catch (SqlException ex) { brand.ConnectionIssue=SqlHint(ex.Number); }
-            catch (ArgumentException) { brand.ConnectionIssue="Kiểm tra cú pháp chuỗi kết nối trong Connections.local.config."; }
+            catch (ArgumentException) { brand.ConnectionIssue="Kiểm tra cú pháp chuỗi kết nối trong cấu hình SQL của phòng gym."; }
             return brand;
         }
     }

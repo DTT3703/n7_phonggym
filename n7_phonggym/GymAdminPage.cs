@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -31,7 +30,7 @@ namespace n7_phonggym
 
         protected static SqlConnection Connection()
         {
-            return new SqlConnection(ConfigurationManager.ConnectionStrings["GymConnectionString"].ConnectionString);
+            return GymDatabase.CreateConnection();
         }
 
         protected override void OnPreInit(EventArgs e)

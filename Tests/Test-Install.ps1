@@ -7,9 +7,11 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $root=Split-Path $PSScriptRoot
 $web=Join-Path $root 'n7_phonggym'
-$config=Join-Path $web 'Connections.local.config'
-if(Test-Path -LiteralPath $config){throw 'Cần bản giải nén mới chưa có cấu hình riêng.'}
-$sqlFiles=@(Get-ChildItem $root -Recurse -File -Filter *.sql)
+$config=Join-Path $web 'Database.local.config'
+if((Test-Path -LiteralPath $config) -or (Test-Path -LiteralPath (Join-Path $web 'Connections.local.config'))){
+    throw 'Cần bản giải nén mới chưa có cấu hình riêng.'
+}
+$sqlFiles=@(Get-ChildItem $root -File -Filter *.sql)
 if($sqlFiles.Count -ne 1 -or $sqlFiles[0].FullName -ne (Join-Path $root 'n7_phonggym.sql')){
     throw 'Gói cài phải chứa duy nhất n7_phonggym.sql ở thư mục gốc.'
 }
@@ -26,12 +28,11 @@ if((Get-FileHash $config).Hash -ne (Get-FileHash "$web\Connections.example.confi
 
 $db='N7_Test_'+[guid]::NewGuid().ToString('N')
 $xml=[xml][IO.File]::ReadAllText($config)
-foreach($item in $xml.connectionStrings.add){
-    $builder=[Data.SqlClient.SqlConnectionStringBuilder]::new($item.connectionString)
-    $builder['Data Source']=$Server
-    $builder['Initial Catalog']=$db
-    $item.connectionString=$builder.ConnectionString
-}
+$item=$xml.appSettings.add | Where-Object key -eq 'GymDatabase'
+$builder=[Data.SqlClient.SqlConnectionStringBuilder]::new($item.value)
+$builder['Data Source']=$Server
+$builder['Initial Catalog']=$db
+$item.value=$builder.ConnectionString
 $xml.Save($config)
 $hash=(Get-FileHash $config).Hash
 & $msbuild $sln /t:Rebuild /v:minimal

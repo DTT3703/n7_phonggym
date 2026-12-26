@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web.SessionState;
@@ -20,7 +19,7 @@ namespace n7_phonggym
                 SELECT ID_TK,TenDangNhap,VaiTro,@action,@note,@ok FROM dbo.TAI_KHOAN WHERE ID_TK=@id AND VaiTro='Admin'";
             try
             {
-                using(var db=new SqlConnection(ConfigurationManager.ConnectionStrings["GymConnectionString"].ConnectionString))
+                using(var db=GymDatabase.CreateConnection())
                 using(var cmd=new SqlCommand(sql,db))
                 {
                     cmd.Parameters.AddWithValue("@id",id);

@@ -1,5 +1,4 @@
 using System;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -35,7 +34,7 @@ namespace n7_phonggym
                                  WHERE h.ID_MHV = @id";
             try
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["GymConnectionString"].ConnectionString))
+                using (var connection = GymDatabase.CreateConnection())
                 using (var command = new SqlCommand(sql, connection))
                 {
                     command.Parameters.Add("@id", SqlDbType.Int).Value = MemberId;
@@ -82,7 +81,7 @@ namespace n7_phonggym
                                  VALUES (@username, @password, @role, @id, 1, GETDATE());";
             try
             {
-                using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["GymConnectionString"].ConnectionString))
+                using (var connection = GymDatabase.CreateConnection())
                 using (var command = new SqlCommand(sql, connection))
                 {
                     command.Parameters.Add("@username", SqlDbType.NVarChar, 50).Value = username;

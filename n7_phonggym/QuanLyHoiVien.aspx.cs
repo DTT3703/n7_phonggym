@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -10,18 +9,6 @@ namespace n7_phonggym
 {
     public partial class QuanLyHoiVien : StaffPage
     {
-        // Ưu tiên chuỗi kết nối "n7_phongGym" trong Web.config, nếu không có thì dùng SQL Express mặc định
-        private static string ConnStr
-        {
-            get
-            {
-                ConnectionStringSettings cs = ConfigurationManager.ConnectionStrings["n7_phongGym"];
-                if (cs != null && !string.IsNullOrWhiteSpace(cs.ConnectionString))
-                    return cs.ConnectionString;
-                return @"Data Source=.\SQLEXPRESS;Initial Catalog=n7_phongGym;Integrated Security=True";
-            }
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -41,7 +28,7 @@ namespace n7_phonggym
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
                 {
                     if (kw.Length > 0)
@@ -84,7 +71,7 @@ namespace n7_phonggym
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 using (SqlCommand cmd = new SqlCommand(
                     "SELECT HoTen, NgaySinh, GioiTinh, DiaChi FROM HOI_VIEN WHERE ID_MHV = @id", conn))
                 {
@@ -123,7 +110,7 @@ namespace n7_phonggym
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     conn.Open();
 
@@ -205,7 +192,7 @@ namespace n7_phonggym
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(ConnStr))
+                using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     conn.Open();
                     noiLuu = conn.DataSource + " / " + conn.Database;

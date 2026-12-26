@@ -31,11 +31,11 @@ namespace n7_phonggym
         internal static bool ActiveAdmin(HttpSessionState session)
         {
             if (!IsAdmin(session) || session["AdminStamp"]==null) return false;
-            var setting=System.Configuration.ConfigurationManager.ConnectionStrings["GymConnectionString"];
-            if(setting==null) return false;
+            string connectionString=GymDatabase.ConnectionString;
+            if(string.IsNullOrWhiteSpace(connectionString)) return false;
             try
             {
-                using(var db=new System.Data.SqlClient.SqlConnection(setting.ConnectionString))
+                using(var db=new System.Data.SqlClient.SqlConnection(connectionString))
                 using(var cmd=db.CreateCommand())
                 {
                     cmd.CommandText=@"SELECT MatKhau FROM dbo.TAI_KHOAN WHERE ID_TK=@id AND VaiTro='Admin'

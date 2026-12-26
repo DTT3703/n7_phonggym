@@ -106,7 +106,6 @@
     <Content Include="TaiKhoanHoiVien.aspx" />
     <Content Include="Web.config" />
     <None Include="Connections.example.config" />
-    <None Include="Connections.local.config" />
     <Content Include="WebForm1.aspx" />
   </ItemGroup>
   <ItemGroup>
@@ -149,6 +148,7 @@
     <Compile Include="AdminStats.cs" />
     <Compile Include="AdminInput.cs" />
     <Compile Include="GymAdminPage.cs" />
+    <Compile Include="GymDatabase.cs" />
     <Compile Include="AccountSession.cs" />
     <Compile Include="MemberPage.cs" />
     <Compile Include="Caidathethong.aspx.cs">
@@ -300,10 +300,8 @@
   </ProjectExtensions>
   <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.4.1.0\build\net472\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.targets')" />
   <!-- Tệp kết nối thuộc riêng từng máy. Không ghi đè khi build lại hoặc đổi cấu hình. -->
-  <Target Name="EnsureN7ConnectionConfig" BeforeTargets="PrepareForBuild"
-          Condition="!Exists('$(MSBuildProjectDirectory)\Connections.local.config')">
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\Connections.example.config"
-          DestinationFiles="$(MSBuildProjectDirectory)\Connections.local.config" />
+  <Target Name="EnsureN7ConnectionConfig" BeforeTargets="PrepareForBuild" Condition="!Exists('$(MSBuildProjectDirectory)\Database.local.config') And !Exists('$(MSBuildProjectDirectory)\Connections.local.config')">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Connections.example.config" DestinationFiles="$(MSBuildProjectDirectory)\Database.local.config" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

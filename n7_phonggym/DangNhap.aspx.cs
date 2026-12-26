@@ -1,5 +1,4 @@
 using System;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Web;
@@ -59,14 +58,14 @@ namespace n7_phonggym
 
             try
             {
-                ConnectionStringSettings setting = ConfigurationManager.ConnectionStrings["GymConnectionString"];
-                if (setting == null)
+                string connectionString = GymDatabase.ConnectionString;
+                if (string.IsNullOrWhiteSpace(connectionString))
                 {
                     ShowError("Hiện chưa thể đăng nhập. Vui lòng liên hệ phòng gym.");
                     return;
                 }
 
-                using (SqlConnection conn = new SqlConnection(setting.ConnectionString))
+                using (SqlConnection conn = new SqlConnection(connectionString))
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
                     cmd.Parameters.Add("@TenDangNhap", SqlDbType.NVarChar, 50).Value = tenDangNhap;

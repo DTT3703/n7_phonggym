@@ -1,5 +1,4 @@
 using System;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -22,11 +21,6 @@ namespace n7_phonggym
         private const string ROLE_NV = "NV";
         private const string ROLE_HLV = "HLV";
         private const string ROLE_PT = "PT";
-
-        // Chuỗi kết nối lấy từ Web.config (tên GymDBConnectionString)
-        string connectionString = ConfigurationManager.ConnectionStrings["GymDBConnectionString"] != null
-                                  ? ConfigurationManager.ConnectionStrings["GymDBConnectionString"].ConnectionString
-                                  : @"Data Source=.\SQLEXPRESS;Initial Catalog=n7_phongGym;Integrated Security=True";
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -97,7 +91,7 @@ namespace n7_phonggym
                 case 4060:
                 case 18456:
                 case -1:
-                case 53: return "Không kết nối được CSDL. Kiểm tra lại GymDBConnectionString trong Web.config. Chi tiết: " + ex.Message;
+                case 53: return "Không kết nối được CSDL. Kiểm tra lại GymDatabase trong Database.local.config. Chi tiết: " + ex.Message;
                 default: return "Lỗi cơ sở dữ liệu: " + ex.Message;
             }
         }
@@ -147,7 +141,7 @@ WHERE (nv.HoTen" + collate + @" LIKE @K
         private DataTable QueryList(bool boDau)
         {
             var dt = new DataTable();
-            using (var con = new SqlConnection(connectionString))
+            using (var con = GymDatabase.CreateConnection())
             using (var da = new SqlDataAdapter(BuildListSql(boDau), con))
             {
                 da.SelectCommand.Parameters.Add("@K", SqlDbType.NVarChar, 200).Value = "%" + txtSearch.Text.Trim() + "%";
@@ -186,7 +180,7 @@ SELECT (SELECT COUNT(*) FROM NHAN_VIEN),
        (SELECT COUNT(*) FROM PT_CHUYEN_GIA)";
             try
             {
-                using (var con = new SqlConnection(connectionString))
+                using (var con = GymDatabase.CreateConnection())
                 using (var cmd = new SqlCommand(sql, con))
                 {
                     con.Open();
@@ -277,7 +271,7 @@ WHERE nv.ID_MNV = @ID";
             try
             {
                 var dt = new DataTable();
-                using (var con = new SqlConnection(connectionString))
+                using (var con = GymDatabase.CreateConnection())
                 using (var da = new SqlDataAdapter(sql, con))
                 {
                     da.SelectCommand.Parameters.AddWithValue("@ID", id);
@@ -357,7 +351,7 @@ WHERE nv.ID_MNV = @ID";
             // ---- Ghi CSDL trong một transaction ----
             try
             {
-                using (var con = new SqlConnection(connectionString))
+                using (var con = GymDatabase.CreateConnection())
                 {
                     con.Open();
                     using (var tx = con.BeginTransaction())
@@ -451,7 +445,7 @@ WHERE nv.ID_MNV = @ID";
         {
             try
             {
-                using (var con = new SqlConnection(connectionString))
+                using (var con = GymDatabase.CreateConnection())
                 {
                     con.Open();
                     using (var tx = con.BeginTransaction())
