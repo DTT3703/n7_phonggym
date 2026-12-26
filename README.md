@@ -1,6 +1,11 @@
 # 🏋️‍♂️ HỆ THỐNG QUẢN LÝ PHÒNG GYM 
 
-**Lần đầu chạy hoặc vừa tải bản mới?** Đọc [hướng dẫn cài đặt](#cài-đặt-và-chạy-n7-trên-windows) trước khi mở website. Việc tải mã nguồn hoặc build trong Visual Studio không cập nhật CSDL đang có trên máy.
+**Chạy trên Windows** · Sau khi [cài công cụ cần thiết](#cài-đặt-và-chạy-n7-trên-windows), giải nén hoặc clone và nhấp đúp **`Chay-N7.cmd`**. Dùng tài khoản **`admin`** và mật khẩu bạn đặt trong cửa sổ này. Không có mật khẩu chung trên GitHub.
+
+- **Máy mới** · Xem đúng máy chủ và tên CSDL trước khi gõ `Y` để tạo mới. Nhập mật khẩu hai lần (8–128 ký tự). Trình khởi chạy tự dùng [n7_phonggym.sql](n7_phonggym.sql), không cần chạy lại bằng SSMS.
+- **Đã chạy SQL nhưng mất mã ban đầu** · Dùng `Chay-N7.cmd` bằng tài khoản Windows có quyền chủ CSDL để đặt mật khẩu khi `admin` vẫn dùng mã cài đặt. Mã cũ sẽ hết hiệu lực.
+- **Tải lại trên cùng máy** · Giữ nguyên CSDL và dùng đúng máy chủ. Nếu chương trình hỏi tạo mới khi bạn đã có dữ liệu, hãy dừng và kiểm tra kết nối. Chương trình không đặt lại mật khẩu cá nhân. Git không sao chép dữ liệu, mật khẩu hoặc cấu hình riêng giữa các máy.
+- **Khi trình duyệt mở** · Giữ cửa sổ lệnh trong lúc dùng, nhấn Enter tại dòng yêu cầu dừng để tắt website. Lần sau chạy lại `Chay-N7.cmd`. Địa chỉ localhost có thể đổi cổng.
 
 Nếu **Thiết bị**, **Báo cáo** hoặc **Nhật ký** yêu cầu chạy SQL, hãy kiểm tra đúng máy chủ và tên CSDL trong `Connections.local.config`. Dừng website, sao lưu CSDL cũ rồi chạy toàn bộ [n7_phonggym.sql](n7_phonggym.sql) trong SSMS trên đúng máy chủ. Chỉ mở lại khi kết quả cuối báo **SẴN SÀNG**. Không xóa CSDL cũ.
 
@@ -114,13 +119,15 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
 
 ### 1. Tải dự án
 
-Cài Visual Studio 2022 với workload **ASP.NET and web development**, IIS Express, .NET Framework 4.7.2 Developer Pack, SQL Server Express và SSMS. Trên GitHub chọn nhánh **master → Code → Download ZIP** rồi giải nén. Nếu dùng Git, có thể chạy lệnh sau.
+Cài Visual Studio 2022 với workload **ASP.NET and web development**, IIS Express, .NET Framework 4.7.2 Developer Pack và SQL Server Express hoặc LocalDB. Cần kết nối NuGet khi tải thư viện lần đầu. SSMS dùng để sao lưu, nâng cấp hoặc cài thủ công. Trên GitHub chọn nhánh **master → Code → Download ZIP** rồi giải nén. Nếu dùng Git, có thể chạy lệnh sau.
 
 ~~~powershell
 git clone --branch master https://github.com/DTT3703/n7_phonggym.git
 ~~~
 
-### 2. Chạy SQL trong SSMS
+Với Windows Authentication và CSDL mặc định `n7_phongGym`, chạy **`Chay-N7.cmd`** như hướng dẫn đầu trang. Nếu Windows chặn tệp tải từ Internet, kiểm tra nguồn rồi dùng Git clone hoặc các bước thủ công bên dưới. Trình khởi chạy dùng IIS Express trên localhost cho máy phát triển. Khi không mở được cấu hình mẫu `.\SQLEXPRESS`, chương trình có thể đề nghị chuyển sang `.` hoặc `(localdb)\MSSQLLocalDB`. Chỉ đồng ý nếu đó là nơi bạn muốn lưu dữ liệu.
+
+### 2. Chạy SQL trong SSMS khi cài thủ công hoặc nâng cấp
 
 Kết nối đúng máy chủ bằng Windows Authentication, thường là `.\SQLEXPRESS`. Mở `n7_phonggym.sql` trong cửa sổ truy vấn mới và chạy **toàn bộ** tệp bằng **F5**. Tệp luôn nhắm tới `n7_phongGym` trên máy chủ đang kết nối, bất kể ô chọn CSDL hiện tại. Nếu đã dùng tên khác, thay tất cả `n7_phongGym` trong cửa sổ bằng đúng tên CSDL trước khi chạy và dùng cùng tên ở bước 3. Không lưu tên riêng vào Git.
 

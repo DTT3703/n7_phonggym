@@ -77,6 +77,7 @@ namespace n7_phonggym
     {
         public string Name="N7", Logo="Content/gym-logo.png";
         public string ConnectionIssue { get; private set; }
+        public bool InitialAdmin { get; private set; }
 
         internal static string SqlHint(int number)
         {
@@ -114,7 +115,10 @@ namespace n7_phonggym
                         AND OBJECT_ID('dbo.THIET_BI','U') IS NOT NULL
                         AND OBJECT_ID('dbo.BAO_TRI_THIET_BI','U') IS NOT NULL
                         AND OBJECT_ID('dbo.THONG_BAO_DA_DOC','U') IS NOT NULL
-                        THEN 1 ELSE 0 END AS AdminReady
+                        THEN 1 ELSE 0 END AS AdminReady,
+                    CASE WHEN EXISTS(SELECT 1 FROM dbo.TAI_KHOAN
+                        WHERE TenDangNhap=N'admin' AND VaiTro=N'Admin' AND TrangThai=1
+                          AND MatKhau LIKE N'N7$INIT$%') THEN 1 ELSE 0 END AS InitialAdmin
                     FROM dbo.CAI_DAT_GYM WHERE ID=1",db))
                 {
                     db.Open();
@@ -126,6 +130,7 @@ namespace n7_phonggym
                         {
                             brand.Name=(string)row[0];
                             brand.Logo=AdminInput.Picture(row[1]);
+                            brand.InitialAdmin=(int)row["InitialAdmin"]==1;
                             if ((int)row["AdminReady"]==0)
                                 brand.ConnectionIssue="CSDL chưa sẵn sàng cho Admin. Kiểm tra đúng máy chủ, CSDL và quyền truy cập. Nếu dùng bản cũ, hãy sao lưu rồi chạy toàn bộ n7_phonggym.sql trong SSMS trước khi đăng nhập.";
                         }
