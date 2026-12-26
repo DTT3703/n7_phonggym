@@ -78,6 +78,7 @@ try{
         catch{if($_.Exception.Response -or $i -eq 19){throw}; Start-Sleep -Milliseconds 500}
     }
     if($landing.Content -notmatch 'txtUsername' -or $landing.Content -match 'alert-danger'){throw 'Trang mặc định lỗi.'}
+    if(!$landing.Content.Contains('Chay-N7.cmd')){throw 'Thiếu hướng dẫn tài khoản khởi tạo.'}
     & "$PSScriptRoot\Test-Admin.ps1" -Server $Server -Database $db -Url $url -Admin $admin
 }finally{
     if($iis -and !$iis.HasExited){$iis.Kill(); $iis.WaitForExit()}
@@ -88,3 +89,4 @@ try{
     }
     $conn.Dispose()
 }
+& "$PSScriptRoot\Test-Launcher.ps1" -Server $Server
