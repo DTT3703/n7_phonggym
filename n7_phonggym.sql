@@ -194,13 +194,6 @@ BEGIN TRY
             CONSTRAINT [PK_HUAN_LUYEN_VIEN] PRIMARY KEY CLUSTERED ([ID_MNV] ASC)
         );
 
-        CREATE TABLE [dbo].[HuanLuyenVien](
-            [ID_MNV] [int] NOT NULL,
-            [GiaBieuDay] [decimal](12, 2) NOT NULL,
-            [HeSoHoaHong] [decimal](5, 2) NOT NULL,
-            CONSTRAINT [PK_HuanLuyenVien] PRIMARY KEY CLUSTERED ([ID_MNV] ASC)
-        );
-
         CREATE TABLE [dbo].[LK_DANG_KY](
             [ID_MHV] [int] NOT NULL,
             [ID_CTG] [int] NOT NULL,
@@ -238,13 +231,6 @@ BEGIN TRY
             CONSTRAINT [PK_PT_CHUYEN_GIA] PRIMARY KEY CLUSTERED ([ID_MNV] ASC)
         );
 
-        CREATE TABLE [dbo].[PT_ChuyenGia](
-            [ID_MNV] [int] NOT NULL,
-            [PhuCapVIP] [decimal](12, 2) NOT NULL,
-            [HeSoKinhNghiem] [decimal](5, 2) NOT NULL,
-            CONSTRAINT [PK_PT_ChuyenGia] PRIMARY KEY CLUSTERED ([ID_MNV] ASC)
-        );
-
         CREATE TABLE [dbo].[TAI_KHOAN](
             [ID_TK] [int] IDENTITY(1,1) NOT NULL,
             [TenDangNhap] [nvarchar](50) NOT NULL,
@@ -280,9 +266,6 @@ BEGIN TRY
         ALTER TABLE [dbo].[PT_CHUYEN_GIA]  WITH CHECK ADD  CONSTRAINT [FK_PT_CHUYEN_GIA_HUAN_LUYEN_VIEN] FOREIGN KEY([ID_MNV])
         REFERENCES [dbo].[HUAN_LUYEN_VIEN] ([ID_MNV])
         ALTER TABLE [dbo].[PT_CHUYEN_GIA] CHECK CONSTRAINT [FK_PT_CHUYEN_GIA_HUAN_LUYEN_VIEN]
-        ALTER TABLE [dbo].[PT_ChuyenGia]  WITH CHECK ADD  CONSTRAINT [FK_PT_ChuyenGia_HuanLuyenVien] FOREIGN KEY([ID_MNV])
-        REFERENCES [dbo].[HuanLuyenVien] ([ID_MNV])
-        ALTER TABLE [dbo].[PT_ChuyenGia] CHECK CONSTRAINT [FK_PT_ChuyenGia_HuanLuyenVien]
         ALTER TABLE [dbo].[TAI_KHOAN]  WITH CHECK ADD  CONSTRAINT [FK_TAI_KHOAN_NHAN_VIEN] FOREIGN KEY([ID_MNV])
         REFERENCES [dbo].[NHAN_VIEN] ([ID_MNV])
         ALTER TABLE [dbo].[TAI_KHOAN] CHECK CONSTRAINT [FK_TAI_KHOAN_NHAN_VIEN]
@@ -318,62 +301,80 @@ BEGIN TRY
         ALTER TABLE [dbo].[PT_CHUYEN_GIA] CHECK CONSTRAINT [CK_PT_CHUYEN_GIA_PhuCapVIP]
         ALTER TABLE [dbo].[TAI_KHOAN]  WITH CHECK ADD  CONSTRAINT [CK_TAI_KHOAN_VaiTro] CHECK  (([VaiTro]=N'Hội viên' OR [VaiTro]=N'Nhân viên' OR [VaiTro]=N'Admin'))
         ALTER TABLE [dbo].[TAI_KHOAN] CHECK CONSTRAINT [CK_TAI_KHOAN_VaiTro]
-        -- Tài khoản hội viên
-        IF OBJECT_ID(N'dbo.FK_TAI_KHOAN_HOI_VIEN', N'F') IS NULL
-            EXEC(N'ALTER TABLE dbo.TAI_KHOAN WITH CHECK ADD CONSTRAINT FK_TAI_KHOAN_HOI_VIEN
-                   FOREIGN KEY (ID_MHV) REFERENCES dbo.HOI_VIEN (ID_MHV);');
-
-        IF OBJECT_ID(N'dbo.CK_TAI_KHOAN_HoiVien', N'C') IS NULL
-            EXEC(N'ALTER TABLE dbo.TAI_KHOAN WITH CHECK ADD CONSTRAINT CK_TAI_KHOAN_HoiVien
-                   CHECK ((VaiTro = N''Hội viên'' AND ID_MHV IS NOT NULL AND ID_MNV IS NULL)
-                       OR (VaiTro <> N''Hội viên'' AND ID_MHV IS NULL));');
-
-        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.TAI_KHOAN') AND name = N'UX_TAI_KHOAN_HoiVien')
-            EXEC(N'CREATE UNIQUE INDEX UX_TAI_KHOAN_HoiVien ON dbo.TAI_KHOAN (ID_MHV) WHERE ID_MHV IS NOT NULL;');
-
-        -- Cài đặt phòng gym và sổ thu
-        IF OBJECT_ID(N'dbo.CAI_DAT_GYM', N'U') IS NULL
-        BEGIN
-            CREATE TABLE dbo.CAI_DAT_GYM (
-                ID tinyint NOT NULL PRIMARY KEY CHECK (ID = 1),
-                TenGym nvarchar(100) NOT NULL,
-                DienThoai nvarchar(25) NOT NULL DEFAULT '',
-                Email nvarchar(150) NOT NULL DEFAULT '',
-                DiaChi nvarchar(255) NOT NULL DEFAULT '',
-                GioMo time(0) NOT NULL DEFAULT '05:30',
-                GioDong time(0) NOT NULL DEFAULT '21:30',
-                SoNgayNhac int NOT NULL DEFAULT 7 CHECK (SoNgayNhac BETWEEN 1 AND 60),
-                NgayNghi nvarchar(max) NOT NULL DEFAULT '[]',
-                Logo varbinary(max) NULL,
-                AnhQR varbinary(max) NULL,
-                NganHang nvarchar(100) NOT NULL DEFAULT '',
-                SoTaiKhoan nvarchar(30) NOT NULL DEFAULT '',
-                ChuTaiKhoan nvarchar(100) NOT NULL DEFAULT '',
-                PhienBan rowversion
-            );
-        END;
-
-        IF OBJECT_ID(N'dbo.PHIEU_THU_GOI', N'U') IS NULL
-        BEGIN
-            CREATE TABLE dbo.PHIEU_THU_GOI (
-                ID bigint IDENTITY PRIMARY KEY,
-                MaYeuCau uniqueidentifier NOT NULL UNIQUE,
-                ID_MHV int NOT NULL,
-                ID_CTG int NOT NULL,
-                ID_TK int NOT NULL REFERENCES dbo.TAI_KHOAN(ID_TK),
-                TenGoi nvarchar(100) NOT NULL,
-                NgayKichHoat date NOT NULL,
-                NgayHetHan date NOT NULL,
-                NgayThu datetime2(0) NOT NULL DEFAULT SYSDATETIME(),
-                SoTien decimal(12,2) NOT NULL CHECK (SoTien >= 0),
-                HinhThuc varchar(4) NOT NULL CHECK (HinhThuc IN ('CASH','QR')),
-                FOREIGN KEY (ID_MHV, ID_CTG) REFERENCES dbo.LK_DANG_KY(ID_MHV, ID_CTG)
-            );
-            CREATE INDEX IX_PhieuThu_Ngay ON dbo.PHIEU_THU_GOI(NgayThu) INCLUDE (SoTien, HinhThuc);
-        END;
     END;
 
-    -- 2. Kiểm tra 13 bảng nền và thêm các thành phần Admin còn thiếu.
+    -- 2. Bổ sung các thành phần nền còn thiếu ở những bản N7 cũ.
+    IF OBJECT_ID(N'dbo.HuanLuyenVien',N'U') IS NULL
+        CREATE TABLE [dbo].[HuanLuyenVien](
+            [ID_MNV] [int] NOT NULL,
+            [GiaBieuDay] [decimal](12, 2) NOT NULL,
+            [HeSoHoaHong] [decimal](5, 2) NOT NULL,
+            CONSTRAINT [PK_HuanLuyenVien] PRIMARY KEY CLUSTERED ([ID_MNV] ASC)
+        );
+
+    IF OBJECT_ID(N'dbo.PT_ChuyenGia',N'U') IS NULL
+    BEGIN
+        CREATE TABLE [dbo].[PT_ChuyenGia](
+            [ID_MNV] [int] NOT NULL,
+            [PhuCapVIP] [decimal](12, 2) NOT NULL,
+            [HeSoKinhNghiem] [decimal](5, 2) NOT NULL,
+            CONSTRAINT [PK_PT_ChuyenGia] PRIMARY KEY CLUSTERED ([ID_MNV] ASC)
+        );
+        ALTER TABLE [dbo].[PT_ChuyenGia]  WITH CHECK ADD  CONSTRAINT [FK_PT_ChuyenGia_HuanLuyenVien] FOREIGN KEY([ID_MNV])
+        REFERENCES [dbo].[HuanLuyenVien] ([ID_MNV])
+        ALTER TABLE [dbo].[PT_ChuyenGia] CHECK CONSTRAINT [FK_PT_ChuyenGia_HuanLuyenVien]
+    END;
+
+    -- N7 cũ dùng varchar(64) và chưa liên kết tài khoản hội viên.
+    IF COL_LENGTH('dbo.TAI_KHOAN','MatKhau')=64
+        AND EXISTS(SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dbo.TAI_KHOAN','U')
+            AND name='MatKhau' AND user_type_id=TYPE_ID('varchar') AND is_nullable=0)
+        ALTER TABLE dbo.TAI_KHOAN ALTER COLUMN MatKhau nvarchar(128) NOT NULL;
+    IF OBJECT_ID('dbo.TAI_KHOAN','U') IS NOT NULL AND COL_LENGTH('dbo.TAI_KHOAN','ID_MHV') IS NULL
+        ALTER TABLE dbo.TAI_KHOAN ADD ID_MHV int NULL;
+
+    DECLARE @createGym bit=IIF(OBJECT_ID(N'dbo.CAI_DAT_GYM',N'U') IS NULL,1,0);
+    IF @createGym=1
+    BEGIN
+        CREATE TABLE dbo.CAI_DAT_GYM (
+            ID tinyint NOT NULL PRIMARY KEY CHECK (ID = 1),
+            TenGym nvarchar(100) NOT NULL,
+            DienThoai nvarchar(25) NOT NULL DEFAULT '',
+            Email nvarchar(150) NOT NULL DEFAULT '',
+            DiaChi nvarchar(255) NOT NULL DEFAULT '',
+            GioMo time(0) NOT NULL DEFAULT '05:30',
+            GioDong time(0) NOT NULL DEFAULT '21:30',
+            SoNgayNhac int NOT NULL DEFAULT 7 CHECK (SoNgayNhac BETWEEN 1 AND 60),
+            NgayNghi nvarchar(max) NOT NULL DEFAULT '[]',
+            Logo varbinary(max) NULL,
+            AnhQR varbinary(max) NULL,
+            NganHang nvarchar(100) NOT NULL DEFAULT '',
+            SoTaiKhoan nvarchar(30) NOT NULL DEFAULT '',
+            ChuTaiKhoan nvarchar(100) NOT NULL DEFAULT '',
+            PhienBan rowversion
+        );
+    END;
+
+    IF OBJECT_ID(N'dbo.PHIEU_THU_GOI', N'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.PHIEU_THU_GOI (
+            ID bigint IDENTITY PRIMARY KEY,
+            MaYeuCau uniqueidentifier NOT NULL UNIQUE,
+            ID_MHV int NOT NULL,
+            ID_CTG int NOT NULL,
+            ID_TK int NOT NULL REFERENCES dbo.TAI_KHOAN(ID_TK),
+            TenGoi nvarchar(100) NOT NULL,
+            NgayKichHoat date NOT NULL,
+            NgayHetHan date NOT NULL,
+            NgayThu datetime2(0) NOT NULL DEFAULT SYSDATETIME(),
+            SoTien decimal(12,2) NOT NULL CHECK (SoTien >= 0),
+            HinhThuc varchar(4) NOT NULL CHECK (HinhThuc IN ('CASH','QR')),
+            FOREIGN KEY (ID_MHV, ID_CTG) REFERENCES dbo.LK_DANG_KY(ID_MHV, ID_CTG)
+        );
+        CREATE INDEX IX_PhieuThu_Ngay ON dbo.PHIEU_THU_GOI(NgayThu) INCLUDE (SoTien, HinhThuc);
+    END;
+
+    -- Kiểm tra cấu trúc bảng nền trước khi thêm các thành phần Admin.
     DECLARE @added TABLE (tbl sysname PRIMARY KEY);
     INSERT @added SELECT DISTINCT tbl FROM @spec
         WHERE tbl IN ('HO_SO_ADMIN','NHAT_KY_ADMIN','THIET_BI','BAO_TRI_THIET_BI','THONG_BAO_DA_DOC')
@@ -389,6 +390,52 @@ BEGIN TRY
         OR c.precision<>e.p OR c.scale<>e.s OR c.is_nullable<>e.nullable OR c.is_identity<>e.ident OR c.is_computed=1)
     ORDER BY e.tbl,e.col;
     IF @problem IS NOT NULL THROW 51002,@problem,1;
+
+    -- Tài khoản hội viên
+    IF OBJECT_ID(N'dbo.FK_TAI_KHOAN_HOI_VIEN', N'F') IS NULL
+        EXEC(N'ALTER TABLE dbo.TAI_KHOAN WITH CHECK ADD CONSTRAINT FK_TAI_KHOAN_HOI_VIEN
+               FOREIGN KEY (ID_MHV) REFERENCES dbo.HOI_VIEN (ID_MHV);');
+
+    IF OBJECT_ID(N'dbo.CK_TAI_KHOAN_HoiVien', N'C') IS NULL
+        EXEC(N'ALTER TABLE dbo.TAI_KHOAN WITH CHECK ADD CONSTRAINT CK_TAI_KHOAN_HoiVien
+               CHECK ((VaiTro = N''Hội viên'' AND ID_MHV IS NOT NULL AND ID_MNV IS NULL)
+                   OR (VaiTro <> N''Hội viên'' AND ID_MHV IS NULL));');
+
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.TAI_KHOAN') AND name = N'UX_TAI_KHOAN_HoiVien')
+        EXEC(N'CREATE UNIQUE INDEX UX_TAI_KHOAN_HoiVien ON dbo.TAI_KHOAN (ID_MHV) WHERE ID_MHV IS NOT NULL;');
+
+    -- Chuyển cấu hình cũ một lần khi tạo bảng mới, giữ nguyên các bảng gốc.
+    IF @createGym=1 AND OBJECT_ID('dbo.CAI_DAT_HE_THONG','U') IS NOT NULL
+    BEGIN
+        DECLARE @legacyDays nvarchar(max)=N'[]';
+        IF OBJECT_ID('dbo.NGAY_NGHI','U') IS NOT NULL
+        BEGIN
+            DECLARE @days TABLE (NgayNghi date, LyDo nvarchar(max));
+            INSERT @days EXEC(N'SELECT NgayNghi,LyDo FROM dbo.NGAY_NGHI;');
+            UPDATE @days SET LyDo=REPLACE(REPLACE(COALESCE(LyDo,N''),N'\',N'\\'),N'"',N'\"');
+            -- SQL Server 2012 chưa có STRING_ESCAPE. Collation Windows không hỗ trợ NUL với REPLACE.
+            DECLARE @control int=1;
+            WHILE @control<32
+            BEGIN
+                UPDATE @days SET LyDo=REPLACE(LyDo,NCHAR(@control),
+                    N'\u00'+CONVERT(nvarchar(2),CONVERT(binary(1),@control),2));
+                SET @control+=1;
+            END;
+            SELECT @legacyDays=N'['+COALESCE(STUFF((
+                SELECT N',{"Date":"'+CONVERT(nvarchar(10),NgayNghi,23)+N'","Reason":"'+LyDo+N'"}'
+                FROM @days ORDER BY NgayNghi FOR XML PATH(''),TYPE
+            ).value('.','nvarchar(max)'),1,1,N''),N'')+N']';
+        END;
+        EXEC sys.sp_executesql N'
+            INSERT dbo.CAI_DAT_GYM
+                (ID,TenGym,DienThoai,Email,DiaChi,GioMo,GioDong,SoNgayNhac,NgayNghi,NganHang,SoTaiKhoan,ChuTaiKhoan)
+            SELECT 1,LEFT(TenGym,100),LEFT(Hotline,25),Email,DiaChi,
+                COALESCE(TRY_CONVERT(time(0),LEFT(LTRIM(GioMoCua),5)),CONVERT(time(0),''05:30'')),
+                COALESCE(TRY_CONVERT(time(0),RIGHT(RTRIM(GioMoCua),5)),CONVERT(time(0),''21:30'')),
+                CASE WHEN NgayTruoc BETWEEN 1 AND 60 THEN NgayTruoc ELSE 7 END,
+                @days,BankCode,AccountNumber,LEFT(AccountName,100)
+            FROM dbo.CAI_DAT_HE_THONG WHERE ID=1;',N'@days nvarchar(max)',@days=@legacyDays;
+    END;
 
     -- Thành phần mới. Ghi dấu riêng để không nhận nhầm bảng do người khác tạo.
     IF COL_LENGTH('dbo.CAI_DAT_GYM','MoTa') IS NULL
