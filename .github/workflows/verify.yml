@@ -1,0 +1,28 @@
+name: N7 Windows
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test the source archive with SQL Server LocalDB and IIS Express
+        shell: powershell
+        run: |
+          $stage=Join-Path $env:RUNNER_TEMP 'N7 clean install'
+          git archive --format=zip -o "$env:RUNNER_TEMP\N7.zip" HEAD
+          if($LASTEXITCODE){throw 'git archive failed'}
+          Expand-Archive "$env:RUNNER_TEMP\N7.zip" -DestinationPath $stage
+          Copy-Item Tests -Destination $stage -Recurse
+          sqllocaldb start MSSQLLocalDB
+          if($LASTEXITCODE){throw 'LocalDB failed'}
+          & "$stage\Tests\Test-Install.ps1"
