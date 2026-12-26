@@ -64,3 +64,4 @@
 
 # Kiểm thử nội bộ vẫn được lưu trong Git, không cần trong gói tải về.
 /Tests export-ignore
+/.github export-ignore

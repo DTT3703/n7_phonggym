@@ -86,6 +86,7 @@ namespace n7_phonggym
                 case 208:
                     return "Thiếu bảng hoặc cột N7. Kiểm tra đúng CSDL trong SSMS và kết quả chạy n7_phonggym.sql.";
                 case 4060:
+                    return "Không mở được CSDL. Kiểm tra tên máy chủ và Initial Catalog trong Connections.local.config. Nếu cài mới, chạy toàn bộ n7_phonggym.sql trong SSMS trên đúng máy chủ.";
                 case 18456:
                 case 229:
                     return "Không mở được CSDL. Kiểm tra Initial Catalog trong Connections.local.config và quyền của tài khoản Windows.";
@@ -106,11 +107,29 @@ namespace n7_phonggym
             try
             {
                 using(var db=new SqlConnection(setting.ConnectionString))
-                using(var cmd=new SqlCommand("SELECT TenGym,Logo FROM dbo.CAI_DAT_GYM WHERE ID=1",db))
+                using(var cmd=new SqlCommand(@"SELECT TenGym, Logo,
+                    CASE WHEN COL_LENGTH('dbo.CAI_DAT_GYM','MoTa') IS NOT NULL
+                        AND OBJECT_ID('dbo.HO_SO_ADMIN','U') IS NOT NULL
+                        AND OBJECT_ID('dbo.NHAT_KY_ADMIN','U') IS NOT NULL
+                        AND OBJECT_ID('dbo.THIET_BI','U') IS NOT NULL
+                        AND OBJECT_ID('dbo.BAO_TRI_THIET_BI','U') IS NOT NULL
+                        AND OBJECT_ID('dbo.THONG_BAO_DA_DOC','U') IS NOT NULL
+                        THEN 1 ELSE 0 END AS AdminReady
+                    FROM dbo.CAI_DAT_GYM WHERE ID=1",db))
                 {
                     db.Open();
                     using(var row=cmd.ExecuteReader())
-                        if(row.Read()) { brand.Name=(string)row[0]; brand.Logo=AdminInput.Picture(row[1]); }
+                    {
+                        if (!row.Read())
+                            brand.ConnectionIssue="Thiếu cấu hình phòng gym ID=1. Kiểm tra CSDL và kết quả chạy n7_phonggym.sql.";
+                        else
+                        {
+                            brand.Name=(string)row[0];
+                            brand.Logo=AdminInput.Picture(row[1]);
+                            if ((int)row["AdminReady"]==0)
+                                brand.ConnectionIssue="CSDL chưa sẵn sàng cho Admin. Kiểm tra đúng máy chủ, CSDL và quyền truy cập. Nếu dùng bản cũ, hãy sao lưu rồi chạy toàn bộ n7_phonggym.sql trong SSMS trước khi đăng nhập.";
+                        }
+                    }
                 }
             }
             catch (SqlException ex) { brand.ConnectionIssue=SqlHint(ex.Number); }

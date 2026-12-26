@@ -1,5 +1,9 @@
 # 🏋️‍♂️ HỆ THỐNG QUẢN LÝ PHÒNG GYM 
 
+**Lần đầu chạy hoặc vừa tải bản mới?** Đọc [hướng dẫn cài đặt](#cài-đặt-và-chạy-n7-trên-windows) trước khi mở website. Việc tải mã nguồn hoặc build trong Visual Studio không cập nhật CSDL đang có trên máy.
+
+Nếu **Thiết bị**, **Báo cáo** hoặc **Nhật ký** yêu cầu chạy SQL, hãy kiểm tra đúng máy chủ và tên CSDL trong `Connections.local.config`. Dừng website, sao lưu CSDL cũ rồi chạy toàn bộ [n7_phonggym.sql](n7_phonggym.sql) trong SSMS trên đúng máy chủ. Chỉ mở lại khi kết quả cuối báo **SẴN SÀNG**. Không xóa CSDL cũ.
+
 > **Dự án số hóa quy trình vận hành phòng Gym:** Giúp tối ưu hóa nguồn lực, quản lý hội viên, lịch tập PT, bảo trì thiết bị và theo dõi doanh thu theo thời gian thực.
 
 ---

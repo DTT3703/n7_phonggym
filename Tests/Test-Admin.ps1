@@ -12,6 +12,7 @@ $builder=[Data.SqlClient.SqlConnectionStringBuilder]::new()
 $builder['Data Source']=$Server
 $builder['Initial Catalog']=$Database
 $builder['Integrated Security']=$true
+$builder['Pooling']=$false
 $conn=[Data.SqlClient.SqlConnection]::new($builder.ConnectionString)
 try{
     $conn.Open()
@@ -41,7 +42,21 @@ foreach($key in 'GymConnectionString','n7_phongGym','n7_phongGymConn','GymDBConn
     $dest=[Data.SqlClient.SqlConnectionStringBuilder]::new($item.connectionString)
     if($dest.DataSource -ne $Server -or $dest.InitialCatalog -ne $Database){throw "Sai cấu hình $key"}
 }
-$pages='WebForm1','Caidathethong','HoSoAdmin','BaoCao','NhatKy','ThietBi','ThongBao'
+$pages='WebForm1','Caidathethong','HoSoAdmin','BaoCao','NhatKy','ThietBi','ThongBao',
+       'QuanLyHoiVien','GoiTap','LichTap','Nhanvien'
+$markers=@{
+    WebForm1='Hoạt động phòng gym'
+    Caidathethong='Cấu hình phòng gym'
+    BaoCao='Xuất CSV'
+    NhatKy='Hoạt động quản trị'
+    ThietBi='Thiết bị phòng gym'
+    ThongBao='thông báo chưa đọc'
+    HoSoAdmin='Thông tin cá nhân'
+    QuanLyHoiVien='Thêm hội viên mới'
+    GoiTap='Thêm Gói Tập Mới'
+    LichTap='Đặt Lịch Mới'
+    Nhanvien='Thêm Nhân Viên Mới'
+}
 foreach($page in $pages){
     $guest=Invoke-WebRequest "$Url/$page.aspx" -UseBasicParsing
     if($guest.BaseResponse.ResponseUri.AbsolutePath -ne '/DangNhap.aspx'){throw "Khách truy cập được $page"}
@@ -49,6 +64,7 @@ foreach($page in $pages){
 Write-Output 'PASS khách được đưa về đăng nhập'
 if(!$Admin){return}
 $form=Invoke-WebRequest "$Url/DangNhap.aspx" -UseBasicParsing -SessionVariable session
+if($form.Content -match 'alert-danger'){throw 'Trang đăng nhập báo lỗi cấu hình hoặc CSDL.'}
 $body=@{txtUsername=$Admin.UserName;txtPassword=$Admin.GetNetworkCredential().Password;btnLogin='ĐĂNG NHẬP'}
 foreach($field in $form.InputFields){
     if($field.type -eq 'hidden' -and $field.name){$body[$field.name]=$field.value}
@@ -60,6 +76,7 @@ try{
 foreach($page in $pages){
     $r=Invoke-WebRequest "$Url/$page.aspx" -UseBasicParsing -WebSession $session
     if($r.StatusCode -ne 200 -or $r.BaseResponse.ResponseUri.AbsolutePath -ne "/$page.aspx" -or
-       $r.Content -match 'class="alert alert-danger'){throw "Kiểm tra lại trang $page"}
+       $r.Content -match 'class="alert alert-danger' -or
+       !$r.Content.Contains($markers[$page])){throw "Kiểm tra lại trang $page"}
     Write-Output "PASS Admin $page"
 }
