@@ -56,7 +56,7 @@ namespace n7_phonggym
         protected override void LoadContent()
         {
             if (!Gym.Table.Columns.Contains("MoTa"))
-                throw new ArgumentException("Cần chạy Database/02_Update_Admin.sql trên CSDL đã chọn trước khi sử dụng.");
+                throw new ArgumentException("Cần chạy n7_phonggym.sql trên CSDL đã chọn trước khi sử dụng.");
             if(!IsPostBack) ViewState["request"]=Guid.NewGuid();
             LoadAdmin();
         }
@@ -78,6 +78,27 @@ namespace n7_phonggym
         }
         public static bool Matches(string password,string stored)
         {
+            // Mã ngẫu nhiên của bộ cài SQL. Mật khẩu người dùng tự đặt vẫn dùng PBKDF2.
+            const string initial = "N7$INIT$";
+            if (stored.StartsWith(initial,StringComparison.Ordinal))
+            {
+                if (stored.Length != initial.Length+64 || password==null || password.Length!=32)
+                    return false;
+                foreach (char ch in password)
+                    if (!(ch>='0' && ch<='9') && !(ch>='A' && ch<='F')) return false;
+                using (var sha=SHA256.Create())
+                {
+                    var hash=sha.ComputeHash(System.Text.Encoding.ASCII.GetBytes(password));
+                    const string hex="0123456789ABCDEF";
+                    int diff=0;
+                    for (int i=0;i<hash.Length;i++)
+                    {
+                        diff|=stored[initial.Length+2*i]^hex[hash[i]>>4];
+                        diff|=stored[initial.Length+2*i+1]^hex[hash[i]&15];
+                    }
+                    return diff==0;
+                }
+            }
             if (!stored.StartsWith(Prefix,StringComparison.Ordinal))
                 return !stored.StartsWith("N7$PBKDF2-",StringComparison.Ordinal) &&
                     string.Equals(password,stored,StringComparison.Ordinal);

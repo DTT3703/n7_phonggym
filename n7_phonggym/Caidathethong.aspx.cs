@@ -60,7 +60,7 @@ namespace n7_phonggym
         protected void SaveSettings(object sender, EventArgs e)
         {
             if (Gym == null) return;
-            if (!Gym.Table.Columns.Contains("MoTa")) { ErrorMessage="Cần chạy Database/02_Update_Admin.sql trước khi lưu."; return; }
+            if (!Gym.Table.Columns.Contains("MoTa")) { ErrorMessage="Cần chạy n7_phonggym.sql trước khi lưu."; return; }
             try
             {
                 const string sql = @"UPDATE dbo.CAI_DAT_GYM SET TenGym=@name, DienThoai=@phone, DiaChi=@address, MoTa=@description,

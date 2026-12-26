@@ -57,7 +57,7 @@
         </header>
         <main>
             <% if (Admin.AdminMode && Admin.Gym!=null && !Admin.Gym.Table.Columns.Contains("MoTa")) { %>
-            <p class="alert alert-warning">Tính năng Admin mới cần bản cập nhật cơ sở dữ liệu Database/02_Update_Admin.sql. Hãy xem hướng dẫn trong README.</p>
+            <p class="alert alert-warning">Tính năng Admin mới cần bản cập nhật cơ sở dữ liệu n7_phonggym.sql. Hãy xem hướng dẫn trong README.</p>
             <% } %>
             <% if (Admin.ErrorMessage != null) { %><p role="alert" class="alert alert-danger"><%: Admin.ErrorMessage %> <a href="<%: Request.Path %>">Tải lại</a></p><% } %>
             <% if (Admin.Notice != null) { %><p role="status" class="alert alert-success"><%: Admin.Notice %></p><% } %>

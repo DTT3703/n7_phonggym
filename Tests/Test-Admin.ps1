@@ -16,13 +16,20 @@ $conn=[Data.SqlClient.SqlConnection]::new($builder.ConnectionString)
 try{
     $conn.Open()
     $q=$conn.CreateCommand()
-    $q.CommandText=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\Database\04_Check_Database.sql'))
+    # Chỉ lấy hai khối đọc, không chạy phần cài đặt hoặc cập nhật.
+    $script=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\n7_phonggym.sql'))
+    $blocks=foreach($label in 'SPEC','CHECK'){
+        $block=[regex]::Matches($script,"(?s)-- N7_${label}_BEGIN(.*?)-- N7_${label}_END")
+        if($block.Count -ne 1){throw "Không tìm được khối kiểm tra $label"}
+        $block[0].Groups[1].Value
+    }
+    $q.CommandText='DECLARE @tbl sysname,@ref sysname,@sql nvarchar(max);'+($blocks -join ' ')
     $result=[Data.DataSet]::new()
     [void][Data.SqlClient.SqlDataAdapter]::new($q).Fill($result)
     $n=$result.Tables.Count
     if($n -lt 2 -or $result.Tables[$n-1].Rows[0][0] -ne 'SẴN SÀNG theo các kiểm tra trên'){
         if($n -ge 2){$result.Tables[$n-2] | Out-Host}
-        throw 'Xem các lỗi trong 04_Check_Database.sql trước khi tiếp tục.'
+        throw 'Xem các lỗi trong phần kiểm tra n7_phonggym.sql trước khi tiếp tục.'
     }
     Write-Output "PASS SQL $Server / $Database"
 }finally{$conn.Dispose()}
