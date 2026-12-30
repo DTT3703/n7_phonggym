@@ -1,6 +1,6 @@
 <%@ Control Language="C#" CodeBehind="SidebarAccount.ascx.cs" Inherits="n7_phonggym.SidebarAccount" %>
 
-<div class="mt-auto p-3 border-top border-white border-opacity-10">
+<div class="gym-sidebar-account mt-auto border-top border-white border-opacity-10">
     <% if (Session["ID_TK"] != null) { %>
         <div class="dropup">
             <button type="button" class="btn btn-link text-white text-decoration-none w-100 fw-semibold dropdown-toggle"

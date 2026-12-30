@@ -8,35 +8,60 @@
     color: #fff;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
+    max-width: 100vw;
     z-index: 1041;
     font: 14px/1.5 "Segoe UI", Arial, sans-serif;
 }
 
-.gym-sidebar-brand { display: flex; align-items: center; gap: 12px; margin: 27px 18px 35px; }
-.gym-sidebar-brand .gym-logo-uploaded { padding: 0; }
+.gym-sidebar-brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    padding: clamp(12px, 3vh, 24px) 16px;
+}
 .gym-brand-text { min-width: 0; }
-.gym-brand-text strong { display: block; font-size: 20px; line-height: 1.25; letter-spacing: -.5px; overflow-wrap: anywhere; }
-.gym-brand-text small { display: block; color: var(--brand-soft); font-size: 10px; line-height: 1.5; letter-spacing: 1.15px; font-weight: 600; }
+.gym-brand-text strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 20px;
+}
+.gym-brand-text small { display: block; color: var(--brand-soft); font-size: 10px; line-height: 15px; letter-spacing: 1px; font-weight: 600; }
 
-#side nav { padding: 0 12px; }
+/* Các mục co đều theo chiều cao còn lại. Chỉ danh sách cuộn khi màn hình quá thấp. */
+#side nav {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    gap: clamp(3px, 1.5vh - 6px, 6px);
+    padding: 0 12px;
+}
 #side nav a {
     display: flex;
+    flex: 0 1 46px;
+    min-height: 36px;
     align-items: center;
-    gap: 13px;
-    padding: 13px 15px;
-    margin-bottom: 6px;
+    gap: 12px;
+    padding: 0 12px;
     border-radius: 10px;
     color: #fff;
-    font-size: 14px;
-    font-weight: 500;
+    line-height: 20px;
+    font-weight: 600;
     text-decoration: none;
 }
 
 #side nav a:hover { background-color: var(--brand-hover); }
-#side nav a[aria-current="page"] { color: var(--brand-ink); background-color: var(--brand-selected); font-weight: 700; }
+#side nav a[aria-current="page"] { color: var(--brand-ink); background-color: var(--brand-selected); }
 #side nav a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-#side .dropdown-toggle { font-size: 14px; overflow-wrap: anywhere; }
+#side .gym-sidebar-account { flex: none; padding: clamp(8px, 2vh, 16px) 12px; }
+#side .dropdown-toggle, #side .dropdown-item { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
 
 #side svg, .gym-menu svg {
     display: inline-block;
@@ -55,15 +80,9 @@
 .gym-menu { display: none; flex: none; border: 0; padding: 0; background: transparent; color: var(--brand); }
 #shade { display: none; }
 
-@media (max-width: 1240px) {
-    :root { --gym-sidebar-width: 210px; }
-    #side nav a { padding: 12px 10px; gap: 10px; }
-    .gym-sidebar-brand { margin-left: 13px; }
-}
-
 @media (max-width: 1080px) {
     .workspace { margin-left: 0; }
-    #side { width: 240px; max-width: 100vw; transform: translateX(-100%); visibility: hidden; }
+    #side { transform: translateX(-100%); visibility: hidden; }
     #side.open { transform: none; visibility: visible; }
     .gym-menu { display: block; }
     #shade:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 1040; background: #08245373; }
