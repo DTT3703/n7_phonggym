@@ -45,6 +45,9 @@
 }
 
 .adm-device{max-width:100%;height:140px;object-fit:contain}
+.adm-device-link{display:inline-flex;align-items:center;gap:12px;color:var(--ink)}
+.adm-device-link img,.adm-device-link svg{width:64px;height:52px;object-fit:contain;border:1px solid var(--brand-line);border-radius:8px;background:white}
+.adm-device-link svg{padding:12px;color:var(--muted);background:var(--brand-page)}
 .adm-root .fields select{margin-top:6px}
 .adm-root article>h3+.fields{margin-top:16px}
 .adm-root .section-head h2{overflow-wrap:anywhere}
