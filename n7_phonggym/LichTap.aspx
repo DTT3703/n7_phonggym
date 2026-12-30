@@ -1,348 +1,142 @@
-<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="LichTap.aspx.cs" Inherits="n7_phonggym.LichTap" ResponseEncoding="utf-8" Culture="vi-VN" UICulture="vi-VN" %>
-<%@ Register Src="~/AdminSidebar.ascx" TagPrefix="gym" TagName="AdminSidebar" %>
+<%@ Page Language="C#" MasterPageFile="~/GymAdmin.Master" Title="Lịch tập &amp; PT" CodeBehind="LichTap.aspx.cs" Inherits="n7_phonggym.LichTap" %>
+<%@ Import Namespace="System.Data" %>
+<%@ Import Namespace="System.Linq" %>
+<%@ Import Namespace="n7_phonggym" %>
+<asp:Content ContentPlaceHolderID="Body" runat="server">
+<% if(Mode=="list"){ %>
+<div class="section-head flex-wrap">
+    <div><h2>Lịch tập &amp; PT</h2><small>Buổi cá nhân và lớp nhóm theo ca đăng ký</small></div>
+    <div class="actions flex-wrap">
+        <% if(Manager){ %><a class="secondary" href="CaTap.aspx">Quản lý ca tập</a><% } %>
+        <a class="primary" href="LichTap.aspx?mode=new">+ Đặt Lịch Mới</a>
+    </div>
+</div>
+<section class="metrics mb-4">
+    <article>Buổi theo bộ lọc<strong><%= Sessions.Rows.Count %></strong></article>
+    <article>Lượt đã xếp (trừ hủy)<strong><%= Sessions.AsEnumerable().Where(r=>(string)r["TinhTrang"]!="Đã hủy").Sum(r=>(long)(int)r["SoLuongHV"]) %></strong></article>
+    <article>PT đang làm<strong><%= Coaches.Rows.Count %></strong></article>
+    <article>PT chuyên gia<strong><%= Coaches.AsEnumerable().Count(r=>!r.IsNull("VIP")) %></strong></article>
+</section>
+<article>
+    <div class="adm-tools" data-filters>
+        <label>Tìm kiếm<input name="q" type="search" placeholder="Tên PT, gói, giờ, ghi chú" value="<%: Keyword %>" maxlength="100"></label>
+        <% if(!Trainer){ %><label>Huấn luyện viên<select name="pt" data-value="<%= SelectedPT %>"><option value="0">Tất cả PT</option>
+            <% foreach(DataRow r in Coaches.Rows){ %><option value="<%= r[0] %>"><%: r["HoTen"] %> · #<%= r[0] %></option><% } %>
+        </select></label><% } %>
+        <label>Ngày tập<input name="day" type="date" value="<%: Day %>"></label>
+        <label>Trạng thái<select name="state" data-value="<%: Status %>"><option value="">Tất cả</option>
+            <% foreach(var state in new[]{"Đã đặt","Hoàn thành","Vắng","Đã hủy","Lịch cũ"}){ %><option><%: state %></option><% } %>
+        </select></label>
+        <button class="primary" type="button" data-apply>Lọc</button><a class="secondary" href="LichTap.aspx">Xóa lọc</a>
+    </div>
+    <% if(Plans.Rows.Count==0 || Coaches.Rows.Count==0){ %>
+        <p class="alert alert-warning">Cần có ca tập và PT đang làm việc.
+        <% if(Manager){ %><a href="CaTap.aspx">Tạo ca tập</a> · <a href="Nhanvien.aspx">Thêm huấn luyện viên</a><% } %></p>
+    <% } %>
+    <div class="scroll"><table data-page id="gvLichTap"><thead><tr><th>Ngày và giờ</th><th>Ca tập</th><th>PT</th><th>Sĩ số</th><th>Ghi chú</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+    <tbody><% foreach(DataRow r in Sessions.Rows){ %>
+        <tr><td><%: ((DateTime)r["NgayTap"]).ToString("dd/MM/yyyy") %><small><%: r["KhungGio"] %></small></td>
+        <td><%: r["TenChiTietGoi"] %><small><%: r["TenGoiTap"] %></small></td>
+        <td><%: r["HoTen"] %> <%: r.IsNull("VIP")?"":"★" %><small><%: r["ChuyenMon"] %></small></td>
+        <td><%= r["SoLuongHV"] %> / <%= r["SoLuongHVToiDa"] %></td><td style="max-width:240px;white-space:normal;overflow-wrap:anywhere"><%: r["DanhGiaBuoi"] %></td>
+        <td><%: !r.IsNull("VaoDay") && (string)r["TinhTrang"]=="Đã đặt"?"Đang dạy":r["TinhTrang"] %></td>
+        <td><a href="LichTap.aspx?id=<%= r["ID_Buoi"] %>">Chi tiết</a>
+        <% if((string)r["TinhTrang"]=="Đã đặt" && r.IsNull("VaoDay")){ %> · <a href="LichTap.aspx?mode=edit&amp;id=<%= r["ID_Buoi"] %>">Sửa</a><% } %></td></tr>
+    <% } %></tbody></table></div>
+</article>
+<% } else if(Mode=="new" || Mode=="edit"){ %>
+<article>
+    <div class="section-head"><h2><%: Key==0?"Đặt lịch tập mới":"Cập nhật lịch #"+Key %></h2><a href="LichTap.aspx">Về lịch tập</a></div>
+    <% if(Plans.Rows.Count==0 || Coaches.Rows.Count==0 || People.Rows.Count==0){ %>
+        <p class="alert alert-warning">Cần có PT, ca tập và hội viên đã đăng ký gói còn hạn.
+        <% if(Manager){ %><a href="Nhanvien.aspx">Nhân viên</a> · <a href="CaTap.aspx">Ca tập</a><% } %>
+        <% if(!Trainer){ %> · <a href="WebForm1.aspx">Đăng ký gói</a><% } %></p>
+    <% } else { %>
 
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="vi">
-<head runat="server">
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quản Lý Lịch Tập & PT | N7</title>
-
-    <link href="Content/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
-
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--brand-page);
-        }
-        .top-header {
-            background-color: #fff;
-            padding: 15px 30px;
-            border-bottom: 1px solid #e9ecef;
-        }
-        .main-content {
-            padding: 30px;
-        }
-        footer.main-footer {
-            text-align: center;
-            padding: 15px;
-            color: #6c757d;
-            font-size: 0.875rem;
-            margin-top: auto;
-        }
-        .stat-card {
-            border: none;
-            border-radius: 10px;
-            transition: transform 0.15s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-2px);
-        }
-        .stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-        }
-    </style>
-    <link rel="stylesheet" href="Content/gym-theme.css" />
-    <link rel="stylesheet" href="Content/gym-navigation.css" />
-    <link rel="icon" type="image/png" href="Content/gym-logo.png" />
-</head>
-<body>
-    <form id="form1" runat="server">
-        <div>
-            <gym:AdminSidebar ID="AdminSidebar" runat="server" />
-
-            <!-- Main Content -->
-            <div class="workspace d-flex flex-column min-vh-100">
-                <header class="top-header d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" class="gym-menu" aria-label="Mở trình đơn" aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="Content/gym.svg#menu"/></svg></button>
-                    <h5 class="mb-0 fw-bold me-auto">Quản Lý Lịch Tập & Huấn Luyện Viên (PT)</h5>
-                    <span class="text-muted small"><i class="bi bi-clock me-1"></i><%= DateTime.Now.ToString("dd/MM/yyyy HH:mm") %></span>
-                </header>
-
-                <main class="main-content flex-grow-1">
-                    <asp:Panel ID="pnlThongBao" runat="server" Visible="false" CssClass="alert alert-dismissible fade show mb-4" role="alert">
-                        <asp:Literal ID="litThongBao" runat="server"></asp:Literal>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </asp:Panel>
-
-                    <!-- 4 Thẻ thống kê -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card stat-card shadow-sm h-100">
-                                <div class="card-body d-flex align-items-center">
-                                    <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
-                                        <i class="bi bi-calendar2-check"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-muted small">Tổng buổi tập</div>
-                                        <h4 class="mb-0 fw-bold"><asp:Literal ID="litTongBuoi" runat="server" Text="0" /></h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card stat-card shadow-sm h-100">
-                                <div class="card-body d-flex align-items-center">
-                                    <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
-                                        <i class="bi bi-person-workspace"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-muted small">Đội ngũ PT</div>
-                                        <h4 class="mb-0 fw-bold"><asp:Literal ID="litTongPT" runat="server" Text="0" /></h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card stat-card shadow-sm h-100">
-                                <div class="card-body d-flex align-items-center">
-                                    <div class="stat-icon bg-warning bg-opacity-10 text-warning me-3">
-                                        <i class="bi bi-people-fill"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-muted small">Tổng lượt học viên</div>
-                                        <h4 class="mb-0 fw-bold"><asp:Literal ID="litTongHV" runat="server" Text="0" /></h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-3 col-sm-6">
-                            <div class="card stat-card shadow-sm h-100">
-                                <div class="card-body d-flex align-items-center">
-                                    <div class="stat-icon bg-info bg-opacity-10 text-info me-3">
-                                        <i class="bi bi-award"></i>
-                                    </div>
-                                    <div>
-                                        <div class="text-muted small">PT Chuyên gia VIP</div>
-                                        <h4 class="mb-0 fw-bold"><asp:Literal ID="litPTChuyenGia" runat="server" Text="0" /></h4>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Thanh tìm kiếm & lọc -->
-                    <div class="card shadow-sm mb-4">
-                        <div class="card-body">
-                            <div class="row g-2 align-items-end">
-                                <div class="col-md-4">
-                                    <label class="form-label small text-muted mb-1">Từ khóa</label>
-                                    <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" Placeholder="Tên gói, khung giờ, nhận xét..."></asp:TextBox>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small text-muted mb-1">Lọc theo PT</label>
-                                    <asp:DropDownList ID="ddlFilterPT" runat="server" CssClass="form-select"></asp:DropDownList>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label small text-muted mb-1">Ngày tập</label>
-                                    <asp:TextBox ID="txtFilterNgay" runat="server" TextMode="Date" CssClass="form-control"></asp:TextBox>
-                                </div>
-                                <div class="col-md-3 d-flex gap-2 justify-content-md-end mt-3 mt-md-0">
-                                    <asp:Button ID="btnSearch" runat="server" Text="Lọc" CssClass="btn btn-outline-primary" OnClick="btnSearch_Click" />
-                                    <asp:Button ID="btnReset" runat="server" Text="Tất cả" CssClass="btn btn-outline-secondary" OnClick="btnReset_Click" />
-                                    <button type="button" class="btn btn-primary text-nowrap" onclick="moFormThem(); return false;">
-                                        <i class="bi bi-plus-circle me-1"></i> Đặt Lịch Mới
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bảng danh sách lịch tập -->
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-white py-3">
-                            <h6 class="card-title mb-0 fw-bold">
-                                <i class="bi bi-calendar-check me-2 text-primary"></i>Danh Sách Buổi Tập & Phân Công PT
-                            </h6>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="table-responsive">
-                                <asp:GridView ID="gvLichTap" runat="server" AutoGenerateColumns="False"
-                                    CssClass="table table-hover align-middle mb-0" GridLines="None"
-                                    DataKeyNames="ID_CTG,ID_MNV,NgayTap,KhungGio"
-                                    OnRowCommand="gvLichTap_RowCommand">
-                                    <Columns>
-                                        <asp:TemplateField HeaderText="Gói Tập / Lớp">
-                                            <ItemTemplate>
-                                                <div class="fw-semibold text-dark"><%# Eval("TenChiTietGoi") %></div>
-                                                <small class="text-muted">Mã CT: #<%# Eval("ID_CTG") %> • <%# Eval("TenGoiTap") %></small>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-
-                                        <asp:TemplateField HeaderText="Huấn Luyện Viên (PT)">
-                                            <ItemTemplate>
-                                                <div class="fw-semibold">
-                                                    <%# Eval("TenPT") %>
-                                                    <asp:Label ID="lblVIP" runat="server" Visible='<%# Convert.ToBoolean(Eval("LaChuyenGia")) %>'
-                                                        CssClass="badge bg-warning text-dark ms-1">VIP</asp:Label>
-                                                </div>
-                                                <small class="text-muted"><%# Eval("ChuyenMon") %></small>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-
-                                        <asp:BoundField DataField="NgayTap" HeaderText="Ngày Tập" DataFormatString="{0:dd/MM/yyyy}" />
-
-                                        <asp:TemplateField HeaderText="Khung Giờ">
-                                            <ItemTemplate>
-                                                <span class="badge bg-light text-dark border">
-                                                    <i class="bi bi-clock me-1 text-primary"></i><%# Eval("KhungGio") %>
-                                                </span>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-
-                                        <asp:TemplateField HeaderText="Sĩ Số">
-                                            <ItemTemplate>
-                                                <span class='<%# LayClassSiSo(Eval("SoLuongHV"), Eval("SoLuongHVToiDa")) %>'>
-                                                    <%# Eval("SoLuongHV") %> / <%# Eval("SoLuongHVToiDa") %> HV
-                                                </span>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-
-                                        <asp:BoundField DataField="DanhGiaBuoi" HeaderText="Đánh Giá / Ghi Chú" />
-
-                                        <asp:TemplateField HeaderText="Thao tác">
-                                            <ItemTemplate>
-                                                <asp:LinkButton ID="btnEdit" runat="server" CommandName="SuaLich"
-                                                    CommandArgument='<%# Container.DataItemIndex %>'
-                                                    CausesValidation="false" CssClass="btn btn-sm btn-outline-primary me-1">
-                                                    <i class="bi bi-pencil-square"></i> Sửa
-                                                </asp:LinkButton>
-                                                <asp:LinkButton ID="btnDelete" runat="server" CommandName="XoaLich"
-                                                    CommandArgument='<%# Container.DataItemIndex %>'
-                                                    CausesValidation="false" CssClass="btn btn-sm btn-outline-danger"
-                                                    OnClientClick="return confirm('Bạn có chắc chắn muốn xóa buổi tập này?');">
-                                                    <i class="bi bi-trash"></i> Xóa
-                                                </asp:LinkButton>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-                                    </Columns>
-                                    <HeaderStyle CssClass="table-light" />
-                                    <EmptyDataTemplate>
-                                        <div class="text-center text-muted py-4">
-                                            <i class="bi bi-calendar-x fs-3 d-block mb-2"></i>
-                                            Chưa có lịch tập nào phù hợp.
-                                        </div>
-                                    </EmptyDataTemplate>
-                                </asp:GridView>
-                            </div>
-                        </div>
-                    </div>
-                </main>
-
-                <footer class="main-footer">
-                    &copy; 2026 - Hệ thống quản lý phòng Gym (n7_phongGym).
-                </footer>
-            </div>
-        </div>
-
-        <!-- Modal Thêm / Sửa Lịch Tập -->
-        <div class="modal fade" id="lichTapModal" tabindex="-1" aria-labelledby="lichTapModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="lichTapModalLabel">
-                            <asp:Literal ID="litModalTitle" runat="server" Text="Đặt Lịch Tập Mới"></asp:Literal>
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <asp:HiddenField ID="hfMode" runat="server" ClientIDMode="Static" Value="ADD" />
-                        <asp:HiddenField ID="hfOldCTG" runat="server" ClientIDMode="Static" />
-                        <asp:HiddenField ID="hfOldMNV" runat="server" ClientIDMode="Static" />
-                        <asp:HiddenField ID="hfOldNgay" runat="server" ClientIDMode="Static" />
-                        <asp:HiddenField ID="hfOldGio" runat="server" ClientIDMode="Static" />
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Chi Tiết Gói Tập / Ca Lớp <span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddlChiTietGoi" runat="server" ClientIDMode="Static" CssClass="form-select"></asp:DropDownList>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Huấn Luyện Viên (PT) <span class="text-danger">*</span></label>
-                            <asp:DropDownList ID="ddlPT" runat="server" ClientIDMode="Static" CssClass="form-select"></asp:DropDownList>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">Ngày Tập <span class="text-danger">*</span></label>
-                                <asp:TextBox ID="txtNgayTap" runat="server" ClientIDMode="Static" TextMode="Date" CssClass="form-control"></asp:TextBox>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">Khung Giờ <span class="text-danger">*</span></label>
-                                <asp:DropDownList ID="ddlKhungGio" runat="server" ClientIDMode="Static" CssClass="form-select">
-                                    <asp:ListItem Text="06:00 - 07:30" Value="06:00 - 07:30"></asp:ListItem>
-                                    <asp:ListItem Text="06:00 - 08:00" Value="06:00 - 08:00"></asp:ListItem>
-                                    <asp:ListItem Text="08:00 - 09:30" Value="08:00 - 09:30"></asp:ListItem>
-                                    <asp:ListItem Text="14:00 - 15:30" Value="14:00 - 15:30"></asp:ListItem>
-                                    <asp:ListItem Text="16:00 - 18:00" Value="16:00 - 18:00"></asp:ListItem>
-                                    <asp:ListItem Text="17:00 - 18:30" Value="17:00 - 18:30"></asp:ListItem>
-                                    <asp:ListItem Text="18:00 - 20:00" Value="18:00 - 20:00"></asp:ListItem>
-                                    <asp:ListItem Text="19:00 - 20:30" Value="19:00 - 20:30"></asp:ListItem>
-                                </asp:DropDownList>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Số Lượng Hội Viên Tham Gia <span class="text-danger">*</span></label>
-                            <asp:TextBox ID="txtSoLuongHV" runat="server" ClientIDMode="Static" TextMode="Number" min="0" CssClass="form-control" Text="1"></asp:TextBox>
-                            <div class="form-text">Không vượt quá số lượng tối đa của chi tiết gói đã chọn.</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Đánh Giá / Ghi Chú Buổi Tập</label>
-                            <asp:TextBox ID="txtDanhGiaBuoi" runat="server" ClientIDMode="Static" TextMode="MultiLine" Rows="2" CssClass="form-control" Placeholder="Ví dụ: Tập Cardio + Ngực, hội viên tập trung..."></asp:TextBox>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-                        <asp:Button ID="btnSaveLichTap" runat="server" Text="Lưu Lịch Tập" CssClass="btn btn-primary" OnClick="btnSaveLichTap_Click" />
-                    </div>
-                </div>
-            </div>
-        </div>
-    </form>
-
-    <script src="Scripts/bootstrap.bundle.min.js"></script>
+    <div class="fields">
+        <label>Gói và ca tập<select id="ddlChiTietGoi" name="group" required><option value="">Chọn ca tập</option>
+            <% foreach(DataRow r in Plans.Rows){ %><option value="<%= r[0] %>" <%= Group==(int)r[0]?"selected":"" %>><%: r["TenChiTietGoi"] %> · <%: r["TenGoiTap"] %> · tối đa <%= r["SoLuongHVToiDa"] %> HV</option><% } %>
+        </select></label>
+        <label>Huấn luyện viên<select id="ddlPT" name="coach" required><option value="">Chọn PT</option>
+            <% foreach(DataRow r in Coaches.Rows){ %><option value="<%= r[0] %>" <%= SelectedPT==(int)r[0]?"selected":"" %>><%: r["HoTen"] %> · #<%= r[0] %> · <%: r["ChuyenMon"] %></option><% } %>
+        </select></label>
+        <label>Ngày tập<input id="txtNgayTap" type="date" name="date" required min="<%= AdminStats.Iso(Today) %>" value="<%: Value("date",AdminStats.Iso(Lesson==null?Today:(DateTime)Lesson["NgayTap"])) %>"></label>
+        <div class="d-flex gap-2"><label class="flex-fill">Bắt đầu<input type="time" name="from" required value="<%: Value("from",Times[0]) %>"></label>
+        <label class="flex-fill">Kết thúc<input type="time" name="to" required value="<%: Value("to",Times[1]) %>"></label></div>
+    </div>
+    <h3 class="mt-4">Hội viên tham gia <span id="size"></span></h3>
+    <small>Chọn một người để tập 1–1 hoặc nhiều người cho lớp nhóm. Mỗi người có mặt sẽ dùng một lượt PT.</small>
+    <div id="members" class="my-3" style="max-height:280px;overflow:auto">
+        <% foreach(DataRow r in People.Rows){ %>
+        <div data-group="<%= r["ID_CTG"] %>" class="py-1"><label><input type="checkbox" name="members" value="<%= r["ID_MHV"] %>" <%= Chosen.Contains((int)r["ID_MHV"]) && Group==(int)r["ID_CTG"]?"checked":"" %>>
+        <%: r["HoTen"] %> · HV<%= r["ID_MHV"] %> · <%: r.IsNull("LuotPTCon")?"Cần đối soát":r["LuotPTCon"]+" lượt PT còn lại" %> · đến <%= ((DateTime)r["NgayHetHan"]).ToString("dd/MM/yyyy") %></label></div>
+        <% } %>
+    </div>
+    <small id="empty">Chọn ca có hội viên đã đăng ký. Nếu danh sách trống, hãy kiểm tra đăng ký ở Tổng quan.</small>
+    <small id="hint">Để lưu, hãy đánh dấu ít nhất một hội viên trong danh sách.</small>
+    <label class="w-100 mt-3">Ghi chú (tối đa 500 ký tự)<textarea id="txtDanhGiaBuoi" class="form-control" maxlength="500" name="note"><%: Value("note",Lesson==null?"":Lesson["DanhGiaBuoi"]) %></textarea></label>
+    <div class="adm-actions"><button class="primary" name="action" value="save" id="btnSaveLichTap">Lưu lịch tập</button><a href="LichTap.aspx">Hủy thay đổi</a></div>
     <script>
-        function showModal() {
-            var el = document.getElementById('lichTapModal');
-            if (el && window.bootstrap) {
-                bootstrap.Modal.getOrCreateInstance(el).show();
-            }
+    (function(){
+        const group=document.getElementById('ddlChiTietGoi'), box=document.getElementById('members');
+        function refresh(){
+            let count=0, available=0;
+            box.querySelectorAll('[data-group]').forEach(row=>{
+                const cb=row.querySelector('input');
+                cb.disabled=row.hidden=row.dataset.group!==group.value;
+                if(!row.hidden){available++; if(cb.checked) count++;}
+            });
+            document.getElementById('size').textContent='('+count+')';
+            document.getElementById('empty').hidden=available>0;
+            document.getElementById('hint').hidden=!available || count>0;
+            document.getElementById('btnSaveLichTap').disabled=!count;
         }
-
-        function moFormThem() {
-            document.getElementById('hfMode').value = 'ADD';
-            document.getElementById('hfOldCTG').value = '';
-            document.getElementById('hfOldMNV').value = '';
-            document.getElementById('hfOldNgay').value = '';
-            document.getElementById('hfOldGio').value = '';
-
-            var ddlGoi = document.getElementById('ddlChiTietGoi');
-            if (ddlGoi && ddlGoi.options.length > 0) ddlGoi.selectedIndex = 0;
-
-            var ddlPT = document.getElementById('ddlPT');
-            if (ddlPT && ddlPT.options.length > 0) ddlPT.selectedIndex = 0;
-
-            var today = new Date().toISOString().split('T')[0];
-            document.getElementById('txtNgayTap').value = today;
-
-            var ddlGio = document.getElementById('ddlKhungGio');
-            if (ddlGio && ddlGio.options.length > 0) ddlGio.selectedIndex = 0;
-
-            document.getElementById('txtSoLuongHV').value = '1';
-            document.getElementById('txtDanhGiaBuoi').value = '';
-            document.getElementById('lichTapModalLabel').innerText = 'Đặt Lịch Tập Mới';
-
-            showModal();
-        }
+        box.onchange=group.onchange=refresh; refresh();
+    })();
     </script>
-</body>
-</html>
+    <% } %>
+</article>
+<% } else if(Mode=="detail"){ bool pending=(string)Lesson["TinhTrang"]=="Đã đặt", started=!Lesson.IsNull("VaoDay"); %>
+<article>
+    <div class="section-head"><h2>Buổi #<%= Key %> · <%: Lesson["TenChiTietGoi"] %></h2><a href="LichTap.aspx">Về lịch tập</a></div>
+    <p><%: Lesson["HoTen"] %> · <%= ((DateTime)Lesson["NgayTap"]).ToString("dd/MM/yyyy") %> · <%: Lesson["KhungGio"] %> · <b><%: pending && started?"Đang dạy":Lesson["TinhTrang"] %></b></p>
+    <small><%: started?"Vào dạy lúc "+((DateTime)Lesson["VaoDay"]).ToString("HH:mm"):"" %></small>
+
+    <h3 class="mt-4">Danh sách hội viên</h3>
+    <% if(Roster.Rows.Count==0){ %><p>Lịch cũ chưa có danh sách cá nhân.</p><% } %>
+    <% foreach(DataRow r in Roster.Rows){ %>
+        <div class="adm-list"><label><% if(pending && started && CanTeach){ %><input name="present" value="<%= r["ID_MHV"] %>" type="checkbox"> Có mặt · <% } %>
+        <%: r["HoTen"] %> · HV<%= r["ID_MHV"] %> <%: r.IsNull("CoMat")?"":(bool)r["CoMat"]?"· Có mặt":"· Vắng" %></label>
+        <% if(CanTeach && (string)Lesson["TinhTrang"]!="Đã hủy"){ %><a href="LichTap.aspx?mode=journal&amp;id=<%= Key %>&amp;member=<%= r["ID_MHV"] %>">Sổ tập &amp; InBody</a><% } %></div>
+    <% } %>
+    <% if(pending && started && CanTeach){ %>
+        <label class="w-100 mt-3">Đánh giá buổi tập<textarea class="form-control" name="note" maxlength="500"><%: Value("note",Lesson["DanhGiaBuoi"]) %></textarea></label>
+        <small>Đánh dấu người có mặt. Người vắng không bị trừ lượt. Chốt xong không thể sửa.</small>
+    <% } else { %><p class="mt-3"><%: Lesson["DanhGiaBuoi"] %></p><% } %>
+    <div class="adm-actions">
+        <% if(pending && !started){ %>
+            <% if(CanTeach && Roster.Rows.Count>0){ %><button class="primary" name="action" value="start">Vào dạy</button><% } %>
+            <a class="secondary" href="LichTap.aspx?mode=edit&amp;id=<%= Key %>">Sửa lịch</a>
+            <button class="secondary text-danger" name="action" value="cancel" onclick="return confirm('Hủy buổi này và giữ lịch sử?')">Hủy buổi</button>
+        <% } else if(pending && CanTeach){ %><button name="action" value="finish" class="primary" onclick="return confirm('Chốt danh sách có mặt và trừ lượt PT?')">Chốt điểm danh</button><% } %>
+    </div>
+</article>
+<% } else if(Mode=="journal"){ %>
+<article>
+    <div class="section-head"><h2>Sổ tập · <%: Lesson["HoTen"] %></h2><a href="LichTap.aspx?id=<%= Key %>">Về buổi tập</a></div>
+    <p>PT phụ trách · <%: Lesson["TenPT"] %></p>
+    <div class="adm-tools">
+        <% foreach(string k in new[]{"weight","muscle","fat"}){ %>
+        <label><%: k=="weight"?"Cân nặng (kg)":k=="muscle"?"Khối cơ (kg)":"Mỡ cơ thể (%)" %>
+        <input name="<%= k %>" value="<%: Value(k) %>" type="number" min="0" step="0.01" max="<%= k=="fat"?"100":"999.99" %>"></label>
+        <% } %>
+    </div>
+    <div class="fields"><label>Giáo án<textarea rows="4" class="form-control" name="plan" maxlength="1500"><%: Value("plan") %></textarea></label>
+        <label>Dinh dưỡng<textarea rows="4" class="form-control" name="meal" maxlength="1500"><%: Value("meal") %></textarea></label></div>
+    <div class="adm-actions"><button class="primary" name="action" value="journal">Lưu vào sổ tập</button><small>Hội viên có thể xem nội dung này trong Lịch tập.</small></div>
+    <% foreach(DataRow r in Journal.Rows){ %><div class="border-top py-3"><b><%= ((DateTime)r["NgayGhi"]).ToString("dd/MM/yyyy HH:mm") %> · <%: r["HoTen"] %></b>
+        <small>Cân nặng <%: r["CanNang"] %> · Khối cơ <%: r["KhoiCo"] %> · Mỡ <%: r["TyLeMo"] %></small>
+        <p style="white-space:pre-wrap;overflow-wrap:anywhere"><%: r["GiaoAn"] %></p><p style="white-space:pre-wrap;overflow-wrap:anywhere"><%: r["DinhDuong"] %></p></div><% } %>
+</article>
+<% } %>
+</asp:Content>

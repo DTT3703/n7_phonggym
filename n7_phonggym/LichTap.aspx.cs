@@ -1,372 +1,146 @@
 using System;
 using System.Data;
-using System.Data.SqlClient;
-using System.Web.UI;
-using System.Web.UI.WebControls;
+using System.Linq;
+using System.Globalization;
 
 namespace n7_phonggym
 {
-    public partial class LichTap : StaffPage
+    public partial class LichTap : WorkPage
     {
-        protected void Page_Load(object sender, EventArgs e)
+        protected DataTable Plans, Coaches, People, Sessions, Roster, Journal;
+        protected DataRow Lesson;
+        protected string Mode, Keyword, Day, Status;
+        protected int SelectedPT, Group, Member;
+        protected int[] Chosen;
+        protected string[] Times;
+        protected bool CanTeach { get { return Manager || Trainer; } }
+
+        private int[] Ids(string field)
         {
-            if (!IsPostBack)
+            return (Request.Form.GetValues(field) ?? new string[0]).Select(Number).Distinct().ToArray();
+        }
+
+        protected override void LoadAdmin()
+        {
+            Mode=Filter("mode");
+            Keyword=Filter("q");
+            Day=Filter("day",10);
+            Status=Filter("state",20);
+            SelectedPT=Trainer ? StaffId : Number(Filter("pt"));
+            Member=Number(Filter("member"));
+            int own=Trainer ? StaffId : 0;
+            if(Mode=="journal")
             {
-                LoadDropdowns();
-                LoadThongKe();
-                LoadDataLichTap();
-            }
-        }
-
-        private void HienThongBao(string noiDung, string loaiAlert = "success")
-        {
-            pnlThongBao.Visible = true;
-            pnlThongBao.CssClass = $"alert alert-{loaiAlert} alert-dismissible fade show mb-4";
-            litThongBao.Text = noiDung;
-        }
-
-        private void LoadDropdowns()
-        {
-            using (SqlConnection conn = GymDatabase.CreateConnection())
-            {
-                conn.Open();
-
-                string sqlGoi = @"
-                    SELECT c.ID_CTG, 
-                           c.TenChiTietGoi + N' (' + g.TenGoiTap + N' - Tối đa ' + CAST(c.SoLuongHVToiDa AS NVARCHAR(10)) + N' HV)' AS HienThi
-                    FROM CHI_TIET_DANG_KI c
-                    INNER JOIN GOI_TAP g ON c.ID_MGT = g.ID_MGT
-                    ORDER BY c.ID_CTG";
-                using (SqlDataAdapter daGoi = new SqlDataAdapter(sqlGoi, conn))
-                {
-                    DataTable dtGoi = new DataTable();
-                    daGoi.Fill(dtGoi);
-                    ddlChiTietGoi.DataSource = dtGoi;
-                    ddlChiTietGoi.DataTextField = "HienThi";
-                    ddlChiTietGoi.DataValueField = "ID_CTG";
-                    ddlChiTietGoi.DataBind();
-                }
-
-                string sqlPT = @"
-                    SELECT h.ID_MNV,
-                           nv.HoTen + N' - ' + nv.ChuyenMon + 
-                           CASE WHEN cg.ID_MNV IS NOT NULL THEN N' ★ [PT Chuyên Gia]' ELSE N'' END AS TenPT
-                    FROM HUAN_LUYEN_VIEN h
-                    INNER JOIN NHAN_VIEN nv ON h.ID_MNV = nv.ID_MNV
-                    LEFT JOIN PT_CHUYEN_GIA cg ON h.ID_MNV = cg.ID_MNV
-                    ORDER BY nv.HoTen";
-                using (SqlDataAdapter daPT = new SqlDataAdapter(sqlPT, conn))
-                {
-                    DataTable dtPT = new DataTable();
-                    daPT.Fill(dtPT);
-
-                    ddlPT.DataSource = dtPT;
-                    ddlPT.DataTextField = "TenPT";
-                    ddlPT.DataValueField = "ID_MNV";
-                    ddlPT.DataBind();
-
-                    ddlFilterPT.DataSource = dtPT;
-                    ddlFilterPT.DataTextField = "TenPT";
-                    ddlFilterPT.DataValueField = "ID_MNV";
-                    ddlFilterPT.DataBind();
-                    ddlFilterPT.Items.Insert(0, new ListItem("-- Tất cả PT --", "0"));
-                }
-            }
-        }
-
-        private void LoadThongKe()
-        {
-            using (SqlConnection conn = GymDatabase.CreateConnection())
-            {
-                string sql = @"
-                    SELECT 
-                        (SELECT COUNT(*) FROM LK_LICH_TAP) AS TongBuoi,
-                        (SELECT COUNT(*) FROM HUAN_LUYEN_VIEN) AS TongPT,
-                        (SELECT ISNULL(SUM(SoLuongHV), 0) FROM LK_LICH_TAP) AS TongHV,
-                        (SELECT COUNT(*) FROM PT_CHUYEN_GIA) AS TongPTVIP";
-                using (SqlCommand cmd = new SqlCommand(sql, conn))
-                {
-                    conn.Open();
-                    using (SqlDataReader rd = cmd.ExecuteReader())
-                    {
-                        if (rd.Read())
-                        {
-                            litTongBuoi.Text = rd["TongBuoi"].ToString();
-                            litTongPT.Text = rd["TongPT"].ToString();
-                            litTongHV.Text = rd["TongHV"].ToString();
-                            litPTChuyenGia.Text = rd["TongPTVIP"].ToString();
-                        }
-                    }
-                }
-            }
-        }
-
-        private void LoadDataLichTap()
-        {
-            string kw = txtSearch.Text.Trim();
-            int filterPT = int.Parse(ddlFilterPT.SelectedValue ?? "0");
-            DateTime parsedFilterNgay;
-            bool coLocNgay = DateTime.TryParse(txtFilterNgay.Text.Trim(), out parsedFilterNgay);
-
-            using (SqlConnection conn = GymDatabase.CreateConnection())
-            {
-                string sql = @"
-                    SELECT lt.ID_CTG, lt.ID_MNV, lt.NgayTap, lt.KhungGio, lt.SoLuongHV, lt.DanhGiaBuoi,
-                           ct.TenChiTietGoi, ct.SoLuongHVToiDa,
-                           gt.TenGoiTap,
-                           nv.HoTen AS TenPT, nv.ChuyenMon,
-                           CASE WHEN cg.ID_MNV IS NOT NULL THEN 1 ELSE 0 END AS LaChuyenGia
-                    FROM LK_LICH_TAP lt
-                    INNER JOIN CHI_TIET_DANG_KI ct ON lt.ID_CTG = ct.ID_CTG
-                    INNER JOIN GOI_TAP gt ON ct.ID_MGT = gt.ID_MGT
-                    INNER JOIN NHAN_VIEN nv ON lt.ID_MNV = nv.ID_MNV
-                    LEFT JOIN PT_CHUYEN_GIA cg ON lt.ID_MNV = cg.ID_MNV
-                    WHERE (@kw = N'' OR ct.TenChiTietGoi LIKE @like OR gt.TenGoiTap LIKE @like 
-                           OR nv.HoTen LIKE @like OR lt.KhungGio LIKE @like OR lt.DanhGiaBuoi LIKE @like)
-                      AND (@idPT = 0 OR lt.ID_MNV = @idPT)
-                      AND (@coNgay = 0 OR lt.NgayTap = @ngay)
-                    ORDER BY lt.NgayTap DESC, lt.KhungGio ASC";
-
-                using (SqlCommand cmd = new SqlCommand(sql, conn))
-                {
-                    cmd.Parameters.AddWithValue("@kw", kw);
-                    cmd.Parameters.AddWithValue("@like", "%" + kw + "%");
-                    cmd.Parameters.AddWithValue("@idPT", filterPT);
-                    cmd.Parameters.AddWithValue("@coNgay", coLocNgay ? 1 : 0);
-                    cmd.Parameters.Add("@ngay", SqlDbType.Date).Value = coLocNgay ? (object)parsedFilterNgay.Date : DBNull.Value;
-
-                    DataTable dt = new DataTable();
-                    new SqlDataAdapter(cmd).Fill(dt);
-                    gvLichTap.DataSource = dt;
-                    gvLichTap.DataBind();
-                }
-            }
-        }
-
-        protected string LayClassSiSo(object soHienTaiObj, object soToiDaObj)
-        {
-            int hienTai = Convert.ToInt32(soHienTaiObj);
-            int toiDa = Convert.ToInt32(soToiDaObj);
-            if (hienTai >= toiDa) return "badge bg-danger";
-            if (hienTai >= toiDa * 0.8) return "badge bg-warning text-dark";
-            return "badge bg-success bg-opacity-75";
-        }
-
-        protected void btnSearch_Click(object sender, EventArgs e)
-        {
-            pnlThongBao.Visible = false;
-            LoadDataLichTap();
-        }
-
-        protected void btnReset_Click(object sender, EventArgs e)
-        {
-            txtSearch.Text = "";
-            ddlFilterPT.SelectedIndex = 0;
-            txtFilterNgay.Text = "";
-            pnlThongBao.Visible = false;
-            LoadDataLichTap();
-        }
-
-        protected void btnSaveLichTap_Click(object sender, EventArgs e)
-        {
-            int idCTG = int.Parse(ddlChiTietGoi.SelectedValue);
-            int idMNV = int.Parse(ddlPT.SelectedValue);
-            string khungGio = ddlKhungGio.SelectedValue;
-            string danhGia = txtDanhGiaBuoi.Text.Trim();
-
-            DateTime ngayTap;
-            if (!DateTime.TryParse(txtNgayTap.Text, out ngayTap))
-            {
-                HienThongBao("Vui lòng chọn ngày tập hợp lệ!", "danger");
+                LoadJournal(own);
                 return;
             }
+            Plans=Rows(@"SELECT c.*,g.TenGoiTap FROM CHI_TIET_DANG_KI c JOIN GOI_TAP g ON g.ID_MGT=c.ID_MGT
+                ORDER BY c.ID_CTG");
+            Coaches=Rows(@"SELECT n.ID_MNV,n.HoTen,n.ChuyenMon,p.ID_MNV AS VIP FROM NHAN_VIEN n
+                JOIN HUAN_LUYEN_VIEN h ON h.ID_MNV=n.ID_MNV LEFT JOIN PT_CHUYEN_GIA p ON p.ID_MNV=h.ID_MNV
+                WHERE n.DangLam=1 AND (@own=0 OR n.ID_MNV=@own) ORDER BY n.HoTen",P("@own",own));
 
-            int soLuongHV;
-            if (!int.TryParse(txtSoLuongHV.Text, out soLuongHV) || soLuongHV < 0)
+            if(Key!=0)
             {
-                HienThongBao("Số lượng hội viên phải lớn hơn hoặc bằng 0!", "danger");
+                Lesson=Rows(@"SELECT l.*,n.HoTen,c.TenChiTietGoi FROM LK_LICH_TAP l
+                    JOIN NHAN_VIEN n ON n.ID_MNV=l.ID_MNV JOIN CHI_TIET_DANG_KI c ON c.ID_CTG=l.ID_CTG
+                    WHERE l.ID_Buoi=@id AND (@own=0 OR l.ID_MNV=@own)",P("@id",Key),P("@own",own)).AsEnumerable().SingleOrDefault();
+                if(Lesson==null) throw new ArgumentException("Không tìm thấy lịch phù hợp.");
+                Roster=Rows(@"SELECT a.*,h.HoTen FROM DIEM_DANH_PT a JOIN HOI_VIEN h ON h.ID_MHV=a.ID_MHV WHERE ID_Buoi=@id",P("@id",Key));
+                if(Mode!="edit") Mode="detail";
+            }
+            else if(Mode!="new") Mode="list";
+
+            string original=OriginalVersion(Lesson);
+            if(Mode=="new" || Mode=="edit")
+            {
+                if(Lesson!=null && ((string)Lesson["TinhTrang"]!="Đã đặt" || !Lesson.IsNull("VaoDay")))
+                    throw new ArgumentException("Buổi này không thể sửa nữa.");
+                Group=Number(Value("group",Lesson?["ID_CTG"]));
+                SelectedPT=Trainer ? own : Number(Value("coach",Lesson?["ID_MNV"]));
+                Times=Convert.ToString(Lesson?["KhungGio"]).Split('-').Select(x=>x.Trim()).ToArray();
+                if(Times.Length!=2) Times=new[]{"",""};
+                People=Rows(@"SELECT d.*,h.HoTen FROM LK_DANG_KY d JOIN HOI_VIEN h ON d.ID_MHV=h.ID_MHV
+                    WHERE d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today ORDER BY h.HoTen",P("@today",Today));
+                Chosen=IsPostBack || Lesson==null ? Ids("members") : Roster.AsEnumerable().Select(r=>(int)r["ID_MHV"]).ToArray();
+                if(ActionName=="save")
+                    Change(Key==0?"Đặt lịch":"Cập nhật lịch",work=>
+                    {
+                        DateTime day;
+                        N7Work.Check(DateTime.TryParseExact(FormText("date",10),"yyyy-MM-dd",CultureInfo.InvariantCulture,
+                            DateTimeStyles.None,out day),"Ngày tập không hợp lệ.");
+                        new LichTapService(work,own).Save(Key,original,RequiredId("group"),
+                            RequiredId("coach"),day,FormText("from",5),FormText("to",5),Note(),Chosen);
+                    });
                 return;
             }
-
-            string mode = hfMode.Value;
-
-            using (SqlConnection conn = GymDatabase.CreateConnection())
+            if(Mode=="detail")
             {
-                conn.Open();
-
-                using (SqlCommand cmdMax = new SqlCommand("SELECT SoLuongHVToiDa FROM CHI_TIET_DANG_KI WHERE ID_CTG = @ctg", conn))
+                if(ActionName!=null)
                 {
-                    cmdMax.Parameters.AddWithValue("@ctg", idCTG);
-                    int toiDa = Convert.ToInt32(cmdMax.ExecuteScalar());
-                    if (soLuongHV > toiDa)
-                    {
-                        HienThongBao($"Lớp này chỉ cho phép tối đa <b>{toiDa}</b> hội viên (bạn đang nhập {soLuongHV}).", "warning");
-                        return;
-                    }
+                    if(!CanTeach && ActionName!="cancel") throw new ArgumentException("Bạn không có quyền điểm danh.");
+                    Change(ActionName=="cancel"?"Hủy buổi tập":ActionName=="start"?"Vào dạy":"Chốt điểm danh",
+                        work=>new LichTapService(work,own).Attend(Key,original,ActionName,Ids("present"),
+                            FormText("note",500,false)), "LichTap.aspx?id="+Key);
                 }
-
-                if (mode == "ADD")
-                {
-                    string sqlCheckPT = @"SELECT COUNT(*) FROM LK_LICH_TAP 
-                                          WHERE ID_MNV = @mnv AND NgayTap = @ngay AND KhungGio = @gio";
-                    using (SqlCommand cmdChk = new SqlCommand(sqlCheckPT, conn))
-                    {
-                        cmdChk.Parameters.AddWithValue("@mnv", idMNV);
-                        cmdChk.Parameters.Add("@ngay", SqlDbType.Date).Value = ngayTap.Date;
-                        cmdChk.Parameters.AddWithValue("@gio", khungGio);
-                        if (Convert.ToInt32(cmdChk.ExecuteScalar()) > 0)
-                        {
-                            HienThongBao("Huấn luyện viên này đã có lịch dạy vào khung giờ đó rồi!", "warning");
-                            return;
-                        }
-                    }
-
-                    string sqlInsert = @"INSERT INTO LK_LICH_TAP (ID_CTG, ID_MNV, NgayTap, KhungGio, SoLuongHV, DanhGiaBuoi)
-                                         VALUES (@ctg, @mnv, @ngay, @gio, @sl, @dg)";
-                    using (SqlCommand cmdIns = new SqlCommand(sqlInsert, conn))
-                    {
-                        cmdIns.Parameters.AddWithValue("@ctg", idCTG);
-                        cmdIns.Parameters.AddWithValue("@mnv", idMNV);
-                        cmdIns.Parameters.Add("@ngay", SqlDbType.Date).Value = ngayTap.Date;
-                        cmdIns.Parameters.AddWithValue("@gio", khungGio);
-                        cmdIns.Parameters.AddWithValue("@sl", soLuongHV);
-                        cmdIns.Parameters.AddWithValue("@dg", danhGia);
-                        cmdIns.ExecuteNonQuery();
-                    }
-
-                    HienThongBao("Đặt lịch tập mới thành công!", "success");
-                }
-                else if (mode == "EDIT")
-                {
-                    int oldCTG = int.Parse(hfOldCTG.Value);
-                    int oldMNV = int.Parse(hfOldMNV.Value);
-                    DateTime oldNgay = DateTime.Parse(hfOldNgay.Value);
-                    string oldGio = hfOldGio.Value;
-
-                    string sqlCheckEdit = @"
-                        SELECT COUNT(*) FROM LK_LICH_TAP 
-                        WHERE ID_MNV = @mnv AND NgayTap = @ngay AND KhungGio = @gio
-                          AND NOT (ID_CTG = @oldCtg AND ID_MNV = @oldMnv AND NgayTap = @oldNgay AND KhungGio = @oldGio)";
-                    using (SqlCommand cmdChk = new SqlCommand(sqlCheckEdit, conn))
-                    {
-                        cmdChk.Parameters.AddWithValue("@mnv", idMNV);
-                        cmdChk.Parameters.Add("@ngay", SqlDbType.Date).Value = ngayTap.Date;
-                        cmdChk.Parameters.AddWithValue("@gio", khungGio);
-                        cmdChk.Parameters.AddWithValue("@oldCtg", oldCTG);
-                        cmdChk.Parameters.AddWithValue("@oldMnv", oldMNV);
-                        cmdChk.Parameters.Add("@oldNgay", SqlDbType.Date).Value = oldNgay.Date;
-                        cmdChk.Parameters.AddWithValue("@oldGio", oldGio);
-
-                        if (Convert.ToInt32(cmdChk.ExecuteScalar()) > 0)
-                        {
-                            HienThongBao("Trùng lịch dạy của Huấn luyện viên ở khung giờ mới chọn!", "warning");
-                            return;
-                        }
-                    }
-
-                    string sqlUpdate = @"
-                        UPDATE LK_LICH_TAP
-                        SET ID_CTG = @ctg, ID_MNV = @mnv, NgayTap = @ngay, KhungGio = @gio,
-                            SoLuongHV = @sl, DanhGiaBuoi = @dg
-                        WHERE ID_CTG = @oldCtg AND ID_MNV = @oldMnv AND NgayTap = @oldNgay AND KhungGio = @oldGio";
-                    using (SqlCommand cmdUpd = new SqlCommand(sqlUpdate, conn))
-                    {
-                        cmdUpd.Parameters.AddWithValue("@ctg", idCTG);
-                        cmdUpd.Parameters.AddWithValue("@mnv", idMNV);
-                        cmdUpd.Parameters.Add("@ngay", SqlDbType.Date).Value = ngayTap.Date;
-                        cmdUpd.Parameters.AddWithValue("@gio", khungGio);
-                        cmdUpd.Parameters.AddWithValue("@sl", soLuongHV);
-                        cmdUpd.Parameters.AddWithValue("@dg", danhGia);
-
-                        cmdUpd.Parameters.AddWithValue("@oldCtg", oldCTG);
-                        cmdUpd.Parameters.AddWithValue("@oldMnv", oldMNV);
-                        cmdUpd.Parameters.Add("@oldNgay", SqlDbType.Date).Value = oldNgay.Date;
-                        cmdUpd.Parameters.AddWithValue("@oldGio", oldGio);
-                        cmdUpd.ExecuteNonQuery();
-                    }
-
-                    HienThongBao("Cập nhật lịch tập thành công!", "success");
-                }
+                return;
             }
-
-            LoadThongKe();
-            LoadDataLichTap();
+            DateTime date;
+            if(Day!="" && (!DateTime.TryParseExact(Day,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out date) || date.Year<1753))
+                throw new ArgumentException("Ngày lọc không hợp lệ.");
+            Sessions=Rows(@"SELECT l.*,c.TenChiTietGoi,c.SoLuongHVToiDa,g.TenGoiTap,n.HoTen,n.ChuyenMon,p.ID_MNV VIP
+                FROM LK_LICH_TAP l JOIN NHAN_VIEN n ON n.ID_MNV=l.ID_MNV
+                JOIN CHI_TIET_DANG_KI c ON c.ID_CTG=l.ID_CTG JOIN GOI_TAP g ON g.ID_MGT=c.ID_MGT
+                LEFT JOIN PT_CHUYEN_GIA p ON p.ID_MNV=n.ID_MNV
+                WHERE (@pt=0 OR l.ID_MNV=@pt) AND (@day='' OR l.NgayTap=CONVERT(date,@day,23))
+                AND (@state=N'' OR l.TinhTrang=@state)
+                AND (@q=N'' OR CHARINDEX(@q,CONCAT(c.TenChiTietGoi,' ',g.TenGoiTap,' ',n.HoTen,' ',l.KhungGio,' ',l.DanhGiaBuoi)
+                    COLLATE Latin1_General_100_CI_AI)>0)
+                ORDER BY CASE WHEN l.NgayTap>=@today AND l.TinhTrang=N'Đã đặt' THEN 0 ELSE 1 END,
+                    CASE WHEN l.NgayTap>=@today THEN l.NgayTap END,l.NgayTap DESC,l.KhungGio",
+                P("@pt",SelectedPT),P("@day",Day),P("@state",Status),P("@q",Keyword),P("@today",Today));
         }
 
-        protected void gvLichTap_RowCommand(object sender, GridViewCommandEventArgs e)
+        private string Note()
         {
-            int index = Convert.ToInt32(e.CommandArgument);
-            DataKey key = gvLichTap.DataKeys[index];
+            var text=(Request.Form["note"]??"").Trim().Replace("\r\n","\n");
+            N7Work.Check(text.Length<=500,"Ghi chú tối đa 500 ký tự.");
+            return text;
+        }
 
-            int idCTG = Convert.ToInt32(key["ID_CTG"]);
-            int idMNV = Convert.ToInt32(key["ID_MNV"]);
-            DateTime ngayTap = Convert.ToDateTime(key["NgayTap"]);
-            string khungGio = key["KhungGio"].ToString();
-
-            if (e.CommandName == "SuaLich")
-            {
-                using (SqlConnection conn = GymDatabase.CreateConnection())
+        private void LoadJournal(int own)
+        {
+            if(!CanTeach) throw new ArgumentException("Chỉ PT phụ trách và quản lý được xem sổ tập.");
+            const string sql=@"SELECT l.ID_MNV,h.HoTen,n.HoTen TenPT FROM LK_LICH_TAP l
+                JOIN DIEM_DANH_PT a ON a.ID_Buoi=l.ID_Buoi JOIN HOI_VIEN h ON a.ID_MHV=h.ID_MHV
+                JOIN NHAN_VIEN n ON n.ID_MNV=l.ID_MNV WHERE l.ID_Buoi=@p0 AND a.ID_MHV=@p1
+                AND l.TinhTrang<>N'Đã hủy' AND (@p2=0 OR l.ID_MNV=@p2)";
+            Lesson=Rows(sql,P("@p0",Key),P("@p1",Member),P("@p2",own)).AsEnumerable().SingleOrDefault();
+            if(Lesson==null) throw new ArgumentException("Hội viên không thuộc lịch này.");
+            Journal=Rows(@"SELECT TOP(30) s.*,n.HoTen FROM SO_TAP_PT s JOIN NHAN_VIEN n ON n.ID_MNV=s.ID_MNV
+                WHERE s.ID_MHV=@id AND (@own=0 OR s.ID_MNV=@own) ORDER BY s.ID DESC",P("@id",Member),P("@own",own));
+            if(ActionName=="journal")
+                Change("Ghi sổ tập",work=>
                 {
-                    string sql = @"SELECT * FROM LK_LICH_TAP 
-                                   WHERE ID_CTG = @ctg AND ID_MNV = @mnv AND NgayTap = @ngay AND KhungGio = @gio";
-                    using (SqlCommand cmd = new SqlCommand(sql, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@ctg", idCTG);
-                        cmd.Parameters.AddWithValue("@mnv", idMNV);
-                        cmd.Parameters.Add("@ngay", SqlDbType.Date).Value = ngayTap.Date;
-                        cmd.Parameters.AddWithValue("@gio", khungGio);
+                    var assignment=work.One(sql,Key,Member,own);
+                    var weight=Metric("weight",999.99m);
+                    var fat=Metric("fat",100);
+                    var muscle=Metric("muscle",999.99m);
+                    string plan=FormText("plan",1500,false), meal=FormText("meal",1500,false);
+                    N7Work.Check(weight!=null || muscle!=null || fat!=null || plan!="" || meal!="","Hãy nhập ít nhất một nội dung.");
+                    N7Work.Check(!weight.HasValue || !muscle.HasValue || muscle<=weight,"Khối cơ không thể lớn hơn cân nặng.");
+                    work.Execute(@"INSERT SO_TAP_PT(ID_MHV,ID_MNV,CanNang,TyLeMo,KhoiCo,GiaoAn,DinhDuong)
+                        VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6)",Member,assignment[0],weight,fat,muscle,plan,meal);
+                    work.Detail="Hội viên #"+Member+" · PT #"+assignment[0];
+                },"LichTap.aspx?mode=journal&id="+Key+"&member="+Member);
+        }
 
-                        conn.Open();
-                        using (SqlDataReader rd = cmd.ExecuteReader())
-                        {
-                            if (rd.Read())
-                            {
-                                hfMode.Value = "EDIT";
-                                hfOldCTG.Value = idCTG.ToString();
-                                hfOldMNV.Value = idMNV.ToString();
-                                hfOldNgay.Value = ngayTap.ToString("yyyy-MM-dd");
-                                hfOldGio.Value = khungGio;
-
-                                ddlChiTietGoi.SelectedValue = idCTG.ToString();
-                                ddlPT.SelectedValue = idMNV.ToString();
-                                txtNgayTap.Text = ngayTap.ToString("yyyy-MM-dd");
-
-                                if (ddlKhungGio.Items.FindByValue(khungGio) == null)
-                                    ddlKhungGio.Items.Add(new ListItem(khungGio, khungGio));
-                                ddlKhungGio.SelectedValue = khungGio;
-
-                                txtSoLuongHV.Text = rd["SoLuongHV"].ToString();
-                                txtDanhGiaBuoi.Text = rd["DanhGiaBuoi"].ToString();
-                                litModalTitle.Text = "Cập Nhật Lịch Tập";
-
-                                ClientScript.RegisterStartupScript(this.GetType(), "OpenEditModal", "showModal();", true);
-                            }
-                        }
-                    }
-                }
-            }
-            else if (e.CommandName == "XoaLich")
-            {
-                using (SqlConnection conn = GymDatabase.CreateConnection())
-                {
-                    string sqlDel = @"DELETE FROM LK_LICH_TAP 
-                                      WHERE ID_CTG = @ctg AND ID_MNV = @mnv AND NgayTap = @ngay AND KhungGio = @gio";
-                    using (SqlCommand cmd = new SqlCommand(sqlDel, conn))
-                    {
-                        cmd.Parameters.AddWithValue("@ctg", idCTG);
-                        cmd.Parameters.AddWithValue("@mnv", idMNV);
-                        cmd.Parameters.Add("@ngay", SqlDbType.Date).Value = ngayTap.Date;
-                        cmd.Parameters.AddWithValue("@gio", khungGio);
-
-                        conn.Open();
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-
-                HienThongBao("Đã xóa buổi tập khỏi lịch!", "info");
-                LoadThongKe();
-                LoadDataLichTap();
-            }
+        private decimal? Metric(string key,decimal max)
+        {
+            if(string.IsNullOrWhiteSpace(Request.Form[key])) return null;
+            decimal value=DecimalValue(key,max);
+            N7Work.Check(value>0 || key=="fat","Cân nặng và khối cơ phải lớn hơn 0.");
+            return value;
         }
     }
 }
