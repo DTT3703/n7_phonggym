@@ -11,16 +11,12 @@
 
 <aside id="side">
     <% var admin = Page as GymAdminPage;
-       var brand = admin==null && AccountSession.IsAdmin(Session) ? GymBrand.Read() : null; %>
+       var brand = admin == null ? GymBrand.Read() : null;
+       var gymName = brand != null ? brand.Name : admin.Gym == null ? "N7" : admin.Field("TenGym");
+       var logo = brand != null ? brand.Logo : AdminInput.Picture(admin.Gym?["Logo"]); %>
     <div class="gym-sidebar-brand">
-        <% if (admin != null && admin.Gym != null && !admin.Gym.IsNull("Logo")) { %>
-            <img class="gym-logo gym-logo-uploaded" src="<%= admin.ImageUrl("Logo") %>" alt="" />
-        <% } else if (brand!=null) { %>
-            <img class="gym-logo gym-logo-uploaded" src="<%: brand.Logo %>" alt="" />
-        <% } else { %>
-            <img class="gym-logo" src="Content/gym-logo.png" alt="" />
-        <% } %>
-        <div class="gym-brand-text"><strong><%: brand!=null ? brand.Name : admin == null || admin.Gym == null ? "N7" : admin.Field("TenGym") %></strong><small>QUẢN LÝ PHÒNG GYM</small></div>
+        <img class="gym-logo" src="<%: logo %>" alt="" />
+        <div class="gym-brand-text"><strong title="<%: gymName %>"><%: gymName %></strong><small>QUẢN LÝ PHÒNG GYM</small></div>
     </div>
     <nav aria-label="Menu chính">
         <% if (AccountSession.Can(Session,"WebForm1.aspx")) { %>
@@ -38,7 +34,7 @@
         <% if (AccountSession.Can(Session,"Nhanvien.aspx")) { %>
         <a href="Nhanvien.aspx" aria-current='<%= CurrentLink("Nhanvien.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#id"/></svg>Nhân viên</a>
         <% } %>
-        <a href="CaLam.aspx" aria-current='<%= CurrentLink("CaLam.aspx") %>'><svg><use href="Content/gym.svg#calendar"/></svg>Ca làm &amp; thu nhập</a>
+        <a href="CaLam.aspx" aria-current='<%= CurrentLink("CaLam.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#calendar"/></svg>Ca làm &amp; thu nhập</a>
         <% if (AccountSession.Can(Session,"ThietBi.aspx")) { %>
         <a href="ThietBi.aspx" aria-current='<%= CurrentLink("ThietBi.aspx") %>'><svg aria-hidden="true"><use href="Content/gym.svg#gym"/></svg>Quản lý thiết bị</a>
         <% } %>
