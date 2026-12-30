@@ -48,7 +48,7 @@
                     <div class="row g-3 mb-4">
                         <div class="col-md-3">
                             <div class="card shadow-sm"><div class="card-body py-3">
-                                <div class="text-muted small">Tổng nhân sự</div>
+                                <div class="text-muted small">Đang làm việc</div>
                                 <div class="fs-4 fw-bold"><asp:Label ID="lblTong" runat="server" Text="0"></asp:Label></div>
                             </div></div>
                         </div>
@@ -86,6 +86,7 @@
                                         <asp:ListItem Value="NV" Text="Nhân viên"></asp:ListItem>
                                         <asp:ListItem Value="HLV" Text="Huấn luyện viên"></asp:ListItem>
                                         <asp:ListItem Value="PT" Text="PT chuyên gia"></asp:ListItem>
+                                        <asp:ListItem Value="OFF" Text="Đã nghỉ việc" />
                                     </asp:DropDownList>
                                     <asp:Button ID="btnSearch" runat="server" Text="Tìm kiếm" CssClass="btn btn-outline-secondary"
                                         CausesValidation="false" OnClick="btnSearch_Click" />
@@ -111,7 +112,7 @@
                             <div class="table-responsive">
                                 <asp:GridView ID="gvNhanVien" runat="server" AutoGenerateColumns="False"
                                     CssClass="table table-hover align-middle mb-0" GridLines="None"
-                                    DataKeyNames="ID_MNV" AllowPaging="True" PageSize="10"
+                                    DataKeyNames="ID_MNV,PhienBan,DangLam" AllowPaging="True" PageSize="10"
                                     OnPageIndexChanging="gvNhanVien_PageIndexChanging"
                                     OnRowCommand="gvNhanVien_RowCommand">
                                     <PagerStyle CssClass="pager-grid" />
@@ -137,14 +138,16 @@
                                         <asp:TemplateField HeaderText="Thao tác">
                                             <ItemTemplate>
                                                 <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-primary me-1"
-                                                    CommandName="Sua" CommandArgument='<%# Eval("ID_MNV") %>' CausesValidation="false">
+                                                    Visible='<%# Eval("DangLam") %>' CommandName="Sua" CommandArgument='<%# Eval("ID_MNV") %>' CausesValidation="false">
                                                     <i class="bi bi-pencil-square"></i> Sửa
                                                 </asp:LinkButton>
                                                 <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-danger"
-                                                    CommandName="Xoa" CommandArgument='<%# Eval("ID_MNV") %>' CausesValidation="false"
-                                                    OnClientClick="return confirm('Xóa nhân viên này? Toàn bộ lịch tập và thông tin HLV/PT liên quan cũng sẽ bị xóa.');">
-                                                    <i class="bi bi-trash"></i> Xóa
+                                                    CommandName="TrangThai" CommandArgument='<%# Eval("ID_MNV") %>' CausesValidation="false"
+                                                    OnClientClick="return confirm('Đổi trạng thái làm việc? Khi nghỉ việc, tài khoản nhân viên sẽ bị khóa và lịch sử vẫn được giữ.');">
+                                                    <%# (bool)Eval("DangLam") ? "Nghỉ việc" : "Làm lại" %>
                                                 </asp:LinkButton>
+                                                <asp:HyperLink runat="server" Visible='<%# IsAdminAccount %>' CssClass="btn btn-sm btn-outline-secondary"
+                                                    NavigateUrl='<%# Eval("ID_MNV","TaiKhoanNV.aspx?id={0}") %>' Text="Tài khoản" />
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                     </Columns>
@@ -173,7 +176,6 @@
                     </div>
                     <div class="modal-body">
                         <asp:Label ID="lblModalError" runat="server" Visible="false" CssClass="alert alert-danger d-block"></asp:Label>
-                        <asp:HiddenField ID="hfID" runat="server" />
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -215,11 +217,11 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Giá Biểu Dạy (đ/buổi)</label>
-                                        <asp:TextBox ID="txtGiaBieuDay" runat="server" TextMode="Number" CssClass="form-control" placeholder="300000" step="any" min="0"></asp:TextBox>
+                                        <asp:TextBox ID="txtGiaBieuDay" runat="server" TextMode="Number" CssClass="form-control" placeholder="300000" step="0.01" min="0"></asp:TextBox>
                                     </div>
                                     <div class="col-md-6 mb-3">
-                                        <label class="form-label">Hệ Số Hoa Hồng</label>
-                                        <asp:TextBox ID="txtHeSoHoaHong" runat="server" TextMode="Number" CssClass="form-control" placeholder="0.15" step="any" min="0"></asp:TextBox>
+                                        <label class="form-label">Hệ Số Hoa Hồng (0,15 = 15%)</label>
+                                        <asp:TextBox ID="txtHeSoHoaHong" runat="server" TextMode="Number" CssClass="form-control" placeholder="0.15" title="0.15 tương ứng 15% giá dạy" step="0.01" min="0"></asp:TextBox>
                                     </div>
                                 </div>
                             </div>
@@ -229,11 +231,11 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Phụ Cấp VIP (đ)</label>
-                                        <asp:TextBox ID="txtPhuCapVIP" runat="server" TextMode="Number" CssClass="form-control" placeholder="2000000" step="any" min="0"></asp:TextBox>
+                                        <asp:TextBox ID="txtPhuCapVIP" runat="server" TextMode="Number" CssClass="form-control" placeholder="2000000" step="0.01" min="0"></asp:TextBox>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Hệ Số Kinh Nghiệm</label>
-                                        <asp:TextBox ID="txtHeSoKinhNghiem" runat="server" TextMode="Number" CssClass="form-control" placeholder="1.5" step="any" min="0"></asp:TextBox>
+                                        <asp:TextBox ID="txtHeSoKinhNghiem" runat="server" TextMode="Number" CssClass="form-control" placeholder="1.5" step="0.01" min="0"></asp:TextBox>
                                     </div>
                                 </div>
                             </div>

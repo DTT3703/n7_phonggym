@@ -9,13 +9,6 @@ using System.Web.UI.WebControls;
 
 namespace n7_phonggym
 {
-    /// <summary>
-    /// Cấu trúc CSDL n7_phongGym:
-    ///   NHAN_VIEN (ID_MNV, HoTen, NgaySinh, GioiTinh, TrinhDo, ChuyenMon)
-    ///     -> HUAN_LUYEN_VIEN (GiaBieuDay, HeSoHoaHong)
-    ///          -> PT_CHUYEN_GIA (PhuCapVIP, HeSoKinhNghiem)
-    ///   LK_LICH_TAP tham chiếu NHAN_VIEN (xóa nhân viên phải xóa lịch tập trước)
-    /// </summary>
     public partial class NhanVien : StaffPage
     {
         private const string ROLE_NV = "NV";
@@ -73,7 +66,7 @@ namespace n7_phonggym
 
         private static bool TryDecimal(string s, out decimal v)
         {
-            return decimal.TryParse((s ?? "").Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out v);
+            return decimal.TryParse((s ?? "").Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out v) && decimal.Round(v,2)==v;
         }
 
         private static string DecToText(object o)
@@ -85,14 +78,14 @@ namespace n7_phonggym
         {
             switch (ex.Number)
             {
+                case 51000: return ex.Message;
                 case 2627:
                 case 2601: return "Dữ liệu bị trùng khoá chính.";
                 case 547: return "Dữ liệu vi phạm ràng buộc (khoá ngoại hoặc điều kiện kiểm tra).";
                 case 4060:
                 case 18456:
-                case -1:
-                case 53: return "Không kết nối được CSDL. Kiểm tra lại GymDatabase trong Database.local.config. Chi tiết: " + ex.Message;
-                default: return "Lỗi cơ sở dữ liệu: " + ex.Message;
+                case -1: case 53: return "Không thể kết nối cơ sở dữ liệu.";
+                default: return "Không lưu được dữ liệu. Kiểm tra kết nối và phiên bản CSDL.";
             }
         }
 
@@ -113,10 +106,10 @@ namespace n7_phonggym
         private string BuildListSql(bool boDau)
         {
             // boDau = true: tìm không phân biệt hoa/thường và dấu (gõ "dang quoc huy" vẫn ra "Đặng Quốc Huy")
-            string collate = boDau ? " COLLATE Vietnamese_CI_AI" : "";
+            string collate = boDau ? " COLLATE Latin1_General_100_CI_AI" : "";
 
             var sql = new StringBuilder(@"
-SELECT nv.ID_MNV, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
+SELECT nv.ID_MNV, nv.DangLam, nv.PhienBan, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
        h.GiaBieuDay, h.HeSoHoaHong, p.PhuCapVIP, p.HeSoKinhNghiem,
        CASE WHEN p.ID_MNV IS NOT NULL THEN N'PT chuyên gia'
             WHEN h.ID_MNV IS NOT NULL THEN N'Huấn luyện viên'
@@ -124,16 +117,18 @@ SELECT nv.ID_MNV, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
 FROM NHAN_VIEN nv
 LEFT JOIN HUAN_LUYEN_VIEN h ON h.ID_MNV = nv.ID_MNV
 LEFT JOIN PT_CHUYEN_GIA  p ON p.ID_MNV = nv.ID_MNV
-WHERE (nv.HoTen" + collate + @" LIKE @K
-    OR nv.ChuyenMon" + collate + @" LIKE @K
-    OR nv.TrinhDo" + collate + @" LIKE @K)");
+WHERE (REPLACE(REPLACE(nv.HoTen,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
+    OR REPLACE(REPLACE(nv.ChuyenMon,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
+    OR REPLACE(REPLACE(nv.TrinhDo,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K)");
 
             switch (ddlLocVaiTro.SelectedValue)
             {
+                case "OFF": sql.Append(" AND nv.DangLam=0"); break;
                 case ROLE_NV: sql.Append(" AND h.ID_MNV IS NULL"); break;
                 case ROLE_HLV: sql.Append(" AND h.ID_MNV IS NOT NULL AND p.ID_MNV IS NULL"); break;
                 case ROLE_PT: sql.Append(" AND p.ID_MNV IS NOT NULL"); break;
             }
+            if (ddlLocVaiTro.SelectedValue!="OFF") sql.Append(" AND nv.DangLam=1");
             sql.Append(" ORDER BY nv.ID_MNV");
             return sql.ToString();
         }
@@ -144,7 +139,7 @@ WHERE (nv.HoTen" + collate + @" LIKE @K
             using (var con = GymDatabase.CreateConnection())
             using (var da = new SqlDataAdapter(BuildListSql(boDau), con))
             {
-                da.SelectCommand.Parameters.Add("@K", SqlDbType.NVarChar, 200).Value = "%" + txtSearch.Text.Trim() + "%";
+                da.SelectCommand.Parameters.Add("@K", SqlDbType.NVarChar, 200).Value = "%" + txtSearch.Text.Trim().Replace('đ','d').Replace('Đ','D').Replace("[","[[]").Replace("%","[%]").Replace("_","[_]") + "%";
                 da.Fill(dt);
             }
             return dt;
@@ -175,9 +170,9 @@ WHERE (nv.HoTen" + collate + @" LIKE @K
         private void LoadThongKe()
         {
             const string sql = @"
-SELECT (SELECT COUNT(*) FROM NHAN_VIEN),
-       (SELECT COUNT(*) FROM HUAN_LUYEN_VIEN h WHERE NOT EXISTS (SELECT 1 FROM PT_CHUYEN_GIA p WHERE p.ID_MNV = h.ID_MNV)),
-       (SELECT COUNT(*) FROM PT_CHUYEN_GIA)";
+SELECT (SELECT COUNT(*) FROM NHAN_VIEN WHERE DangLam=1),
+       (SELECT COUNT(*) FROM HUAN_LUYEN_VIEN h JOIN NHAN_VIEN n ON n.ID_MNV=h.ID_MNV WHERE n.DangLam=1 AND NOT EXISTS (SELECT 1 FROM PT_CHUYEN_GIA p WHERE p.ID_MNV = h.ID_MNV)),
+       (SELECT COUNT(*) FROM PT_CHUYEN_GIA p JOIN NHAN_VIEN n ON n.ID_MNV=p.ID_MNV WHERE n.DangLam=1)";
             try
             {
                 using (var con = GymDatabase.CreateConnection())
@@ -232,7 +227,12 @@ SELECT (SELECT COUNT(*) FROM NHAN_VIEN),
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out id)) return;
 
             if (e.CommandName == "Sua") LoadForm(id);
-            else if (e.CommandName == "Xoa") XoaNhanVien(id);
+            else if (e.CommandName == "TrangThai")
+            {
+                var row = (GridViewRow)((Control)e.CommandSource).NamingContainer;
+                var key = gvNhanVien.DataKeys[row.RowIndex];
+                DoiTrangThai(id, (byte[])key["PhienBan"], !(bool)key["DangLam"]);
+            }
         }
 
         // =====================================================================
@@ -240,7 +240,8 @@ SELECT (SELECT COUNT(*) FROM NHAN_VIEN),
         // =====================================================================
         private void ClearForm()
         {
-            hfID.Value = "";
+            ViewState.Remove("nvId");
+            ViewState.Remove("nvVersion");
             txtHoTen.Text = txtNgaySinh.Text = txtTrinhDo.Text = txtChuyenMon.Text = "";
             txtGiaBieuDay.Text = txtHeSoHoaHong.Text = txtPhuCapVIP.Text = txtHeSoKinhNghiem.Text = "";
             ddlGioiTinh.SelectedIndex = 0;
@@ -261,13 +262,13 @@ SELECT (SELECT COUNT(*) FROM NHAN_VIEN),
         private void LoadForm(int id)
         {
             const string sql = @"
-SELECT nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
+SELECT nv.PhienBan, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
        h.ID_MNV AS IsHLV, h.GiaBieuDay, h.HeSoHoaHong,
        p.ID_MNV AS IsPT, p.PhuCapVIP, p.HeSoKinhNghiem
 FROM NHAN_VIEN nv
 LEFT JOIN HUAN_LUYEN_VIEN h ON h.ID_MNV = nv.ID_MNV
 LEFT JOIN PT_CHUYEN_GIA  p ON p.ID_MNV = nv.ID_MNV
-WHERE nv.ID_MNV = @ID";
+WHERE nv.ID_MNV = @ID AND nv.DangLam=1";
             try
             {
                 var dt = new DataTable();
@@ -282,7 +283,8 @@ WHERE nv.ID_MNV = @ID";
                 DataRow r = dt.Rows[0];
 
                 ClearForm();
-                hfID.Value = id.ToString();
+                ViewState["nvId"] = id;
+                ViewState["nvVersion"] = r["PhienBan"];
                 txtHoTen.Text = Convert.ToString(r["HoTen"]);
                 txtNgaySinh.Text = r["NgaySinh"] == DBNull.Value
                     ? "" : Convert.ToDateTime(r["NgaySinh"]).ToString("yyyy-MM-dd");
@@ -308,9 +310,9 @@ WHERE nv.ID_MNV = @ID";
             {
                 ShowMessage(ErrorText(ex), false);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ShowMessage("Không mở được form sửa: " + ex.Message, false);
+                ShowMessage("Không mở được hồ sơ. Vui lòng tải lại trang.", false);
             }
         }
 
@@ -325,6 +327,7 @@ WHERE nv.ID_MNV = @ID";
             string role = ddlVaiTro.SelectedValue;
 
             // ---- Kiểm tra dữ liệu ----
+            if (hoTen.Length>100 || chuyenMon.Length>100 || trinhDo.Length>100) { ShowModalError("Mỗi trường tối đa 100 ký tự."); return; }
             if (hoTen.Length == 0) { ShowModalError("Vui lòng nhập họ tên."); return; }
             if (trinhDo.Length == 0) { ShowModalError("Vui lòng nhập trình độ."); return; }
             if (chuyenMon.Length == 0) { ShowModalError("Vui lòng nhập chuyên môn."); return; }
@@ -332,21 +335,22 @@ WHERE nv.ID_MNV = @ID";
             DateTime ngaySinh;
             if (!DateTime.TryParseExact(txtNgaySinh.Text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out ngaySinh))
             { ShowModalError("Ngày sinh không hợp lệ."); return; }
+            if (ngaySinh.Year < 1753) { ShowModalError("Hãy kiểm tra lại năm sinh."); return; }
             if (ngaySinh > DateTime.Today) { ShowModalError("Ngày sinh không được ở tương lai."); return; }
 
             decimal giaBD = 0, heSoHH = 0, phuCap = 0, heSoKN = 0;
             if (role == ROLE_HLV || role == ROLE_PT)
             {
-                if (!TryDecimal(txtGiaBieuDay.Text, out giaBD) || giaBD < 0) { ShowModalError("Giá biểu dạy phải là số >= 0."); return; }
+                if (!TryDecimal(txtGiaBieuDay.Text, out giaBD) || giaBD < 0 || giaBD>9999999999.99m) { ShowModalError("Giá biểu dạy phải từ 0 đến 9.999.999.999,99."); return; }
                 if (!TryDecimal(txtHeSoHoaHong.Text, out heSoHH) || heSoHH < 0 || heSoHH > 999.99m) { ShowModalError("Hệ số hoa hồng phải trong khoảng 0 – 999,99."); return; }
             }
             if (role == ROLE_PT)
             {
-                if (!TryDecimal(txtPhuCapVIP.Text, out phuCap) || phuCap < 0) { ShowModalError("Phụ cấp VIP phải là số >= 0."); return; }
+                if (!TryDecimal(txtPhuCapVIP.Text, out phuCap) || phuCap < 0 || phuCap>9999999999.99m) { ShowModalError("Phụ cấp VIP phải từ 0 đến 9.999.999.999,99."); return; }
                 if (!TryDecimal(txtHeSoKinhNghiem.Text, out heSoKN) || heSoKN < 0 || heSoKN > 999.99m) { ShowModalError("Hệ số kinh nghiệm phải trong khoảng 0 – 999,99."); return; }
             }
 
-            bool isNew = string.IsNullOrEmpty(hfID.Value);
+            bool isNew = ViewState["nvId"] == null;
 
             // ---- Ghi CSDL trong một transaction ----
             try
@@ -358,6 +362,7 @@ WHERE nv.ID_MNV = @ID";
                     {
                         try
                         {
+                            var work = new N7Work(tx);
                             int id;
                             if (isNew)
                             {
@@ -373,10 +378,12 @@ WHERE nv.ID_MNV = @ID";
                             }
                             else
                             {
-                                id = int.Parse(hfID.Value);
+                                id = (int)ViewState["nvId"];
                                 Exec(con, tx,
                                     @"UPDATE NHAN_VIEN SET HoTen=@HoTen, NgaySinh=@NgaySinh, GioiTinh=@GioiTinh,
-                                             TrinhDo=@TrinhDo, ChuyenMon=@ChuyenMon WHERE ID_MNV=@ID",
+                                             TrinhDo=@TrinhDo, ChuyenMon=@ChuyenMon WHERE ID_MNV=@ID AND DangLam=1 AND PhienBan=@v;
+                                      IF @@ROWCOUNT<>1 THROW 51000,N'Hồ sơ đã thay đổi. Hãy tải lại danh sách.',1;",
+                                    P("@v",ViewState["nvVersion"]),
                                     P("@ID", id), P("@HoTen", hoTen), P("@NgaySinh", ngaySinh),
                                     P("@GioiTinh", ddlGioiTinh.SelectedValue), P("@TrinhDo", trinhDo), P("@ChuyenMon", chuyenMon));
                             }
@@ -384,6 +391,8 @@ WHERE nv.ID_MNV = @ID";
                             // Vai trò: NV -> HLV -> PT chuyên gia
                             if (role == ROLE_NV)
                             {
+                                CheckSchedule(work,id);
+                                work.Execute("UPDATE TAI_KHOAN SET TrangThai=0 WHERE ID_MNV=@p0 AND VaiTro=N'Nhân viên' AND PhanHe='PT'",id);
                                 Exec(con, tx, "DELETE FROM PT_CHUYEN_GIA WHERE ID_MNV=@ID", P("@ID", id));
                                 Exec(con, tx, "DELETE FROM HUAN_LUYEN_VIEN WHERE ID_MNV=@ID", P("@ID", id));
                             }
@@ -411,12 +420,14 @@ WHERE nv.ID_MNV = @ID";
                                 }
                             }
 
+                            work.Detail="Nhân viên #"+id+" · "+role;
+                            work.Log(Session,isNew?"Thêm nhân viên":"Sửa nhân viên");
                             tx.Commit();
                             ShowMessage(isNew ? "Đã thêm nhân viên mã " + id + "." : "Đã cập nhật nhân viên mã " + id + ".", true);
                         }
                         catch
                         {
-                            tx.Rollback();
+                            if(tx.Connection!=null) tx.Rollback();
                             throw;
                         }
                     }
@@ -429,7 +440,7 @@ WHERE nv.ID_MNV = @ID";
             }
             catch (Exception ex)
             {
-                ShowModalError("Lỗi: " + ex.Message);
+                ShowModalError(ex is ArgumentException ? ex.Message : "Không lưu được hồ sơ. Hãy tải lại.");
                 return;
             }
 
@@ -438,48 +449,38 @@ WHERE nv.ID_MNV = @ID";
             LoadThongKe();
         }
 
-        // =====================================================================
-        //  XÓA (xóa cả lịch tập và bảng con để không vướng khoá ngoại)
-        // =====================================================================
-        private void XoaNhanVien(int id)
+        private static void CheckSchedule(N7Work work,int id)
         {
+            N7Work.Check(work.Query(@"SELECT TOP(1) ID_Buoi FROM LK_LICH_TAP WHERE ID_MNV=@p0
+                AND TinhTrang=N'Đã đặt'",id).Rows.Count==0,
+                "Hãy chuyển, hủy hoặc kết thúc các buổi còn mở của PT trước.");
+        }
+
+        private void DoiTrangThai(int id,byte[] version,bool active)
+        {
+            string action=active?"Tiếp nhận lại nhân viên":"Cho nhân viên nghỉ việc";
             try
             {
-                using (var con = GymDatabase.CreateConnection())
+                N7Work.Run(Session,action,work=>
                 {
-                    con.Open();
-                    using (var tx = con.BeginTransaction())
+                    work.Detail="Nhân viên #"+id;
+                    N7Work.Check(!Equals(Session["ID_MNV"],id),"Không thể thay đổi trạng thái của chính mình.");
+                    if(!active)
                     {
-                        try
-                        {
-                            Exec(con, tx, "DELETE FROM LK_LICH_TAP WHERE ID_MNV=@ID", P("@ID", id));
-                            Exec(con, tx, "DELETE FROM PT_CHUYEN_GIA WHERE ID_MNV=@ID", P("@ID", id));
-                            Exec(con, tx, "DELETE FROM HUAN_LUYEN_VIEN WHERE ID_MNV=@ID", P("@ID", id));
-                            Exec(con, tx, "DELETE FROM NHAN_VIEN WHERE ID_MNV=@ID", P("@ID", id));
-                            tx.Commit();
-                        }
-                        catch
-                        {
-                            tx.Rollback();
-                            throw;
-                        }
+                        CheckSchedule(work,id);
+                        N7Work.Check(work.Query(@"SELECT TOP(1) ID FROM CA_LAM WHERE ID_MNV=@p0 AND Huy=0
+                            AND GioRa IS NULL AND (GioVao IS NOT NULL OR KetThuc>GETDATE())",id).Rows.Count==0,
+                            "Hãy kết thúc hoặc hủy ca làm còn mở trước.");
+                        work.Execute("UPDATE TAI_KHOAN SET TrangThai=0 WHERE VaiTro=N'Nhân viên' AND ID_MNV=@p0",id);
                     }
-                }
-                ShowMessage("Đã xóa nhân viên mã " + id + ".", true);
+                    N7Work.Check(work.Execute("UPDATE NHAN_VIEN SET DangLam=@p0 WHERE ID_MNV=@p1 AND PhienBan=@p2",
+                        active,id,version)==1,"Hồ sơ đã thay đổi. Hãy tải lại danh sách.");
+                });
+                ShowMessage(action+" thành công. Lịch sử được giữ nguyên.",true);
             }
-            catch (SqlException ex)
-            {
-                ShowMessage(ErrorText(ex), false);
-                return;
-            }
-
+            catch(ArgumentException ex) { ShowMessage(ex.Message,false); }
+            catch(SqlException ex) { ShowMessage(ErrorText(ex),false); }
             LoadDataNhanVien();
-            // Xóa hết dòng của trang cuối thì lùi về trang trước
-            if (gvNhanVien.Rows.Count == 0 && gvNhanVien.PageIndex > 0)
-            {
-                gvNhanVien.PageIndex--;
-                LoadDataNhanVien();
-            }
             LoadThongKe();
         }
     }
