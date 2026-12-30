@@ -19,6 +19,7 @@
                         <dl class="package-details">
                             <div><dt>Thời hạn</dt><dd><%: package.Starts.ToString("dd/MM/yyyy") %> – <%: package.Ends.ToString("dd/MM/yyyy") %></dd></div>
                             <div><dt>Còn lại</dt><dd><%: package.Remaining %> lượt</dd></div>
+                            <div><dt>Trong đó có PT</dt><dd><%: package.RemainingPT %></dd></div>
                         </dl>
                     </li>
                 <% } %>
