@@ -115,8 +115,9 @@ try{
         ('TAI_KHOAN','HO_SO_ADMIN','NHAT_KY_ADMIN','THIET_BI','BAO_TRI_THIET_BI','THONG_BAO_DA_DOC')
         AND COL_LENGTH('dbo.CAI_DAT_GYM','MoTa') IS NOT NULL"
     if($cmd.ExecuteScalar() -ne 6){
-        throw 'CSDL đã tồn tại nhưng thiếu cấu trúc N7. Kiểm tra quyền, sao lưu và chạy n7_phonggym.sql trong SSMS theo README.'
+        throw 'CSDL đã tồn tại nhưng thiếu cấu trúc gốc N7. Kiểm tra đúng máy chủ, tên CSDL và quyền truy cập trước khi tiếp tục.'
     }
+    & "$PSScriptRoot\Update-N7Schema.ps1" -Connection $conn
     Set-N7InitialPassword $cmd
 }finally{$conn.Dispose()}
 
