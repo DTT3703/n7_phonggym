@@ -150,7 +150,9 @@
     <Compile Include="GymAdminPage.cs" />
     <Compile Include="GymDatabase.cs" />
     <Compile Include="N7Work.cs" />
+    <Compile Include="CaLam.aspx.cs" />
     <Compile Include="TaiKhoanNV.aspx.cs" />
+    <Content Include="CaLam.aspx" />
     <Content Include="TaiKhoanNV.aspx" />
     <Compile Include="AccountSession.cs" />
     <Compile Include="MemberPage.cs" />
