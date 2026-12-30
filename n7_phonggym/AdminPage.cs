@@ -56,7 +56,7 @@ namespace n7_phonggym
         protected override void LoadContent()
         {
             if (!Gym.Table.Columns.Contains("MoTa"))
-                throw new ArgumentException("Cần chạy database/upgrade.sql trên CSDL đã chọn trước khi sử dụng.");
+                throw new ArgumentException(GymBrand.SchemaHint);
             if(!IsPostBack) ViewState["request"]=Guid.NewGuid();
             LoadAdmin();
         }
