@@ -14,6 +14,28 @@ namespace n7_phonggym
         protected DataRow Device;
         protected string Mode, Keyword, Status;
         protected int DeviceId;
+        protected override void OnPreInit(EventArgs e)
+        {
+            base.OnPreInit(e);
+            // Dùng cùng kiểm tra quyền với trang thiết bị, chỉ tải ảnh cho hàng đang xem.
+            if (Request.HttpMethod != "GET" || Request.QueryString["mode"] != "photo") return;
+            int id;
+            byte[] photo = null;
+            if (int.TryParse(Request.QueryString["id"], out id) && id > 0)
+            {
+                var rows = Rows("SELECT HinhAnh FROM dbo.THIET_BI WHERE ID_TB=@id", P("@id", id));
+                if (rows.Rows.Count == 1) photo = rows.Rows[0][0] as byte[];
+            }
+            if (photo == null)
+                Response.StatusCode = 404;
+            else
+            {
+                Response.ContentType = "image/png";
+                Response.BinaryWrite(photo);
+            }
+            Response.End();
+        }
+
         protected string Value(string key)
         {
             if(IsPostBack && Request.Form[key]!=null) return Request.Form[key];
@@ -39,7 +61,8 @@ namespace n7_phonggym
             else if(Mode!="new")
             {
                 Totals=Rows("SELECT TinhTrang,COUNT(*) AS N FROM dbo.THIET_BI GROUP BY TinhTrang");
-                Devices=Rows(@"SELECT ID_TB,MaTB,TenTB,LoaiTB,ViTri,TinhTrang,SoSeri FROM dbo.THIET_BI
+                Devices=Rows(@"SELECT ID_TB,MaTB,TenTB,LoaiTB,ViTri,TinhTrang,SoSeri,
+                    CAST(CASE WHEN HinhAnh IS NULL THEN 0 ELSE 1 END AS bit) AS CoAnh FROM dbo.THIET_BI
                     WHERE (@state=N'' OR TinhTrang=@state) AND (@q=N'' OR CHARINDEX(@q,CONCAT(MaTB,' ',TenTB,' ',LoaiTB,' ',SoSeri,' ',ViTri))>0)
                     ORDER BY ID_TB DESC",P("@state",Status),P("@q",Keyword));
                 return;
