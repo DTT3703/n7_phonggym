@@ -9,14 +9,14 @@ namespace n7_phonggym
     {
         public static void Add(HttpSessionState session,string action,string description,bool ok=true)
         {
-            if(AccountSession.IsAdmin(session)) Record((int)session["ID_TK"],action,description,ok);
+            if(AccountSession.IsStaff(session)) Record((int)session["ID_TK"],action,description,ok);
         }
 
         public static void Record(int id,string action,string description,bool ok)
         {
             // Chỉ ghi thông điệp cố định, không ghi biểu mẫu hoặc nội dung ngoại lệ.
             const string sql=@"INSERT dbo.NHAT_KY_ADMIN(ID_TK,TenDangNhap,VaiTro,HanhDong,NoiDung,ThanhCong)
-                SELECT ID_TK,TenDangNhap,VaiTro,@action,@note,@ok FROM dbo.TAI_KHOAN WHERE ID_TK=@id AND VaiTro='Admin'";
+                SELECT ID_TK,TenDangNhap,VaiTro,@action,@note,@ok FROM dbo.TAI_KHOAN WHERE ID_TK=@id AND VaiTro IN ('Admin', N'Nhân viên')";
             try
             {
                 using(var db=GymDatabase.CreateConnection())

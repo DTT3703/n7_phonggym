@@ -26,7 +26,7 @@
 </head>
 <body class="<%= Admin.AdminMode ? "adm-root" : "" %>">
 <form runat="server" id="adminForm" enctype="multipart/form-data">
-    <% if(Admin.AdminMode){ %><input type="hidden" name="adminFormKey" value="<%: Session["AdminForm"] %>" /><% } %>
+    <input type="hidden" name="adminFormKey" value="<%: Session["AdminForm"] %>" />
     <gym:AdminSidebar ID="AdminSidebar" runat="server" />
     <div class="workspace">
         <header>
@@ -57,7 +57,7 @@
         </header>
         <main>
             <% if (Admin.AdminMode && Admin.Gym!=null && !Admin.Gym.Table.Columns.Contains("MoTa")) { %>
-            <p class="alert alert-warning">Tính năng Admin mới cần bản cập nhật cơ sở dữ liệu n7_phonggym.sql. Hãy xem hướng dẫn trong README.</p>
+            <p class="alert alert-warning">Tính năng Admin mới cần bản cập nhật cơ sở dữ liệu database/upgrade.sql. Hãy xem hướng dẫn trong README.</p>
             <% } %>
             <% if (Admin.ErrorMessage != null) { %><p role="alert" class="alert alert-danger"><%: Admin.ErrorMessage %> <a href="<%: Request.Path %>">Tải lại</a></p><% } %>
             <% if (Admin.Notice != null) { %><p role="status" class="alert alert-success"><%: Admin.Notice %></p><% } %>
@@ -67,6 +67,6 @@
 </form>
 <script src="Scripts/bootstrap.bundle.min.js"></script>
 <script src="Scripts/gym-admin.js"></script>
-<% if (Admin.AdminMode) { %><script src="Scripts/admin-tools.js"></script><% } %>
+<script src="Scripts/admin-tools.js"></script>
 </body>
 </html>

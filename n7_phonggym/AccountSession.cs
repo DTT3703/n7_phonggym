@@ -18,7 +18,54 @@ namespace n7_phonggym
 
         public static string Home(HttpSessionState session)
         {
-            return IsMember(session) ? MemberHome : StaffHome;
+            if (IsMember(session)) return MemberHome;
+            switch (session["PhanHe"] as string)
+            {
+                case "PT": return "~/LichTap.aspx";
+                case "KyThuat": return "~/ThietBi.aspx";
+                case "KeToan": return "~/BaoCao.aspx";
+                case "Ca": return "~/CaLam.aspx";
+                default: return StaffHome;
+            }
+        }
+
+        public static bool Can(HttpSessionState session, string page)
+        {
+            if (IsAdmin(session)) return true;
+            if (!IsStaff(session)) return false;
+            string role = session["PhanHe"] as string;
+            switch (page.ToLowerInvariant())
+            {
+                case "calam.aspx": return true;
+                case "nhanvien.aspx": case "catap.aspx": return role == "QuanLy";
+                case "lichtap.aspx": return role == "QuanLy" || role == "PT" || role == "LeTan";
+                case "thietbi.aspx": return role == "KyThuat" || role == "QuanLy";
+                case "baocao.aspx": return role == "KeToan" || role == "QuanLy";
+                case "webform1.aspx": case "quanlyhoivien.aspx": case "goitap.aspx":
+                    return role == "QuanLy" || role == "LeTan";
+                default: return false;
+            }
+        }
+
+        internal static bool ActiveStaff(HttpSessionState session)
+        {
+            if (session["StaffVersion"] == null || !(session["ID_MNV"] is int)) return false;
+            try
+            {
+                using (var db = GymDatabase.CreateConnection())
+                using (var cmd = db.CreateCommand())
+                {
+                    cmd.CommandText = @"SELECT t.PhienBan FROM dbo.TAI_KHOAN t JOIN dbo.NHAN_VIEN n ON n.ID_MNV=t.ID_MNV
+                        WHERE t.ID_TK=@id AND t.ID_MNV=@nv AND t.VaiTro=N'Nhân viên' AND t.TrangThai=1 AND n.DangLam=1
+                        AND (t.PhanHe<>'PT' OR EXISTS (SELECT 1 FROM dbo.HUAN_LUYEN_VIEN WHERE ID_MNV=n.ID_MNV))";
+                    cmd.Parameters.AddWithValue("@id", session["ID_TK"]);
+                    cmd.Parameters.AddWithValue("@nv", session["ID_MNV"]);
+                    db.Open();
+                    var stamp = cmd.ExecuteScalar() as byte[];
+                    return stamp != null && Convert.ToBase64String(stamp) == (string)session["StaffVersion"];
+                }
+            }
+            catch (System.Data.SqlClient.SqlException) { return false; }
         }
 
         public static void SignOut(HttpSessionState session)
@@ -69,15 +116,23 @@ namespace n7_phonggym
                 Response.Redirect(ResolveUrl(AccountSession.MemberHome));
             if (!AccountSession.IsStaff(Session))
                 Response.Redirect(ResolveUrl(AccountSession.LoginPage));
-            if (IsAdminAccount && !AccountSession.ActiveAdmin(Session))
+            if (IsAdminAccount ? !AccountSession.ActiveAdmin(Session) : !AccountSession.ActiveStaff(Session))
             {
                 AccountSession.SignOut(Session);
                 Response.Redirect(ResolveUrl(AccountSession.LoginPage));
             }
-            if (RequiresAdmin && !IsAdminAccount)
-                throw new HttpException(403, "Chỉ quản trị viên được truy cập chức năng này.");
+            if ((RequiresAdmin && !IsAdminAccount) || !AccountSession.Can(Session, System.IO.Path.GetFileName(Request.Path)))
+            {
+                Response.StatusCode = 403;
+                Response.TrySkipIisCustomErrors = true;
+                Response.Write("<!doctype html><html lang='vi'><meta charset='utf-8'><title>Không có quyền truy cập</title>" +
+                    "<p>Bạn không có quyền truy cập chức năng này.</p><a href='" +
+                    ResolveUrl(AccountSession.Home(Session)) + "'>Về trang chính</a></html>");
+                Response.End();
+                return;
+            }
 
-            ViewStateUserKey = Session.SessionID;
+            ViewStateUserKey = (string)Session["AdminForm"] ?? Session.SessionID;
             base.OnPreInit(e);
         }
     }

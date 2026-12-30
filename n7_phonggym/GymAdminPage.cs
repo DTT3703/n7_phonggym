@@ -36,7 +36,6 @@ namespace n7_phonggym
         protected override void OnPreInit(EventArgs e)
         {
             base.OnPreInit(e);
-            if (!AdminMode) return;
             var key=Session["AdminForm"] as string;
             if (string.IsNullOrEmpty(key) || (Request.HttpMethod=="POST" && Request.Form["adminFormKey"]!=key))
             {
@@ -105,7 +104,7 @@ namespace n7_phonggym
         {
             System.Diagnostics.Trace.TraceError("Lỗi SQL {0}",ex.Number);
             ErrorMessage = ex.Number == 208
-                ? "Thiếu bảng dữ liệu. Hãy kiểm tra CSDL và hướng dẫn cập nhật n7_phonggym.sql."
+                ? "Thiếu bảng dữ liệu. Hãy kiểm tra CSDL và hướng dẫn cập nhật database/upgrade.sql."
                 : "Không thể xử lý dữ liệu. Hãy kiểm tra kết nối SQL Server và thử lại.";
         }
 

@@ -50,11 +50,11 @@ namespace n7_phonggym
                 return;
             }
 
-            const string query = @"SELECT ID_TK, TenDangNhap, VaiTro, ID_MNV, TrangThai,
-                                          CASE WHEN VaiTro = N'Admin' THEN MatKhau END AS AdminSecret,
-                                          CASE WHEN VaiTro = @HoiVien THEN MatKhau END AS MatKhauHoiVien
-                                   FROM dbo.TAI_KHOAN
-                                   WHERE TenDangNhap = @TenDangNhap AND (VaiTro = @HoiVien OR VaiTro = N'Admin' OR MatKhau = @MatKhau)";
+            const string query = @"SELECT t.ID_TK,t.TenDangNhap,t.VaiTro,t.ID_MNV,t.TrangThai,t.MatKhau,t.PhanHe,t.PhienBan,
+                                    n.DangLam,h.ID_MNV AS Trainer
+                                FROM dbo.TAI_KHOAN t LEFT JOIN dbo.NHAN_VIEN n ON n.ID_MNV=t.ID_MNV
+                                LEFT JOIN dbo.HUAN_LUYEN_VIEN h ON h.ID_MNV=t.ID_MNV
+                                WHERE t.TenDangNhap=@TenDangNhap";
 
             try
             {
@@ -69,8 +69,6 @@ namespace n7_phonggym
                 using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
                     cmd.Parameters.Add("@TenDangNhap", SqlDbType.NVarChar, 50).Value = tenDangNhap;
-                    cmd.Parameters.Add("@MatKhau", SqlDbType.NVarChar, 128).Value = matKhau.Trim();
-                    cmd.Parameters.Add("@HoiVien", SqlDbType.NVarChar, 20).Value = AccountSession.MemberRole;
 
                     conn.Open();
 
@@ -78,15 +76,14 @@ namespace n7_phonggym
                     {
                         // SAI tên đăng nhập hoặc mật khẩu -> báo lỗi, ở lại trang
                         bool found=reader.Read();
-                        bool admin=found && reader["AdminSecret"]!=DBNull.Value;
-                        if (admin && (string)Session["LoginForm"]!=Request.Form["loginFormKey"])
+                        bool admin=found && (string)reader["VaiTro"]=="Admin";
+                        if ((string)Session["LoginForm"]!=Request.Form["loginFormKey"])
                         {
                             ShowError("Biểu mẫu đã hết hạn. Hãy tải lại trang.");
                             return;
                         }
-                        if (!found || (admin && !AdminPassword.Matches(matKhau, (string)reader["AdminSecret"])) || (string.Equals(Convert.ToString(reader["VaiTro"]).Trim(),
-                            AccountSession.MemberRole, StringComparison.OrdinalIgnoreCase) &&
-                            !string.Equals(matKhau, Convert.ToString(reader["MatKhauHoiVien"]), StringComparison.Ordinal)))
+                        bool staff=found && (string)reader["VaiTro"]=="Nhân viên";
+                        if (!found || !AdminPassword.Matches(matKhau,(string)reader["MatKhau"]))
                         {
                             if(admin) AdminLog.Record((int)reader["ID_TK"],"Đăng nhập","Xác thực không thành công.",false);
                             ShowError("Tên đăng nhập hoặc mật khẩu không đúng.");
@@ -95,7 +92,7 @@ namespace n7_phonggym
 
                         bool trangThai = reader["TrangThai"] != DBNull.Value
                                          && Convert.ToBoolean(reader["TrangThai"]);
-                        if (!trangThai)
+                        if (!trangThai || (staff && (!Equals(reader["DangLam"],true) || ((string)reader["PhanHe"]=="PT" && reader["Trainer"]==DBNull.Value))))
                         {
                             if(admin) AdminLog.Record((int)reader["ID_TK"],"Đăng nhập","Tài khoản bị khóa.",false);
                             ShowError("Tài khoản đã bị khóa. Vui lòng liên hệ phòng gym.");
@@ -103,10 +100,12 @@ namespace n7_phonggym
                         }
 
                         Session.Clear();
-                        if (admin)
+                        Session["AdminForm"]=Guid.NewGuid().ToString("N");
+                        if (admin) Session["AdminStamp"]=AdminPassword.Stamp((string)reader["MatKhau"]);
+                        if(staff)
                         {
-                            Session["AdminStamp"]=AdminPassword.Stamp((string)reader["AdminSecret"]);
-                            Session["AdminForm"]=Guid.NewGuid().ToString("N");
+                            Session["PhanHe"]=reader["PhanHe"];
+                            Session["StaffVersion"]=Convert.ToBase64String((byte[])reader["PhienBan"]);
                         }
                         Session["ID_TK"] = reader["ID_TK"];
                         Session["TenDangNhap"] = reader["TenDangNhap"].ToString();
@@ -122,7 +121,7 @@ namespace n7_phonggym
             }
             catch (SqlException ex)
             {
-                ShowError(Request.IsLocal ? GymBrand.SqlHint(ex.Number) : "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.");
+                ShowError(ex.Number==207 ? "Cần sao lưu và chạy database/upgrade.sql trước khi đăng nhập." : Request.IsLocal ? GymBrand.SqlHint(ex.Number) : "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.");
                 return;
             }
 

@@ -85,7 +85,7 @@ namespace n7_phonggym
                 using (var command = new SqlCommand(sql, connection))
                 {
                     command.Parameters.Add("@username", SqlDbType.NVarChar, 50).Value = username;
-                    command.Parameters.Add("@password", SqlDbType.NVarChar, 128).Value = password;
+                    command.Parameters.Add("@password", SqlDbType.NVarChar, 128).Value = AdminPassword.Hash(password);
                     command.Parameters.Add("@role", SqlDbType.NVarChar, 20).Value = AccountSession.MemberRole;
                     command.Parameters.Add("@id", SqlDbType.Int).Value = MemberId;
                     connection.Open();

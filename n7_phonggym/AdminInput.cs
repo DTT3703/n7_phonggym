@@ -84,7 +84,7 @@ namespace n7_phonggym
             {
                 case 207:
                 case 208:
-                    return "Thiếu bảng hoặc cột N7. Kiểm tra đúng CSDL trong SSMS và kết quả chạy n7_phonggym.sql.";
+                    return "Thiếu bảng hoặc cột N7. Kiểm tra đúng CSDL trong SSMS và kết quả chạy database/upgrade.sql.";
                 case 4060:
                     return "Không mở được CSDL. Kiểm tra tên máy chủ và Initial Catalog trong cấu hình SQL của phòng gym. Nếu cài mới, chạy toàn bộ n7_phonggym.sql trong SSMS trên đúng máy chủ.";
                 case 18456:
@@ -109,6 +109,9 @@ namespace n7_phonggym
                 using(var db=new SqlConnection(connectionString))
                 using(var cmd=new SqlCommand(@"SELECT TenGym, Logo,
                     CASE WHEN COL_LENGTH('dbo.CAI_DAT_GYM','MoTa') IS NOT NULL
+                        AND COL_LENGTH('dbo.LK_LICH_TAP','ID_Buoi') IS NOT NULL
+                        AND COL_LENGTH('dbo.TAI_KHOAN','PhanHe') IS NOT NULL
+                        AND OBJECT_ID('dbo.DIEM_DANH_PT','U') IS NOT NULL
                         AND OBJECT_ID('dbo.HO_SO_ADMIN','U') IS NOT NULL
                         AND OBJECT_ID('dbo.NHAT_KY_ADMIN','U') IS NOT NULL
                         AND OBJECT_ID('dbo.THIET_BI','U') IS NOT NULL
@@ -116,7 +119,7 @@ namespace n7_phonggym
                         AND OBJECT_ID('dbo.THONG_BAO_DA_DOC','U') IS NOT NULL
                         THEN 1 ELSE 0 END AS AdminReady,
                     CASE WHEN EXISTS(SELECT 1 FROM dbo.TAI_KHOAN
-                        WHERE TenDangNhap=N'admin' AND VaiTro=N'Admin' AND TrangThai=1
+                        WHERE VaiTro=N'Admin' AND TrangThai=1
                           AND MatKhau LIKE N'N7$INIT$%') THEN 1 ELSE 0 END AS InitialAdmin
                     FROM dbo.CAI_DAT_GYM WHERE ID=1",db))
                 {
@@ -124,14 +127,14 @@ namespace n7_phonggym
                     using(var row=cmd.ExecuteReader())
                     {
                         if (!row.Read())
-                            brand.ConnectionIssue="Thiếu cấu hình phòng gym ID=1. Kiểm tra CSDL và kết quả chạy n7_phonggym.sql.";
+                            brand.ConnectionIssue="Thiếu cấu hình phòng gym ID=1. Kiểm tra CSDL và kết quả chạy database/upgrade.sql.";
                         else
                         {
                             brand.Name=(string)row[0];
                             brand.Logo=AdminInput.Picture(row[1]);
                             brand.InitialAdmin=(int)row["InitialAdmin"]==1;
                             if ((int)row["AdminReady"]==0)
-                                brand.ConnectionIssue="CSDL chưa sẵn sàng cho Admin. Kiểm tra đúng máy chủ, CSDL và quyền truy cập. Nếu dùng bản cũ, hãy sao lưu rồi chạy toàn bộ n7_phonggym.sql trong SSMS trước khi đăng nhập.";
+                                brand.ConnectionIssue="CSDL chưa sẵn sàng cho Admin. Kiểm tra đúng máy chủ, CSDL và quyền truy cập. Nếu dùng bản cũ, hãy sao lưu rồi chạy toàn bộ database/upgrade.sql trong SSMS trước khi đăng nhập.";
                         }
                     }
                 }

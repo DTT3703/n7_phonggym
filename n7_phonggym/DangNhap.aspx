@@ -83,7 +83,7 @@
                 <% if (Request.IsLocal && Brand.InitialAdmin && Brand.ConnectionIssue == null) { %>
                     <div class="alert alert-info small mb-3" role="status">
                         <strong>Đăng nhập lần đầu</strong><br />
-                        Dùng tài khoản <strong>admin</strong> và mã 32 ký tự trong kết quả cài SQL.
+                        Dùng tên đăng nhập được cấp và mã 32 ký tự trong kết quả cài SQL.
                         Nếu chưa lưu mã, hãy chạy <strong>Chay-N7.cmd</strong> ở thư mục gốc để đặt mật khẩu riêng.
                     </div>
                 <% } %>

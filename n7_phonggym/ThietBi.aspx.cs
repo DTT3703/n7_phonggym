@@ -8,6 +8,7 @@ namespace n7_phonggym
 {
     public partial class ThietBi : AdminPage
     {
+        protected override bool RequiresAdmin { get { return false; } }
         protected readonly string[] States={"Đang hoạt động","Đang bảo trì","Bị hỏng","Ngừng sử dụng"};
         protected DataTable Devices, History, Totals;
         protected DataRow Device;
