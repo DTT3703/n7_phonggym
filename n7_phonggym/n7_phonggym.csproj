@@ -149,6 +149,7 @@
     <Compile Include="AdminInput.cs" />
     <Compile Include="GymAdminPage.cs" />
     <Compile Include="GymDatabase.cs" />
+    <Compile Include="N7Work.cs" />
     <Compile Include="AccountSession.cs" />
     <Compile Include="MemberPage.cs" />
     <Compile Include="Caidathethong.aspx.cs">
