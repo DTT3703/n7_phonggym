@@ -1,13 +1,10 @@
 # 🏋️‍♂️ HỆ THỐNG QUẢN LÝ PHÒNG GYM 
 
-**Chạy trên Windows** · Sau khi [cài công cụ cần thiết](#cài-đặt-và-chạy-n7-trên-windows), giải nén hoặc clone và nhấp đúp **`Chay-N7.cmd`**. Dùng tài khoản **`admin`** và mật khẩu bạn đặt trong cửa sổ này. Không có mật khẩu chung trên GitHub.
+**Chạy trên Windows** · [Cài công cụ và kiểm tra kết nối](#cài-đặt-và-chạy-n7-trên-windows) trước khi mở website.
 
-- **Máy mới** · Xem đúng máy chủ và tên CSDL trước khi gõ `Y` để tạo mới. Nhập mật khẩu hai lần (8–128 ký tự). Trình khởi chạy tự dùng [n7_phonggym.sql](n7_phonggym.sql), không cần chạy lại bằng SSMS.
-- **Đã chạy SQL nhưng mất mã ban đầu** · Dùng `Chay-N7.cmd` bằng tài khoản Windows có quyền chủ CSDL để đặt mật khẩu khi `admin` vẫn dùng mã cài đặt. Mã cũ sẽ hết hiệu lực.
-- **Tải lại trên cùng máy** · Giữ nguyên CSDL và dùng đúng máy chủ. Nếu chương trình hỏi tạo mới khi bạn đã có dữ liệu, hãy dừng và kiểm tra kết nối. Chương trình không đặt lại mật khẩu cá nhân. Git không sao chép dữ liệu, mật khẩu hoặc cấu hình riêng giữa các máy.
-- **Khi trình duyệt mở** · Giữ cửa sổ lệnh trong lúc dùng, nhấn Enter tại dòng yêu cầu dừng để tắt website. Lần sau chạy lại `Chay-N7.cmd`. Địa chỉ localhost có thể đổi cổng.
-
-Nếu **Thiết bị**, **Báo cáo** hoặc **Nhật ký** yêu cầu chạy SQL, hãy kiểm tra đúng máy chủ và tên CSDL trong cấu hình SQL ở bước 3. Dừng website, sao lưu CSDL cũ rồi chạy toàn bộ [n7_phonggym.sql](n7_phonggym.sql) trong SSMS trên đúng máy chủ. Chỉ mở lại khi kết quả cuối báo **SẴN SÀNG**. Không xóa CSDL cũ.
+- **Đã có n7_phongGym** · Dừng IIS Express và mở **`Chay-N7.cmd`**. Kiểm tra máy chủ và tên CSDL trước khi gõ `Y` để sao lưu và cập nhật nhân sự, lịch PT. Nếu ứng dụng đề nghị tạo CSDL mới dù bạn đã có dữ liệu, hãy dừng và kiểm tra `Database.local.config`.
+- **Máy mới** · Nhập [bản xuất n7_phonggym.sql](n7_phonggym.sql) một lần bằng SSMS theo bước 2 rồi chạy **`Chay-N7.cmd`** để bổ sung cấu trúc cần thiết trước khi đăng nhập.
+- **Khi trình duyệt mở** · Giữ cửa sổ lệnh trong lúc dùng, nhấn Enter tại dòng yêu cầu dừng để tắt website. Các lần sau có thể chạy bằng Visual Studio. Việc cập nhật giữ nguyên mật khẩu hiện có.
 
 > **Dự án số hóa quy trình vận hành phòng Gym:** Giúp tối ưu hóa nguồn lực, quản lý hội viên, lịch tập PT, bảo trì thiết bị và theo dõi doanh thu theo thời gian thực.
 
@@ -115,7 +112,7 @@ Trong bối cảnh ngành thể hình phát triển mạnh mẽ, việc vận h�
 
 ## Cài đặt và chạy N7 trên Windows
 
-**Chỉ chạy [n7_phonggym.sql](n7_phonggym.sql) ở thư mục gốc.** Cùng một tệp dùng cho máy mới và máy đã có dữ liệu. Không cần bật SQLCMD Mode, không có bước chạy tệp SQL thứ hai hoặc nạp demo.
+**Không chạy lại [n7_phonggym.sql](n7_phonggym.sql) trên CSDL đã có dữ liệu.** Đây là bản xuất SSMS chứa lệnh tạo CSDL, tạo 23 bảng và chèn dữ liệu, bao gồm 16 thiết bị kèm ảnh.
 
 [Bản xuất cấu trúc từ SSMS](database/n7_phonggym-export.sql) dùng để đối chiếu các bảng và ràng buộc. Bản xuất chứa cấu trúc SQL, bỏ dữ liệu của máy và đường dẫn lưu tệp CSDL.
 
@@ -129,15 +126,13 @@ git clone --branch master https://github.com/DTT3703/n7_phonggym.git
 
 Với Windows Authentication và CSDL mặc định `n7_phongGym`, chạy **`Chay-N7.cmd`** như hướng dẫn đầu trang. Nếu Windows chặn tệp tải từ Internet, kiểm tra nguồn rồi dùng Git clone hoặc các bước thủ công bên dưới. Trình khởi chạy dùng IIS Express trên localhost cho máy phát triển. Khi không mở được cấu hình mẫu `.\SQLEXPRESS`, chương trình có thể đề nghị chuyển sang `.` hoặc `(localdb)\MSSQLLocalDB`. Chỉ đồng ý nếu đó là nơi bạn muốn lưu dữ liệu.
 
-### 2. Chạy SQL trong SSMS khi cài thủ công hoặc nâng cấp
+### 2. Chuẩn bị cơ sở dữ liệu
 
-Kết nối đúng máy chủ bằng Windows Authentication, thường là `.\SQLEXPRESS`. Mở `n7_phonggym.sql` trong cửa sổ truy vấn mới và chạy **toàn bộ** tệp bằng **F5**. Tệp luôn nhắm tới `n7_phongGym` trên máy chủ đang kết nối, bất kể ô chọn CSDL hiện tại. Nếu đã dùng tên khác, thay tất cả `n7_phongGym` trong cửa sổ bằng đúng tên CSDL trước khi chạy và dùng cùng tên ở bước 3. Không lưu tên riêng vào Git.
+**Máy mới chưa có n7_phongGym** · Trong SSMS, kết nối đúng máy chủ bằng Windows Authentication, thường là `.\SQLEXPRESS`. Kiểm tra chưa có CSDL cùng tên. Mở `n7_phonggym.sql` ở thư mục gốc. Hai đường dẫn `FILENAME` trong phần `CREATE DATABASE` thuộc máy xuất dữ liệu. Nếu đường dẫn khác máy hiện tại, chỉnh chúng trong cửa sổ truy vấn theo thư mục dữ liệu và nhật ký của SQL Server trước khi chạy toàn bộ tệp. Giữ nguyên tệp gốc trong Git. Kiểm tra kết quả trong SSMS, dừng nếu có lỗi.
 
-- **Máy mới** cần quyền tạo CSDL. Tệp tạo cấu trúc 18 bảng, cấu hình một phòng gym và tài khoản `admin` khi cài trên CSDL trống. Lưu ngay mã đăng nhập ngẫu nhiên gồm 32 ký tự ở bảng kết quả đầu tiên. Mã chỉ hiển thị ở lần cài đầu. Đăng nhập rồi vào **Hồ sơ Admin → Đổi mật khẩu**. Không gửi mã cho người khác hoặc đưa ảnh chứa mã lên Git.
-- **Đã có dữ liệu** thì dừng website và sao lưu trước. Trong SSMS chọn **Tasks → Back Up → Full → Copy-only**, lưu thành tệp .bak riêng ngoài dự án. Phục hồi thử với tên và đường dẫn tệp riêng, dùng đúng tên bản sao như hướng dẫn trên. Kiểm tra dữ liệu và đăng nhập trước khi cập nhật CSDL cá nhân. Tệp kiểm tra cấu trúc nền N7 gồm 13 bảng, bổ sung phần Admin còn thiếu và giữ tài khoản cũ. Không xóa CSDL cũ. Chạy lại không đặt lại mật khẩu và không in lại mã ban đầu.
-- **Kiểm tra** tên máy chủ, CSDL, số dòng từng bảng và kết quả cuối. Nếu thấy lỗi, thiếu bảng nền, sai kiểu cột hoặc `CHƯA SẴN SÀNG`, dừng và đối chiếu với bản sao lưu. Không chạy riêng từng đoạn hay xóa CSDL để xử lý lỗi. Nếu cần phục hồi, dùng bản sao riêng và mã đăng nhập tương thích với mật khẩu băm.
+**Cập nhật sau khi nhập hoặc khi đã có CSDL** · Kiểm tra cấu hình ở bước 3, dừng website rồi chạy `Chay-N7.cmd` với tài khoản Windows có quyền sao lưu, kiểm tra bản sao và sửa cấu trúc. [Công cụ cập nhật](Tools/Update-N7Schema.ps1) kiểm tra những bảng và cột còn thiếu. Khi bạn đồng ý, công cụ tạo bản sao `.bak` trong thư mục Backup mặc định của SQL Server, kiểm tra bằng `RESTORE VERIFYONLY`, rồi áp dụng các thay đổi trong cùng một giao dịch. Nếu cập nhật thất bại, giao dịch được hoàn tác. Các lần khởi chạy tiếp theo bỏ qua bước này khi cấu trúc đã đủ.
 
-Bản N7 cũ dùng `CAI_DAT_HE_THONG` và `NGAY_NGHI` sẽ chuyển thông tin phòng gym, giờ mở cửa, thông tin chuyển khoản và ngày nghỉ vào cấu hình mới khi tạo `CAI_DAT_GYM`. Script giữ lại các bảng cũ và tài khoản đã có. Lịch sử thu tiền bắt đầu từ khi có phiếu thu thực tế.
+Lịch trước ngày cập nhật được đánh dấu **Lịch cũ**. Kiểm tra số lượt PT còn lại của các đăng ký cũ trong **Ca tập**. Nếu có tài khoản nhân viên chưa được phân quyền, quản trị viên cần cấp quyền trong **Nhân viên**.
 
 ### 3. Kết nối website
 
@@ -148,11 +143,15 @@ Mở `n7_phonggym.sln` trong Visual Studio 2022, nhấp phải solution → **Re
 - Máy đã có **Connections.local.config** tiếp tục dùng giá trị của `GymConnectionString` khi chưa có tệp mới. Khi chuyển sang tệp mới, sao chép tệp mẫu thành `Database.local.config` rồi điền giá trị cũ vào mục `GymDatabase`. Website đọc các thiết lập này khi chạy.
 - Để kiểm tra đích trong SSMS, chọn đúng CSDL và chạy `SELECT @@SERVERNAME AS MayChu, DB_NAME() AS CSDL, OBJECT_ID(N'dbo.TAI_KHOAN', N'U') AS BangTaiKhoan;`. Nếu cột cuối là NULL, kiểm tra lại tên CSDL, quyền truy cập và kết quả chạy tệp SQL. Không xóa hay tạo lại CSDL đang có dữ liệu.
 
+#### Nhập thiết bị tập mẫu (tùy chọn)
+
+Nếu đã nhập `n7_phonggym.sql`, bạn đã có đủ 16 thiết bị. Với CSDL cũ đã cấu hình trong `Database.local.config` trên SQL Server cục bộ, mở PowerShell ở thư mục gốc dự án và chạy `.\Tools\Import-N7Equipment.ps1`. Công cụ thêm 16 thiết bị kèm ảnh từ [thư mục anh](n7_phonggym/anh/nguon-anh-thiet-bi.md) và bỏ qua các mã đã có. Ngày mua, giá mua, vị trí và trạng thái là dữ liệu mẫu. Số sê-ri để trống. Mở **Quản lý thiết bị** để kiểm tra hai trang danh sách.
+
 ### 4. Chạy bằng Visual Studio
 
 Chọn dự án web làm Startup Project, đặt `DangNhap.aspx` làm Start Page, chọn IIS Express và nhấn **Ctrl+F5**. Nếu thiếu thư viện, kiểm tra nguồn NuGet hoặc dùng Developer PowerShell với `MSBuild.exe n7_phonggym.sln /t:Restore /p:RestorePackagesConfig=true`.
 
-CSDL mới không có hội viên, phiếu thu hoặc ca tập mẫu. Khi thử thu phí, cần có hội viên, gói và ca tập tương ứng. Chỉ có hai hình thức thanh toán là tiền mặt và chuyển khoản qua QR của phòng gym.
+Khi thử thu phí, cần có hội viên, gói và ca tập tương ứng. Chỉ có hai hình thức thanh toán là tiền mặt và chuyển khoản qua QR của phòng gym.
 
 Nhóm còn chờ thống nhất ngày tạo hội viên cho Tổng quan và Báo cáo, cách phân biệt đăng ký mới với gia hạn và trạng thái lịch tập. Những lỗi cũ về phiên nhân viên, ca tập, trùng lịch PT, kiểm tra biểu mẫu và lưu đồng thời vẫn cần chủ phân hệ xử lý.
 
