@@ -17,7 +17,16 @@
         </div>
         <div class="scroll"><table data-page><thead><tr><th>Mã</th><th>Thiết bị</th><th>Sê-ri</th><th>Vị trí</th><th>Tình trạng</th><th>Thao tác</th></tr></thead><tbody>
         <% foreach(DataRow r in Devices.Rows){ %>
-            <tr><td><%: r["MaTB"] %></td><td><%: r["TenTB"] %><small><%: r["LoaiTB"] %></small></td><td><%: r["SoSeri"] %></td>
+            <tr><td><%: r["MaTB"] %></td><td>
+                <a class="adm-device-link" href="ThietBi.aspx?id=<%= r["ID_TB"] %>">
+                    <% if((bool)r["CoAnh"]){ %>
+                        <img loading="lazy" src="ThietBi.aspx?mode=photo&amp;id=<%= r["ID_TB"] %>" alt="" width="64" height="52" />
+                    <% } else { %>
+                        <svg aria-hidden="true"><use href="Content/gym.svg#gym"/></svg>
+                    <% } %>
+                    <span><%: r["TenTB"] %><small><%: r["LoaiTB"] %></small></span>
+                </a>
+            </td><td><%: r["SoSeri"] %></td>
             <td><%: r["ViTri"] %></td><td><%: r["TinhTrang"] %></td><td><a href="ThietBi.aspx?id=<%= r["ID_TB"] %>">Chi tiết</a>
             · <a href="ThietBi.aspx?id=<%= r["ID_TB"] %>&amp;mode=edit">Sửa</a></td></tr>
         <% } %>
