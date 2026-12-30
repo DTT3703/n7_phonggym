@@ -92,6 +92,11 @@ namespace n7_phonggym
 
                         bool trangThai = reader["TrangThai"] != DBNull.Value
                                          && Convert.ToBoolean(reader["TrangThai"]);
+                        if (staff && (reader.IsDBNull(reader.GetOrdinal("PhanHe")) || string.IsNullOrWhiteSpace((string)reader["PhanHe"])))
+                        {
+                            ShowError("Tài khoản chưa được phân quyền. Vui lòng liên hệ quản trị viên.");
+                            return;
+                        }
                         if (!trangThai || (staff && (!Equals(reader["DangLam"],true) || ((string)reader["PhanHe"]=="PT" && reader["Trainer"]==DBNull.Value))))
                         {
                             if(admin) AdminLog.Record((int)reader["ID_TK"],"Đăng nhập","Tài khoản bị khóa.",false);
@@ -121,7 +126,7 @@ namespace n7_phonggym
             }
             catch (SqlException ex)
             {
-                ShowError(ex.Number==207 ? "Cần sao lưu và chạy database/upgrade.sql trước khi đăng nhập." : Request.IsLocal ? GymBrand.SqlHint(ex.Number) : "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.");
+                ShowError(Request.IsLocal ? GymBrand.SqlHint(ex.Number) : "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.");
                 return;
             }
 
