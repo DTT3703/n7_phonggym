@@ -100,6 +100,7 @@
                             </div>
                         </div>
                         <div class="col-md-6 text-end">
+                            <% if (n7_phonggym.AccountSession.Can(Session,"CaTap.aspx")) { %><a class="btn btn-outline-primary" href="CaTap.aspx">Quản lý ca tập</a><% } %>
                             <button type="button" id="btnThemMoi" class="btn btn-primary" onclick="moFormThem(); return false;">
                                 <i class="bi bi-plus-circle me-1"></i> Thêm Gói Tập Mới
                             </button>
