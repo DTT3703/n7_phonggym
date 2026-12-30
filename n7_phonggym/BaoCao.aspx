@@ -17,7 +17,7 @@
             <div>Còn hạn<strong><%= Stats.Active %></strong></div><div>Trong 7 ngày<strong><%= Stats.Soon.Length %></strong></div><div>Đã hết hạn<strong><%= Stats.Expired %></strong></div></div>
         <small>* Theo lần kích hoạt đầu còn lưu. Chưa có ngày tạo hồ sơ và dữ liệu tách gia hạn. Trạng thái tính trên toàn bộ hội viên hôm nay.</small>
         <% } else if(Kind>=7) { %>
-        <small>Hiện có <%: Stats.Staff %> nhân viên, trong đó <%: Stats.Trainers %> PT. Chưa có trường trạng thái buổi tập.</small>
+        <small>Hiện có <%: Stats.Staff %> nhân viên, trong đó <%: Stats.Trainers %> PT. Tổng lịch gồm cả buổi đã hủy. KPI thực dạy chỉ tính buổi hoàn thành.</small>
         <% } else { %>
         <small>Chỉ cộng phiếu thu đã ghi nhận. Không đủ căn cứ xác định doanh thu của đăng ký thiếu phiếu.</small>
         <% if(Kind==5){ %><small>Xếp theo lượt kích hoạt mới nhất còn lưu trên mỗi cặp hội viên và ca, bỏ qua gói hủy. Doanh thu theo ngày thu.</small><% } %>

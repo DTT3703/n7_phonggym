@@ -60,7 +60,7 @@
     <details class="adm-details"><summary>Lịch hôm nay và hội viên sắp hết hạn</summary>
         <h3>Lịch tập hôm nay</h3>
         <% if (Sessions==0) { %><small>Không có lịch tập hôm nay.</small><% } %>
-        <% foreach(var row in Stats.Schedule.AsEnumerable().Where(r=>(DateTime)r["NgayTap"]==Today)) { %>
+        <% foreach(var row in Stats.Schedule.AsEnumerable().Where(r=>(DateTime)r["NgayTap"]==Today && (string)r["TinhTrang"]!="Đã hủy")) { %>
             <div class="adm-list"><%: row["TenChiTietGoi"] %> · <%: row["HoTen"] %><b><%: row["KhungGio"] %></b></div>
         <% } %>
         <h3>Hội viên hết hạn trong 7 ngày</h3>
@@ -150,6 +150,7 @@
                 <% foreach (DataRow row in Members.Rows) { %><option value="<%: row["ID_MHV"] %>"><%: row["HoTen"] %> · HV<%: row["ID_MHV"] %></option><% } %>
             </select></label>
             <a href="QuanLyHoiVien.aspx">+ Thêm hội viên mới</a>
+            <% if(Plans.Rows.Count==0 && n7_phonggym.AccountSession.Can(Session,"CaTap.aspx")){ %><a href="CaTap.aspx">Chưa có ca mở. Tạo ca tập →</a><% } %>
             <label>Gói tập và ca tập<select name="plan" id="plan">
                 <option value="">Chọn gói tập</option>
                 <% foreach (DataRow row in Plans.Rows) { %>

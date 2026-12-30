@@ -30,9 +30,9 @@ SELECT c.ID_CTG, c.TenChiTietGoi, g.TenGoiTap, g.SoThang, g.MucGia,
        c.SoLuongHVToiDa - (SELECT COUNT(*) FROM dbo.LK_DANG_KY d WHERE d.ID_CTG=c.ID_CTG
        AND d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today
        AND d.NgayKichHoat<=DATEADD(month,g.SoThang,@today)) AS ConCho
-FROM dbo.CHI_TIET_DANG_KI c JOIN dbo.GOI_TAP g ON g.ID_MGT=c.ID_MGT ORDER BY c.ID_CTG;
+FROM dbo.CHI_TIET_DANG_KI c JOIN dbo.GOI_TAP g ON g.ID_MGT=c.ID_MGT WHERE c.MoDangKy=1 ORDER BY c.ID_CTG;
 " + AdminStats.RegistrationSql + AdminStats.ReceiptSql + @"
-SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today;";
+SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today AND TinhTrang<>N'Đã hủy';";
             var data = new DataSet();
             using (var db = Connection())
             using (var adapter = new SqlDataAdapter(sql, db))
@@ -80,16 +80,16 @@ SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today;";
             // The registration key is (member, class). Reuse expired rows and keep each receipt separately.
             const string sql = @"
 DECLARE @start date=CAST(GETDATE() AS date), @end date, @price decimal(12,2), @name nvarchar(100),
-        @visits int, @capacity int;
+        @visits int, @pt int, @capacity int;
 IF EXISTS (SELECT 1 FROM dbo.PHIEU_THU_GOI WITH (UPDLOCK,HOLDLOCK) WHERE MaYeuCau=@request)
     THROW 51000, N'Phiếu thu này đã được ghi nhận.', 1;
 IF @method='QR' AND NOT EXISTS (SELECT 1 FROM dbo.CAI_DAT_GYM WITH (HOLDLOCK)
     WHERE ID=1 AND AnhQR IS NOT NULL AND PhienBan=@version)
     THROW 51000, N'Mã QR chưa được thiết lập hoặc đã thay đổi. Hãy kiểm tra lại.', 1;
 SELECT @end=DATEADD(month,g.SoThang,@start), @price=g.MucGia, @name=g.TenGoiTap,
-       @visits=g.SoLuotPT+g.SoLuotTuDo, @capacity=c.SoLuongHVToiDa
+       @pt=g.SoLuotPT, @visits=g.SoLuotPT+g.SoLuotTuDo, @capacity=c.SoLuongHVToiDa
 FROM dbo.CHI_TIET_DANG_KI c WITH (UPDLOCK,HOLDLOCK)
-JOIN dbo.GOI_TAP g WITH (HOLDLOCK) ON g.ID_MGT=c.ID_MGT WHERE c.ID_CTG=@plan;
+JOIN dbo.GOI_TAP g WITH (HOLDLOCK) ON g.ID_MGT=c.ID_MGT WHERE c.ID_CTG=@plan AND c.MoDangKy=1;
 IF @price IS NULL OR @amount<>@price OR NOT EXISTS (SELECT 1 FROM dbo.HOI_VIEN WITH (HOLDLOCK) WHERE ID_MHV=@member)
     THROW 51000, N'Hội viên hoặc gói tập đã thay đổi. Hãy kiểm tra lại.', 1;
 IF EXISTS (SELECT 1 FROM dbo.LK_DANG_KY WITH (UPDLOCK,HOLDLOCK) WHERE ID_MHV=@member
@@ -98,11 +98,14 @@ IF EXISTS (SELECT 1 FROM dbo.LK_DANG_KY WITH (UPDLOCK,HOLDLOCK) WHERE ID_MHV=@me
 IF (SELECT COUNT(*) FROM dbo.LK_DANG_KY WITH (UPDLOCK,HOLDLOCK) WHERE ID_CTG=@plan
     AND TrangThai=N'Đang hiệu lực' AND NgayHetHan>=@start AND NgayKichHoat<=@end)>=@capacity
     THROW 51000, N'Ca tập đã đủ số lượng hội viên.', 1;
-UPDATE dbo.LK_DANG_KY SET NgayKichHoat=@start, NgayHetHan=@end, SoLuotConLai=@visits,
+IF EXISTS (SELECT 1 FROM dbo.DIEM_DANH_PT a JOIN dbo.LK_LICH_TAP l ON l.ID_Buoi=a.ID_Buoi
+    WHERE a.ID_MHV=@member AND l.ID_CTG=@plan AND l.TinhTrang=N'Đã đặt')
+    THROW 51000, N'Hãy xử lý buổi PT còn mở trước khi gia hạn gói.', 1;
+UPDATE dbo.LK_DANG_KY SET NgayKichHoat=@start, NgayHetHan=@end, SoLuotConLai=@visits,LuotPTCon=@pt,
     TrangThai=N'Đang hiệu lực' WHERE ID_MHV=@member AND ID_CTG=@plan;
 IF @@ROWCOUNT=0
-    INSERT dbo.LK_DANG_KY (ID_MHV,ID_CTG,NgayKichHoat,NgayHetHan,SoLuotConLai,TrangThai)
-    VALUES (@member,@plan,@start,@end,@visits,N'Đang hiệu lực');
+    INSERT dbo.LK_DANG_KY (ID_MHV,ID_CTG,NgayKichHoat,NgayHetHan,SoLuotConLai,LuotPTCon,TrangThai)
+    VALUES (@member,@plan,@start,@end,@visits,@pt,N'Đang hiệu lực');
 INSERT dbo.PHIEU_THU_GOI (MaYeuCau,ID_MHV,ID_CTG,ID_TK,TenGoi,NgayKichHoat,NgayHetHan,SoTien,HinhThuc)
 VALUES (@request,@member,@plan,@staff,@name,@start,@end,@price,@method);";
             try

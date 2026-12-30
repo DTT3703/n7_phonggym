@@ -8,6 +8,7 @@ namespace n7_phonggym
 {
     public partial class BaoCao : AdminPage
     {
+        protected override bool RequiresAdmin { get { return false; } }
         protected readonly string[] Names={"Chi tiết giao dịch","Doanh thu ngày","Doanh thu tháng","Doanh thu năm",
             "Phương thức thanh toán","Gói tập và doanh thu","Hội viên","Lịch theo PT","Chi tiết lịch tập"};
         protected int Kind;
@@ -84,22 +85,25 @@ namespace n7_phonggym
                 var schedule=Stats.Schedule.AsEnumerable().Where(r=>Stats.InPeriod(r["NgayTap"]));
                 if(Kind==7)
                 {
-                    Head=new[]{"Người phụ trách","Số lịch trong kỳ"};
+                    Head=new[]{"Người phụ trách","Tổng lịch","Hoàn thành","Vắng","Hủy","Lượt có mặt"};
                     var byTrainer=schedule.ToLookup(r=>r["ID_MNV"]);
                     foreach(DataRow r in Rows(@"SELECT n.ID_MNV,n.HoTen FROM dbo.NHAN_VIEN n
-                        WHERE EXISTS(SELECT 1 FROM dbo.HUAN_LUYEN_VIEN h WHERE h.ID_MNV=n.ID_MNV)
+                        WHERE n.DangLam=1 AND EXISTS(SELECT 1 FROM dbo.HUAN_LUYEN_VIEN h WHERE h.ID_MNV=n.ID_MNV)
                         OR EXISTS(SELECT 1 FROM dbo.LK_LICH_TAP l WHERE l.ID_MNV=n.ID_MNV AND l.NgayTap BETWEEN @start AND @end)
                         ORDER BY n.HoTen,n.ID_MNV",P("@start",Stats.From),P("@end",Stats.To)).Rows)
                     {
-                        int n=byTrainer[r["ID_MNV"]].Count();
-                        Add(0,n,r["HoTen"]+" · NV"+r["ID_MNV"],n.ToString());
+                        var lessons=byTrainer[r["ID_MNV"]];
+                        int n=lessons.Count();
+                        Add(0,n,r["HoTen"]+" · NV"+r["ID_MNV"],n.ToString(),
+                            lessons.Count(x=>(string)x["TinhTrang"]=="Hoàn thành").ToString(),lessons.Count(x=>(string)x["TinhTrang"]=="Vắng").ToString(),
+                            lessons.Count(x=>(string)x["TinhTrang"]=="Đã hủy").ToString(),lessons.Sum(x=>(int)x["CoMat"]).ToString());
                     }
                 }
                 else
                 {
-                    Head=new[]{"Ngày tập","Khung giờ","Ca tập","Người phụ trách","Số hội viên"};
+                    Head=new[]{"Ngày tập","Khung giờ","Ca tập","Người phụ trách","Sĩ số","Có mặt","Trạng thái"};
                     foreach(var r in schedule) Add(0,1,Date(r["NgayTap"]),(string)r["KhungGio"],(string)r["TenChiTietGoi"],
-                        r["HoTen"]+" · NV"+r["ID_MNV"],r["SoLuongHV"].ToString());
+                        r["HoTen"]+" · NV"+r["ID_MNV"],r["SoLuongHV"].ToString(),r["CoMat"].ToString(),(string)r["TinhTrang"]);
                 }
             }
             Total=count+(Kind<5?" phiếu":Kind==5?" lượt kích hoạt":Kind==6?" hội viên":" lịch tập");

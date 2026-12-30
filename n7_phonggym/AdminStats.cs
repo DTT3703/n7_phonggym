@@ -63,8 +63,8 @@ ORDER BY d.NgayKichHoat DESC, d.ID_MHV DESC, d.ID_CTG;";
             }
             var data = new DataSet();
             using (var adapter = new SqlDataAdapter(@"
-SELECT (SELECT COUNT(*) FROM dbo.NHAN_VIEN), (SELECT COUNT(*) FROM dbo.HUAN_LUYEN_VIEN);
-SELECT l.NgayTap,l.KhungGio,l.ID_MNV,n.HoTen,c.TenChiTietGoi,l.SoLuongHV
+SELECT (SELECT COUNT(*) FROM dbo.NHAN_VIEN WHERE DangLam=1), (SELECT COUNT(*) FROM dbo.HUAN_LUYEN_VIEN h JOIN dbo.NHAN_VIEN n ON n.ID_MNV=h.ID_MNV WHERE n.DangLam=1);
+SELECT l.NgayTap,l.KhungGio,l.ID_MNV,n.HoTen,c.TenChiTietGoi,l.SoLuongHV,l.TinhTrang,(SELECT COUNT(*) FROM dbo.DIEM_DANH_PT a WHERE a.ID_Buoi=l.ID_Buoi AND a.CoMat=1) CoMat
 FROM dbo.LK_LICH_TAP l JOIN dbo.NHAN_VIEN n ON n.ID_MNV=l.ID_MNV
 JOIN dbo.CHI_TIET_DANG_KI c ON c.ID_CTG=l.ID_CTG
 WHERE l.NgayTap=@today OR l.NgayTap BETWEEN @from AND @to ORDER BY l.NgayTap,l.KhungGio,l.ID_MNV,l.ID_CTG;
