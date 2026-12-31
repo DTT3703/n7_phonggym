@@ -25,7 +25,7 @@
         </select></label><% } %>
         <label>Ngày tập<input name="day" type="date" value="<%: Day %>"></label>
         <label>Trạng thái<select name="state" data-value="<%: Status %>"><option value="">Tất cả</option>
-            <% foreach(var state in new[]{"Đã đặt","Hoàn thành","Vắng","Đã hủy","Lịch cũ"}){ %><option><%: state %></option><% } %>
+            <% foreach(var state in new[]{"Đã đặt","Đang dạy","Hoàn thành","Vắng","Đã hủy","Lịch cũ"}){ %><option><%: state %></option><% } %>
         </select></label>
         <button class="primary" type="button" data-apply>Lọc</button><a class="secondary" href="LichTap.aspx">Xóa lọc</a>
     </div>
@@ -39,7 +39,7 @@
         <td><%: r["TenChiTietGoi"] %><small><%: r["TenGoiTap"] %></small></td>
         <td><%: r["HoTen"] %> <%: r.IsNull("VIP")?"":"★" %><small><%: r["ChuyenMon"] %></small></td>
         <td><%= r["SoLuongHV"] %> / <%= r["SoLuongHVToiDa"] %></td><td style="max-width:240px;white-space:normal;overflow-wrap:anywhere"><%: r["DanhGiaBuoi"] %></td>
-        <td><%: !r.IsNull("VaoDay") && (string)r["TinhTrang"]=="Đã đặt"?"Đang dạy":r["TinhTrang"] %></td>
+        <td><%: r["TrangThaiHienThi"] %></td>
         <td><a href="LichTap.aspx?id=<%= r["ID_Buoi"] %>">Chi tiết</a>
         <% if((string)r["TinhTrang"]=="Đã đặt" && r.IsNull("VaoDay")){ %> · <a href="LichTap.aspx?mode=edit&amp;id=<%= r["ID_Buoi"] %>">Sửa</a><% } %></td></tr>
     <% } %></tbody></table></div>

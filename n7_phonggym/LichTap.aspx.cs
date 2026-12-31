@@ -105,12 +105,12 @@ namespace n7_phonggym
             DateTime date;
             if(Day!="" && (!DateTime.TryParseExact(Day,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out date) || date.Year<1753))
                 throw new ArgumentException("Ngày lọc không hợp lệ.");
-            Sessions=Rows(@"SELECT l.*,c.TenChiTietGoi,c.SoLuongHVToiDa,g.TenGoiTap,n.HoTen,n.ChuyenMon,p.ID_MNV VIP
+            Sessions=Rows(@"SELECT l.*," + AdminStats.LessonStateSql + @" AS TrangThaiHienThi,c.TenChiTietGoi,c.SoLuongHVToiDa,g.TenGoiTap,n.HoTen,n.ChuyenMon,p.ID_MNV VIP
                 FROM LK_LICH_TAP l JOIN NHAN_VIEN n ON n.ID_MNV=l.ID_MNV
                 JOIN CHI_TIET_DANG_KI c ON c.ID_CTG=l.ID_CTG JOIN GOI_TAP g ON g.ID_MGT=c.ID_MGT
                 LEFT JOIN PT_CHUYEN_GIA p ON p.ID_MNV=n.ID_MNV
                 WHERE (@pt=0 OR l.ID_MNV=@pt) AND (@day='' OR l.NgayTap=CONVERT(date,@day,23))
-                AND (@state=N'' OR l.TinhTrang=@state)
+                AND (@state=N'' OR " + AdminStats.LessonStateSql + @"=@state)
                 AND (@q=N'' OR CHARINDEX(@q,CONCAT(c.TenChiTietGoi,' ',g.TenGoiTap,' ',n.HoTen,' ',l.KhungGio,' ',l.DanhGiaBuoi)
                     COLLATE Latin1_General_100_CI_AI)>0
                     OR EXISTS (SELECT 1 FROM DIEM_DANH_PT a JOIN HOI_VIEN h ON h.ID_MHV=a.ID_MHV
