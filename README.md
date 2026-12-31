@@ -161,7 +161,7 @@ Gói bắt đầu từ ngày thu tiền. Ngày hết hạn được tính bằng
 - **Doanh thu** cộng số tiền trên phiếu thu đã xác nhận theo ngày thu. Việc sửa giá gói không thay đổi số tiền trên phiếu cũ.
 - **Hội viên mới** tính theo lần kích hoạt đầu tiên của mỗi người. Ngày tạo hồ sơ được theo dõi riêng. **Gia hạn** tính từ lần kích hoạt thứ hai của cùng hội viên và cùng ca tập.
 - **Thu nhập tạm tính** cộng lương và thưởng của ca đã chốt với tiền dạy và hoa hồng của buổi PT hoàn thành. Phụ cấp VIP và hệ số kinh nghiệm chưa được cộng vào tổng này.
-- **Xuất CSV** hỗ trợ 9 báo cáo, gồm chi tiết giao dịch, doanh thu ngày, doanh thu tháng, doanh thu năm, phương thức thanh toán, gói tập và doanh thu, hội viên, lịch theo PT và chi tiết lịch tập.
+- **Xuất CSV** hỗ trợ 11 báo cáo, gồm chi tiết giao dịch, doanh thu ngày, doanh thu tháng, doanh thu năm, phương thức thanh toán, gói tập và doanh thu, hội viên, lịch theo PT, chi tiết lịch tập, chuyên cần hội viên và so sánh hai kỳ. Kỳ đối chiếu có cùng số ngày và nằm ngay trước kỳ đã chọn.
 
 ## 6. Cơ sở dữ liệu
 

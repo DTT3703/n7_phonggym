@@ -10,7 +10,7 @@ namespace n7_phonggym
     {
         protected override bool RequiresAdmin { get { return false; } }
         protected readonly string[] Names={"Chi tiết giao dịch","Doanh thu ngày","Doanh thu tháng","Doanh thu năm",
-            "Phương thức thanh toán","Gói tập và doanh thu","Hội viên","Lịch theo PT","Chi tiết lịch tập","Chuyên cần hội viên"};
+            "Phương thức thanh toán","Gói tập và doanh thu","Hội viên","Lịch theo PT","Chi tiết lịch tập","Chuyên cần hội viên","So sánh hai kỳ"};
         protected int Kind;
         protected string[] Head;
         protected string QueryText, Total;
@@ -53,6 +53,33 @@ namespace n7_phonggym
                     Canceled+=canceled;
                 }
             }
+        }
+        private void ComparePeriods(DataTable receipts)
+        {
+            int days=(Stats.To-Stats.From).Days+1;
+            if(Stats.From<new DateTime(1753,1,1).AddDays(days))
+                throw new ArgumentException("Chọn khoảng thời gian có kỳ trước từ năm 1753 trở đi.");
+            DateTime start=Stats.From.AddDays(-days);
+            Head=new[]{"Chỉ số",Date(start)+" – "+Date(Stats.From.AddDays(-1)),
+                Date(Stats.From)+" – "+Date(Stats.To),"Chênh lệch","Thay đổi"};
+            decimal previous=receipts.AsEnumerable().Where(r=>(DateTime)r["NgayThu"]>=start &&
+                (DateTime)r["NgayThu"]<Stats.From).Sum(r=>(decimal)r["SoTien"]);
+            Compare("Doanh thu",previous,Stats.Sales.Sum(r=>(decimal)r["SoTien"]),AdminStats.Money);
+            var rows=Rows(@"SELECT CASE WHEN l.NgayTap<@split THEN 0 ELSE 1 END Ky,COUNT_BIG(*) Luot
+                FROM dbo.LK_LICH_TAP l JOIN dbo.DIEM_DANH_PT a ON l.ID_Buoi=a.ID_Buoi
+                WHERE l.NgayTap BETWEEN @start AND @end AND l.TinhTrang=N'Hoàn thành' AND a.CoMat=1
+                GROUP BY CASE WHEN l.NgayTap<@split THEN 0 ELSE 1 END",
+                P("@start",start),P("@split",Stats.From),P("@end",Stats.To));
+            Func<int,long> visits=period=>rows.AsEnumerable().Where(r=>(int)r["Ky"]==period).Sum(r=>(long)r["Luot"]);
+            Compare("Lượt tập PT",visits(0),visits(1),v=>v.ToString("0"));
+        }
+
+        private void Compare(string label,decimal before,decimal current,Func<decimal,string> format)
+        {
+            decimal delta=current-before;
+            string sign=delta>0 ? "+" : "";
+            string change=before==0 ? "—" : sign+(100m*delta/before).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))+"%";
+            Add(0,1,label,format(before),format(current),sign+format(delta),change);
         }
         private decimal income;
         private int count;
@@ -123,6 +150,7 @@ namespace n7_phonggym
                         Date(r.IsNull("ConDen")?r["HetHan"]:r["ConDen"]));
             }
             else if(Kind==9) LoadAttendance();
+            else if(Kind==10) ComparePeriods(receipts);
             else
             {
                 var schedule=Stats.Schedule.AsEnumerable().Where(r=>Stats.InPeriod(r["NgayTap"]));
@@ -158,7 +186,7 @@ namespace n7_phonggym
                         r["HoTen"]+" · NV"+r["ID_MNV"],r["SoLuongHV"].ToString(),r["CoMat"].ToString(),(string)r["TinhTrang"]);
                 }
             }
-            Total=count+(Kind<5?" phiếu":Kind==5?" lượt kích hoạt":Kind==6?" hội viên":Kind==9?" lượt hội viên":" lịch tập");
+            Total=count+(Kind<5?" phiếu":Kind==5?" lượt kích hoạt":Kind==6?" hội viên":Kind==9?" lượt hội viên":Kind==10?" chỉ số":" lịch tập");
             if(Kind<=5) Total+=" · "+AdminStats.Money(income);
             if(IsPostBack && Request.Form["action"]=="csv") Export();
         }

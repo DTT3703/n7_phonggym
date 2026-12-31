@@ -194,4 +194,26 @@ try {
     if ([regex]::Matches($lich.Content,'13:15 - 14:15').Count -ne 1 -or
         (Get-N7Number "SELECT COUNT(*) FROM LK_LICH_TAP WHERE ID_CTG=$ca AND TinhTrang=N'Đã hủy'") -ne 1) { throw 'Sai lịch sau khi đặt lại.' }
     Write-Output 'PASS đặt lại đúng giờ sau khi hủy, giữ lịch sử và chặn đặt trùng'
+
+    $open=Get-N7Number "SELECT ID_Buoi FROM LK_LICH_TAP WHERE ID_CTG=$ca AND TinhTrang=N'Đã đặt'"
+    Assert-N7Text (Get-N7Page 'LichTap.aspx?mode=new') 'Còn 3 lượt PT · Đã đặt 1 · Khả dụng 2'
+    Assert-N7Text (Get-N7Page "LichTap.aspx?mode=edit&id=$open") 'Còn 3 lượt PT · Đã đặt 0 · Khả dụng 3'
+    $week=Get-N7Page "LichTap.aspx?view=week&day=$day&q=HV$id"
+    Assert-N7Text $week 'class="pt-week"'
+    Assert-N7Text $week "LichTap.aspx?id=$open"
+    $q.CommandText="UPDATE LK_LICH_TAP SET VaoDay=GETDATE() WHERE ID_Buoi=$open"
+    [void]$q.ExecuteNonQuery()
+    $state=[uri]::EscapeDataString('Đang dạy')
+    Assert-N7Text (Get-N7Page "LichTap.aspx?state=$state&q=Tester") "LichTap.aspx?id=$open"
+    $period="range=custom&from=$day&to=$day"
+    Assert-N7Text (Get-N7Page "BaoCao.aspx?kind=8&$period&q=13:15") '<td>Đang dạy</td>'
+    Assert-N7Text (Get-N7Page "BaoCao.aspx?kind=7&$period") 'Buổi hoàn thành theo PT'
+    Assert-N7Text (Get-N7Page "BaoCao.aspx?kind=9&$period&q=Tester") '100%'
+    $q.CommandText="UPDATE LK_LICH_TAP SET TinhTrang=N'Hoàn thành' WHERE ID_Buoi=$open;
+        UPDATE DIEM_DANH_PT SET CoMat=1 WHERE ID_Buoi=$open"
+    [void]$q.ExecuteNonQuery()
+    Assert-N7Text (Get-N7Page "BaoCao.aspx?kind=9&$period&q=Tester") '<td>2</td><td>1</td><td>50%</td><td>0</td><td>0%</td><td>1</td><td>50%</td>'
+    Assert-N7Text (Get-N7Page "BaoCao.aspx?kind=10&$period") '<td>Lượt tập PT</td><td>0</td><td>1</td><td>+1</td><td>—</td>'
+    Assert-N7Text (Get-N7Page 'Nhanvien.aspx') 'CaLam.aspx?nv=1'
+    Write-Output 'PASS lịch tuần, lượt khả dụng, trạng thái dạy, chuyên cần và so sánh hai kỳ'
 } finally { $conn.Dispose() }

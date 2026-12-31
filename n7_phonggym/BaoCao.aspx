@@ -18,6 +18,8 @@
             <div>Lượt gia hạn<strong><%= Stats.Renewals.Length %></strong></div>
             <div>Còn hạn<strong><%= Stats.Active %></strong></div><div>Trong <%= ReminderDays %> ngày<strong><%= Stats.Soon.Length %></strong></div><div>Đã hết hạn<strong><%= Stats.Expired %></strong></div></div>
         <small>* Hội viên mới được tính theo lần kích hoạt đầu tiên. Gia hạn tính từ lần kích hoạt thứ hai cùng ca. Dấu — ở ngày tạo hồ sơ là dữ liệu cũ chưa có ngày tạo.</small>
+        <% } else if(Kind==10) { %>
+        <small>So với <%= (Stats.To-Stats.From).Days+1 %> ngày liền trước. Doanh thu theo ngày thu và lượt PT theo từng người có mặt trong buổi hoàn thành. Dấu — nghĩa là kỳ trước bằng 0, chưa tính được phần trăm thay đổi.</small>
         <% } else if(Kind==9) { int all=Present+Absent+Canceled; %>
         <div class="adm-facts">
             <div>Có mặt · <%= Present %><strong class="text-success"><%= Rate(Present,all) %></strong></div>
