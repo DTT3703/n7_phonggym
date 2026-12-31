@@ -18,7 +18,7 @@
             <div>Còn hạn<strong><%= Stats.Active %></strong></div><div>Trong <%= ReminderDays %> ngày<strong><%= Stats.Soon.Length %></strong></div><div>Đã hết hạn<strong><%= Stats.Expired %></strong></div></div>
         <small>* Hội viên mới được tính theo lần kích hoạt đầu tiên. Gia hạn tính từ lần kích hoạt thứ hai cùng ca. Dấu — ở ngày tạo hồ sơ là dữ liệu cũ chưa có ngày tạo.</small>
         <% } else if(Kind>=7) { %>
-        <small>Hiện có <%: Stats.Staff %> nhân viên, trong đó <%: Stats.Trainers %> PT. Tổng lịch gồm cả buổi đã hủy. KPI thực dạy chỉ tính buổi hoàn thành.</small>
+        <small>Hiện có <%: Stats.Staff %> nhân viên, trong đó <%: Stats.Trainers %> PT. Tổng lịch gồm cả buổi đã hủy và lịch cũ. Chỉ buổi hoàn thành được tính là đã dạy.</small>
         <% } else { %>
         <small>Chỉ cộng phiếu thu đã ghi nhận. Không đủ căn cứ xác định doanh thu của đăng ký thiếu phiếu.</small>
         <% if(Kind==5){ %><small>Tính từng kỳ kích hoạt, gồm cả gia hạn. Doanh thu theo ngày thu.</small><% } %>

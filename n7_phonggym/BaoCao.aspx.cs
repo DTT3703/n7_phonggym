@@ -87,7 +87,7 @@ namespace n7_phonggym
                 var schedule=Stats.Schedule.AsEnumerable().Where(r=>Stats.InPeriod(r["NgayTap"]));
                 if(Kind==7)
                 {
-                    Head=new[]{"Người phụ trách","Tổng lịch","Hoàn thành","Vắng","Hủy","Lượt có mặt"};
+                    Head=new[]{"Người phụ trách","Tổng lịch","Đã đặt","Đang dạy","Hoàn thành","Vắng","Đã hủy","Lịch cũ","Lượt có mặt"};
                     var byTrainer=schedule.ToLookup(r=>r["ID_MNV"]);
                     foreach(DataRow r in Rows(@"SELECT n.ID_MNV,n.HoTen FROM dbo.NHAN_VIEN n
                         WHERE n.DangLam=1 AND EXISTS(SELECT 1 FROM dbo.HUAN_LUYEN_VIEN h WHERE h.ID_MNV=n.ID_MNV)
@@ -96,9 +96,12 @@ namespace n7_phonggym
                     {
                         var lessons=byTrainer[r["ID_MNV"]];
                         int n=lessons.Count();
+                        Func<string,int> number=state=>lessons.Count(x=>(string)x["TinhTrang"]==state);
                         Add(0,n,r["HoTen"]+" · NV"+r["ID_MNV"],n.ToString(),
-                            lessons.Count(x=>(string)x["TinhTrang"]=="Hoàn thành").ToString(),lessons.Count(x=>(string)x["TinhTrang"]=="Vắng").ToString(),
-                            lessons.Count(x=>(string)x["TinhTrang"]=="Đã hủy").ToString(),lessons.Sum(x=>(int)x["CoMat"]).ToString());
+                            number("Đã đặt").ToString(),number("Đang dạy").ToString(),
+                            number("Hoàn thành").ToString(),number("Vắng").ToString(),
+                            number("Đã hủy").ToString(),number("Lịch cũ").ToString(),
+                            lessons.Sum(x=>(int)x["CoMat"]).ToString());
                     }
                 }
                 else
