@@ -1,4 +1,6 @@
-# 🏋️‍♂️ HỆ THỐNG QUẢN LÝ PHÒNG GYM 
+# 🏋️‍♂️ N7 Fitness · Hệ thống quản lý phòng gym
+
+Ứng dụng web dành cho một phòng gym, xây dựng bằng **ASP.NET Web Forms**, **C#** và **SQL Server**. Nhân viên có thể quản lý quá trình từ lúc tạo hồ sơ hội viên, thu tiền và kích hoạt gói đến khi xếp lịch với huấn luyện viên cá nhân (PT) và chốt điểm danh. Hội viên có cổng riêng để xem gói tập, lịch hẹn và sổ tập.
 
 **Chạy trên Windows** · [Cài công cụ và kiểm tra kết nối](#cài-đặt-và-chạy-n7-trên-windows) trước khi mở website.
 
@@ -8,17 +10,13 @@
 
 > **Dự án số hóa quy trình vận hành phòng Gym:** Giúp tối ưu hóa nguồn lực, quản lý hội viên, lịch tập PT, bảo trì thiết bị và theo dõi doanh thu theo thời gian thực.
 
----
+## 1. Phân công nhóm
 
-## 👥 1. Phân Công Nhân Sự Dự Án
-
-| Thành viên | Trách nhiệm & Phụ trách |
-| :--- | :--- |
-| **Nguyễn Tấn Đạt** | Tổng quan , Cài Đặt Hệ thống (Admin/Chủ sở hữu) |
-| **Lê Thanh Huy** | Quản lý Nhân viên, Lịch tập, Huấn luyện viên (PT) |
-| **Dương Thanh Toàn** | Quản lý Hội viên, Gói tập & Dịch vụ |
-
----
+| STT | Thành viên | Chức năng phụ trách |
+| ---: | :--- | :--- |
+| 1 | **Nguyễn Tấn Đạt** | Tổng quan, Cài đặt hệ thống, Nhật ký hoạt động |
+| 2 | **Dương Thanh Toàn** | Quản lý hội viên, Gói tập & Dịch vụ, Quản lý thiết bị |
+| 3 | **Lê Thanh Huy** | Lịch tập & PT, Nhân viên, Thống kê & Báo cáo |
 
 ## 🎯 2. Mục Đích Dự Án
 
