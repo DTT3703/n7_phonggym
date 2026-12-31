@@ -4,6 +4,17 @@
 
 **Chạy nhanh trên Windows** · Sau khi [cài công cụ](#2-cài-đặt-và-chạy-trên-windows), mở [`Chay-N7.cmd`](Chay-N7.cmd) trong thư mục gốc. Kiểm tra máy chủ và tên cơ sở dữ liệu (CSDL) trước khi gõ `Y`. Giữ cửa sổ lệnh mở trong lúc sử dụng.
 
+| Bạn muốn làm gì? | Xem hướng dẫn |
+| --- | --- |
+| Tìm người phụ trách một chức năng | [1. Phân công nhóm](#1-phân-công-nhóm) |
+| Chạy lần đầu, nâng cấp hoặc cấu hình Visual Studio | [2. Cài đặt và chạy trên Windows](#2-cài-đặt-và-chạy-trên-windows) |
+| Tìm màn hình và xem các chức năng liên kết với nhau thế nào | [3. Các phân hệ](#3-các-phân-hệ) |
+| Cấp tài khoản và chọn quyền phù hợp | [4. Phân quyền tài khoản](#4-phân-quyền-tài-khoản) |
+| Đăng ký gói, đặt lịch PT và đối chiếu doanh thu | [5. Quy trình nghiệp vụ](#5-quy-trình-nghiệp-vụ) |
+| Tra cứu bảng, khóa và quan hệ dữ liệu | [6. Cơ sở dữ liệu](#6-cơ-sở-dữ-liệu) |
+| Kiểm tra bản cài hoặc tìm nguyên nhân lỗi | [7. Kiểm thử](#7-kiểm-thử) · [8. Xử lý sự cố](#8-xử-lý-sự-cố) |
+| Xem các chức năng còn thiếu | [9. Phạm vi hiện tại](#9-phạm-vi-hiện-tại) |
+
 ## 1. Phân công nhóm
 
 | STT | Thành viên | Chức năng phụ trách |
@@ -191,3 +202,68 @@ erDiagram
 - `LICH_SU_DANG_KY.ID_Phieu` liên kết đến `PHIEU_THU_GOI.ID` khi có phiếu. Khi nâng cấp, hệ thống lấy lại các kỳ từ phiếu thu và đăng ký cũ còn lưu. Kỳ đã bị ghi đè và không còn phiếu tương ứng sẽ thiếu trong lịch sử.
 - `LK_LICH_TAP` dùng khóa chính `ID_Buoi`. `DIEM_DANH_PT` dùng khóa ghép `(ID_Buoi, ID_MHV)` để mỗi hội viên chỉ xuất hiện một lần trong một buổi.
 - Trường `PhienBan` kiểu `rowversion` giúp phát hiện dữ liệu bị sửa ở phiên khác. Nếu gặp cảnh báo, tải lại bản ghi trước khi tiếp tục.
+
+## 7. Kiểm thử
+
+### Kiểm tra nhanh sau cài đặt
+
+Dùng môi trường thử cho các bước tạo giao dịch. Trên dữ liệu thật, chỉ xác nhận thu tiền hoặc chốt điểm danh khi nghiệp vụ đã diễn ra.
+
+| Thao tác | Kết quả cần thấy |
+| --- | --- |
+| Đăng nhập bằng Admin, cấp tài khoản và đăng nhập lại theo từng vai trò | Menu và dữ liệu hiển thị đúng phạm vi của tài khoản |
+| Đăng ký một gói còn chỗ | Có một phiếu thu, một kỳ kích hoạt, đúng thời hạn và số lượt. Tổng quan và Báo cáo khớp nhau khi chọn cùng kỳ. |
+| Đặt lịch PT, thử đặt trùng, hủy rồi đặt lại cùng giờ | Hệ thống chặn lịch trùng, giữ lịch sử hủy và cho phép đặt lại khung giờ đã giải phóng |
+| Chốt điểm danh rồi xem cổng hội viên | Người có mặt giảm đúng lượt, người vắng giữ nguyên. Buổi đã chốt rời danh sách sắp tới. |
+| Ghi nhận thiết bị hỏng hoặc sắp đến hạn bảo trì | Admin nhận thông báo và mở được đúng thiết bị |
+| Mở cùng một hồ sơ ở hai phiên rồi lần lượt lưu | Lần lưu thứ hai bị chặn nếu dữ liệu đã thay đổi |
+
+### Kiểm thử tự động
+
+Dùng **bản Git clone mới**, trước lần build đầu tiên, chưa có `Database.local.config` hoặc `Connections.local.config`. Thư mục `Tests` và `.github` được loại khỏi gói `git archive` theo [`.gitattributes`](.gitattributes).
+
+Chạy trong Windows PowerShell tại thư mục gốc của bản kiểm thử. Chọn một trong hai máy chủ.
+
+```powershell
+# SQL Server LocalDB
+sqllocaldb start MSSQLLocalDB
+.\Tests\Test-Install.ps1
+```
+
+```powershell
+# SQL Server Express
+.\Tests\Test-Install.ps1 -Server '.\SQLEXPRESS'
+```
+
+`Tests/Test-Install.ps1` khôi phục gói, biên dịch lại, tạo CSDL tạm có tên bắt đầu bằng `N7_Test_`, chạy tệp SQL hai lần và kiểm tra website qua IIS Express. Bộ thử gọi `Test-Admin.ps1` để kiểm tra nghiệp vụ và `Test-Launcher.ps1` để kiểm tra khởi chạy lại. Các CSDL thử được dọn sau khi chạy. Quy trình GitHub Actions nằm ở `.github/workflows/verify.yml`.
+
+## 8. Xử lý sự cố
+
+| Hiện tượng | Cách kiểm tra |
+| --- | --- |
+| Không kết nối được SQL Server | Kiểm tra dịch vụ SQL, tên máy chủ trong SSMS và `Data Source`. Chọn đúng CSDL rồi chạy truy vấn bên dưới. |
+| Thiếu gói NuGet hoặc lỗi build | Kiểm tra mạng, nguồn NuGet, workload web và Developer Pack 4.7.2. Khôi phục gói rồi build lại solution. |
+| Không thấy gói khi thu tiền | Kiểm tra gói đã có ca, ca đang mở đăng ký, còn chỗ và hội viên chưa có đăng ký còn hạn cho cùng ca. |
+| Không đặt được lịch dù còn lượt tập | Kiểm tra đúng ca, ngày tập, `LuotPTCon` và các buổi đang đặt. **0 lượt PT** có thể do gói chỉ có lượt tự do hoặc đã dùng hết phần PT. Nếu số lượt còn lại đã được giữ cho các buổi khác, hãy kiểm tra các lịch đó. |
+| Cần đối soát lượt PT | `LuotPTCon` của đăng ký cũ đang là `NULL`. Admin hoặc Quản lý kiểm tra số lượt thực tế tại **Quản lý ca tập**. Giá trị `0` đã được xác định và không thuộc nhóm này. |
+| Không thấy nút cấp tài khoản hoặc trang trả về 403 | Kiểm tra quyền trong mục 4. Đăng nhập lại nếu Admin vừa đổi quyền hoặc phiên đã hết hạn. |
+| Báo cáo có kích hoạt nhưng không có doanh thu tương ứng | Kiểm tra kỳ lọc và phiếu thu. Dữ liệu cũ có thể có kỳ kích hoạt mà không còn phiếu. |
+
+Kiểm tra đích kết nối trong cửa sổ truy vấn SSMS đang chọn CSDL của dự án.
+
+```sql
+SELECT @@SERVERNAME AS MayChu,
+       DB_NAME() AS CoSoDuLieu,
+       OBJECT_ID(N'dbo.TAI_KHOAN', N'U') AS BangTaiKhoan;
+```
+
+Nếu `BangTaiKhoan` là `NULL`, kiểm tra lại CSDL đang chọn, quyền truy cập và kết quả cài đặt trước khi tiếp tục.
+
+## 9. Phạm vi hiện tại
+
+Các nghiệp vụ dưới đây chưa được triển khai đầy đủ trong phiên bản này.
+
+- **Ra vào phòng gym** — Chưa có check-in/out bằng QR hội viên, thẻ từ hoặc FaceID, trừ lượt tự tập và quản lý tủ đồ. Điểm danh hiện gắn với buổi PT.
+- **Bán lẻ** — Chưa có quy trình quản lý tồn kho, bán sản phẩm, áp dụng voucher hoặc ghi nhận giới thiệu. Phiếu thu hiện gắn với đăng ký gói.
+- **Thiết bị** — Đã lưu ngày bảo trì tiếp theo. Việc theo dõi hạn bảo hành và tự lập lịch bảo trì lặp lại còn thiếu.
+- **Tài chính và nhân sự** — Chưa có sổ thu chi tổng hợp, chốt lương, quản lý vật tư vệ sinh, KPI theo chỉ tiêu hoặc tỷ lệ hội viên rời bỏ.
