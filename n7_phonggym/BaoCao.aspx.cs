@@ -15,15 +15,23 @@ namespace n7_phonggym
         protected string[] Head;
         protected string QueryText, Total;
         protected readonly List<string[]> ReportRows=new List<string[]>();
+        protected class CoachResult
+        {
+            public string Name;
+            public int Completed, Closed;
+        }
+        protected readonly List<CoachResult> Performance=new List<CoachResult>();
+        protected int MaxCompleted;
         private decimal income;
         private int count;
 
-        private void Add(decimal amount,int n,params string[] cells)
+        private bool Add(decimal amount,int n,params string[] cells)
         {
-            if(!cells.Any(s=>s.IndexOf(QueryText,StringComparison.CurrentCultureIgnoreCase)>=0)) return;
+            if(!cells.Any(s=>s.IndexOf(QueryText,StringComparison.CurrentCultureIgnoreCase)>=0)) return false;
             ReportRows.Add(cells);
             income+=amount;
             count+=n;
+            return true;
         }
         private static string Date(object value)
         {
@@ -97,11 +105,17 @@ namespace n7_phonggym
                         var lessons=byTrainer[r["ID_MNV"]];
                         int n=lessons.Count();
                         Func<string,int> number=state=>lessons.Count(x=>(string)x["TinhTrang"]==state);
-                        Add(0,n,r["HoTen"]+" · NV"+r["ID_MNV"],n.ToString(),
+                        string name=r["HoTen"]+" · NV"+r["ID_MNV"];
+                        int completed=number("Hoàn thành"),absent=number("Vắng"),canceled=number("Đã hủy");
+                        if(Add(0,n,name,n.ToString(),
                             number("Đã đặt").ToString(),number("Đang dạy").ToString(),
-                            number("Hoàn thành").ToString(),number("Vắng").ToString(),
-                            number("Đã hủy").ToString(),number("Lịch cũ").ToString(),
-                            lessons.Sum(x=>(int)x["CoMat"]).ToString());
+                            completed.ToString(),absent.ToString(),
+                            canceled.ToString(),number("Lịch cũ").ToString(),
+                            lessons.Sum(x=>(int)x["CoMat"]).ToString()))
+                        {
+                            Performance.Add(new CoachResult{Name=name,Completed=completed,Closed=completed+absent+canceled});
+                            MaxCompleted=Math.Max(MaxCompleted,completed);
+                        }
                     }
                 }
                 else

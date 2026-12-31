@@ -1,4 +1,5 @@
 ﻿<%@ Page Language="C#" MasterPageFile="~/GymAdmin.Master" Title="Thống kê &amp; Báo cáo" CodeBehind="BaoCao.aspx.cs" Inherits="n7_phonggym.BaoCao" %>
+<%@ Import Namespace="System.Linq" %>
 <%@ Register Src="~/AdminPeriod.ascx" TagPrefix="gym" TagName="Period" %>
 <asp:Content ContentPlaceHolderID="Body" runat="server">
     <article>
@@ -22,6 +23,20 @@
         <% } else { %>
         <small>Chỉ cộng phiếu thu đã ghi nhận. Không đủ căn cứ xác định doanh thu của đăng ký thiếu phiếu.</small>
         <% if(Kind==5){ %><small>Tính từng kỳ kích hoạt, gồm cả gia hạn. Doanh thu theo ngày thu.</small><% } %>
+        <% } %>
+        <% if(Kind==7 && Performance.Count>0){ %>
+        <section class="pt-performance">
+            <h3>Buổi hoàn thành theo PT</h3>
+            <p>Độ dài thanh thể hiện số buổi hoàn thành. Tỷ lệ thực dạy tính trên các buổi đã hoàn thành, vắng hoặc hủy.</p>
+            <% foreach(var coach in Performance.OrderByDescending(x=>x.Completed)){ %>
+            <div class="pt-bar">
+                <b><%: coach.Name %></b>
+                <div class="adm-track" aria-hidden="true"><i style="width:<%= 100L*coach.Completed/Math.Max(1,MaxCompleted) %>%"></i></div>
+                <strong><%= coach.Completed %> buổi</strong>
+                <span><%= coach.Closed==0 ? "Chưa có kết quả" : Math.Round(100m*coach.Completed/coach.Closed,1).ToString("0.#")+"%" %></span>
+            </div>
+            <% } %>
+        </section>
         <% } %>
         <div class="adm-list"><b>Tổng sau lọc</b><strong id="total"><%: Total %></strong></div>
         <div class="scroll"><table data-page><thead><tr><% foreach(var col in Head){ %><th><%: col %></th><% } %></tr></thead>
