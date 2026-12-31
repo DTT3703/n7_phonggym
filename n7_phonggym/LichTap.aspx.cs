@@ -112,10 +112,15 @@ namespace n7_phonggym
                 WHERE (@pt=0 OR l.ID_MNV=@pt) AND (@day='' OR l.NgayTap=CONVERT(date,@day,23))
                 AND (@state=N'' OR l.TinhTrang=@state)
                 AND (@q=N'' OR CHARINDEX(@q,CONCAT(c.TenChiTietGoi,' ',g.TenGoiTap,' ',n.HoTen,' ',l.KhungGio,' ',l.DanhGiaBuoi)
-                    COLLATE Latin1_General_100_CI_AI)>0)
+                    COLLATE Latin1_General_100_CI_AI)>0
+                    OR EXISTS (SELECT 1 FROM DIEM_DANH_PT a JOIN HOI_VIEN h ON h.ID_MHV=a.ID_MHV
+                        WHERE a.ID_Buoi=l.ID_Buoi AND (h.ID_MHV=@hv OR
+                        CHARINDEX(REPLACE(REPLACE(@q,N'Đ',N'D'),N'đ',N'd'),
+                            REPLACE(REPLACE(h.HoTen,N'Đ',N'D'),N'đ',N'd') COLLATE Latin1_General_100_CI_AI)>0)))
                 ORDER BY CASE WHEN l.NgayTap>=@today AND l.TinhTrang=N'Đã đặt' THEN 0 ELSE 1 END,
                     CASE WHEN l.NgayTap>=@today THEN l.NgayTap END,l.NgayTap DESC,l.KhungGio",
-                P("@pt",SelectedPT),P("@day",Day),P("@state",Status),P("@q",Keyword),P("@today",Today));
+                P("@pt",SelectedPT),P("@day",Day),P("@state",Status),P("@q",Keyword),P("@today",Today),
+                P("@hv",Number(Keyword.StartsWith("HV",StringComparison.OrdinalIgnoreCase) ? Keyword.Substring(2) : Keyword)));
         }
 
         private string Note()

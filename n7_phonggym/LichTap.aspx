@@ -19,7 +19,7 @@
 </section>
 <article>
     <div class="adm-tools" data-filters>
-        <label>Tìm kiếm<input name="q" type="search" placeholder="Tên PT, gói, giờ, ghi chú" value="<%: Keyword %>" maxlength="100"></label>
+        <label>Tìm kiếm<input name="q" type="search" placeholder="Tên, mã HV, PT, gói, giờ…" value="<%: Keyword %>" maxlength="100"></label>
         <% if(!Trainer){ %><label>Huấn luyện viên<select name="pt" data-value="<%= SelectedPT %>"><option value="0">Tất cả PT</option>
             <% foreach(DataRow r in Coaches.Rows){ %><option value="<%= r[0] %>"><%: r["HoTen"] %> · #<%= r[0] %></option><% } %>
         </select></label><% } %>
