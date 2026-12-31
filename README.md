@@ -54,15 +54,15 @@ Các đường dẫn và lệnh bên dưới tính từ thư mục chứa [`n7_p
 
 | Tình trạng máy | Thao tác |
 | --- | --- |
-| Cài mới | Xác nhận đúng máy chủ rồi gõ `Y` để tạo CSDL. Khi được hỏi, đặt mật khẩu dài 8–128 ký tự cho tài khoản `admin` rồi nhập lại để xác nhận. |
+| Cài mới | Xác nhận đúng máy chủ rồi gõ `Y` để tạo CSDL. Sau khi hoàn tất, đăng nhập bằng tài khoản mặc định `admin` / `123456` rồi đổi mật khẩu trong **Hồ sơ Admin**. |
 | Đã có CSDL N7 | Kiểm tra đích kết nối. Nếu thiếu cấu trúc, gõ `Y` để [cập nhật](Tools/Update-N7Schema.ps1). Công cụ giữ mật khẩu đã đặt, thực hiện thay đổi trong một giao dịch và mặc định không tạo tệp sao lưu. |
 | Đã có dữ liệu nhưng chương trình hỏi tạo mới | **Dừng tại đây.** Kiểm tra tên máy chủ, tên CSDL và quyền truy cập trước khi chạy lại. Đặc biệt lưu ý khi máy có cả Express và LocalDB. |
 
-Tài khoản Windows cần quyền tạo CSDL khi cài mới hoặc quyền sửa cấu trúc khi nâng cấp. Trình chạy chỉ cho đặt mật khẩu `admin` lần đầu khi tài khoản SQL thuộc nhóm `db_owner` và `admin` vẫn dùng mã khởi tạo.
+Tài khoản Windows cần quyền tạo CSDL khi cài mới hoặc quyền sửa cấu trúc khi nâng cấp. Tài khoản mặc định khi cài mới là `admin` / `123456` (lưu dưới dạng băm `PBKDF2-SHA256`). Nếu CSDL cũ vẫn dùng mã khởi tạo `N7$INIT$`, trình chạy sẽ cho phép đặt mật khẩu `admin` riêng (8–128 ký tự) khi tài khoản SQL thuộc nhóm `db_owner`.
 
 ### Cách 2 · Dùng SSMS và Visual Studio
 
-1. **Chuẩn bị CSDL.** Khi cài mới, kết nối đúng máy chủ trong SSMS, mở [`n7_phonggym.sql`](n7_phonggym.sql) ở thư mục gốc và chạy toàn bộ tệp. Kiểm tra dòng **SẴN SÀNG theo các kiểm tra trên**. Tệp sử dụng thư mục dữ liệu mặc định của SQL Server. Mã đăng nhập ban đầu gồm 32 ký tự, chỉ hiện trong kết quả lần cài đầu. Với cấu hình cục bộ mặc định, dùng `Chay-N7.cmd` để đặt mật khẩu riêng.
+1. **Chuẩn bị CSDL.** Khi cài mới, kết nối đúng máy chủ trong SSMS, mở [`n7_phonggym.sql`](n7_phonggym.sql) ở thư mục gốc và chạy toàn bộ tệp. Kiểm tra dòng **SẴN SÀNG theo các kiểm tra trên**. Tệp sử dụng thư mục dữ liệu mặc định của SQL Server và tạo sẵn tài khoản demo `admin` / `123456` (băm `PBKDF2-SHA256`). Nên đổi mật khẩu ngay sau lần đăng nhập đầu tiên.
 2. **Nếu đã có dữ liệu**, dùng trình khởi chạy ở cách 1 để nâng cấp CSDL N7 cục bộ. Khi phát hiện bảng có sẵn, tệp SQL cài mới bỏ qua khởi tạo và chỉ kiểm tra cấu trúc.
 3. **Biên dịch.** Mở solution trong Visual Studio, nhấp phải solution → **Restore NuGet Packages**, sau đó chọn **Build → Rebuild Solution**. Nếu máy chưa có cấu hình riêng, lần build đầu tạo `n7_phonggym/Database.local.config` từ [tệp mẫu](n7_phonggym/Connections.example.config).
 4. **Kiểm tra kết nối** trong `Database.local.config` cạnh `Web.config`. Đặt `Data Source` trùng tên máy chủ trong SSMS và `Initial Catalog` trùng tên CSDL. Với cấu hình SQL riêng, chạy website bằng Visual Studio.

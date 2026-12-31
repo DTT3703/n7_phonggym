@@ -62,9 +62,7 @@ try{
             throw "Cài SQL lần $round chưa đạt."
         }
         if($round -eq 1){
-            $code=$results.Tables[0].Rows[0][1]
-            if($code -cnotmatch '^[0-9A-F]{32}$'){throw 'Thiếu mã ban đầu.'}
-            $admin=[pscredential]::new('admin',(ConvertTo-SecureString $code -AsPlainText -Force))
+            $admin=[pscredential]::new('admin',(ConvertTo-SecureString '123456' -AsPlainText -Force))
         }elseif($results.Tables[0].Columns.Contains('Tên đăng nhập')){
             throw 'Chạy lại đã cấp lại mã.'
         }
@@ -79,7 +77,7 @@ try{
         catch{if($_.Exception.Response -or $i -eq 19){throw}; Start-Sleep -Milliseconds 500}
     }
     if($landing.Content -notmatch 'txtUsername' -or $landing.Content -match 'alert-danger'){throw 'Trang mặc định lỗi.'}
-    if(!$landing.Content.Contains('Chay-N7.cmd')){throw 'Thiếu hướng dẫn tài khoản khởi tạo.'}
+    if($landing.Content.Contains('Chay-N7.cmd')){throw 'Tài khoản mặc định vẫn dùng mã khởi tạo.'}
     & "$PSScriptRoot\Test-Admin.ps1" -Server $Server -Database $db -Url $url -Admin $admin -TestFlows
 }finally{
     if($iis -and !$iis.HasExited){$iis.Kill(); $iis.WaitForExit()}

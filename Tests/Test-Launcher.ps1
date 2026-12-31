@@ -8,12 +8,10 @@ $cfg=Join-Path $root 'n7_phonggym\Database.local.config'
 if(!(Test-Path "$root\Chay-N7.cmd") -or !(Test-Path $start)){throw 'Thiếu trình khởi chạy.'}
 $previous=[IO.File]::ReadAllBytes($cfg)
 $db='N7_Test_'+[guid]::NewGuid().ToString('N')
-$secret=ConvertTo-SecureString ([guid]::NewGuid().ToString('N')+'!') -AsPlainText -Force
+$secret=ConvertTo-SecureString '123456' -AsPlainText -Force
 $admin=[pscredential]::new('admin',$secret)
 $prompts=[Collections.Generic.Queue[object]]::new()
 $prompts.Enqueue('Y')
-$prompts.Enqueue($secret)
-$prompts.Enqueue($secret)
 function Read-Host([string]$Prompt,[switch]$AsSecureString){
     if(!$prompts.Count){throw "Yêu cầu nhập ngoài dự kiến $Prompt"}
     $answer=$prompts.Dequeue()
