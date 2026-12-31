@@ -18,6 +18,13 @@
             <div>Lượt gia hạn<strong><%= Stats.Renewals.Length %></strong></div>
             <div>Còn hạn<strong><%= Stats.Active %></strong></div><div>Trong <%= ReminderDays %> ngày<strong><%= Stats.Soon.Length %></strong></div><div>Đã hết hạn<strong><%= Stats.Expired %></strong></div></div>
         <small>* Hội viên mới được tính theo lần kích hoạt đầu tiên. Gia hạn tính từ lần kích hoạt thứ hai cùng ca. Dấu — ở ngày tạo hồ sơ là dữ liệu cũ chưa có ngày tạo.</small>
+        <% } else if(Kind==9) { int all=Present+Absent+Canceled; %>
+        <div class="adm-facts">
+            <div>Có mặt · <%= Present %><strong class="text-success"><%= Rate(Present,all) %></strong></div>
+            <div>Vắng · <%= Absent %><strong><%= Rate(Absent,all) %></strong></div>
+            <div>Hủy · <%= Canceled %><strong class="text-danger"><%= Rate(Canceled,all) %></strong></div>
+        </div>
+        <small>Mỗi người trong một buổi đã chốt hoặc đã hủy tính một lượt. Buổi nhóm tính riêng từng người. Loại trừ lịch cũ thiếu danh sách và buổi đang chờ điểm danh.</small>
         <% } else if(Kind>=7) { %>
         <small>Hiện có <%: Stats.Staff %> nhân viên, trong đó <%: Stats.Trainers %> PT. Tổng lịch gồm cả buổi đã hủy và lịch cũ. Chỉ buổi hoàn thành được tính là đã dạy.</small>
         <% } else { %>

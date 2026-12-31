@@ -10,7 +10,7 @@ namespace n7_phonggym
     {
         protected override bool RequiresAdmin { get { return false; } }
         protected readonly string[] Names={"Chi tiết giao dịch","Doanh thu ngày","Doanh thu tháng","Doanh thu năm",
-            "Phương thức thanh toán","Gói tập và doanh thu","Hội viên","Lịch theo PT","Chi tiết lịch tập"};
+            "Phương thức thanh toán","Gói tập và doanh thu","Hội viên","Lịch theo PT","Chi tiết lịch tập","Chuyên cần hội viên"};
         protected int Kind;
         protected string[] Head;
         protected string QueryText, Total;
@@ -22,6 +22,38 @@ namespace n7_phonggym
         }
         protected readonly List<CoachResult> Performance=new List<CoachResult>();
         protected int MaxCompleted;
+        protected int Present, Absent, Canceled;
+        protected static string Rate(int part,int all)
+        {
+            return all==0 ? "—" : (100m*part/all).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("vi-VN"))+"%";
+        }
+
+        private void LoadAttendance()
+        {
+            Head=new[]{"Hội viên","Tổng lượt","Có mặt","Tỷ lệ có mặt","Vắng","Tỷ lệ vắng","Hủy","Tỷ lệ hủy"};
+            var records=Rows(@"SELECT h.HoTen,h.ID_MHV,
+                    SUM(CASE WHEN l.TinhTrang<>N'Đã hủy' AND a.CoMat=1 THEN 1 ELSE 0 END) CoMat,
+                    SUM(CASE WHEN l.TinhTrang<>N'Đã hủy' AND a.CoMat=0 THEN 1 ELSE 0 END) Vang,
+                    SUM(CASE WHEN l.TinhTrang=N'Đã hủy' THEN 1 ELSE 0 END) Huy
+                FROM dbo.DIEM_DANH_PT a JOIN dbo.LK_LICH_TAP l ON l.ID_Buoi=a.ID_Buoi
+                JOIN dbo.HOI_VIEN h ON h.ID_MHV=a.ID_MHV
+                WHERE l.NgayTap BETWEEN @start AND @end
+                    AND (l.TinhTrang=N'Đã hủy' OR (l.TinhTrang IN (N'Hoàn thành',N'Vắng') AND a.CoMat IS NOT NULL))
+                GROUP BY h.HoTen,h.ID_MHV ORDER BY h.HoTen,h.ID_MHV",P("@start",Stats.From),P("@end",Stats.To));
+            foreach(DataRow r in records.Rows)
+            {
+                int present=(int)r["CoMat"], absent=(int)r["Vang"], canceled=(int)r["Huy"];
+                int total=present+absent+canceled;
+                if(Add(0,total,r["HoTen"]+" · HV"+r["ID_MHV"],total.ToString(),
+                       present.ToString(),Rate(present,total),absent.ToString(),Rate(absent,total),
+                       canceled.ToString(),Rate(canceled,total)))
+                {
+                    Present+=present;
+                    Absent+=absent;
+                    Canceled+=canceled;
+                }
+            }
+        }
         private decimal income;
         private int count;
 
@@ -90,6 +122,7 @@ namespace n7_phonggym
                         !r.IsNull("ConDen")?(soon.Contains(r)?"Sắp hết hạn":"Còn hạn"):r.IsNull("HetHan")?"Chưa kích hoạt":"Hết hạn",
                         Date(r.IsNull("ConDen")?r["HetHan"]:r["ConDen"]));
             }
+            else if(Kind==9) LoadAttendance();
             else
             {
                 var schedule=Stats.Schedule.AsEnumerable().Where(r=>Stats.InPeriod(r["NgayTap"]));
@@ -125,7 +158,7 @@ namespace n7_phonggym
                         r["HoTen"]+" · NV"+r["ID_MNV"],r["SoLuongHV"].ToString(),r["CoMat"].ToString(),(string)r["TinhTrang"]);
                 }
             }
-            Total=count+(Kind<5?" phiếu":Kind==5?" lượt kích hoạt":Kind==6?" hội viên":" lịch tập");
+            Total=count+(Kind<5?" phiếu":Kind==5?" lượt kích hoạt":Kind==6?" hội viên":Kind==9?" lượt hội viên":" lịch tập");
             if(Kind<=5) Total+=" · "+AdminStats.Money(income);
             if(IsPostBack && Request.Form["action"]=="csv") Export();
         }
