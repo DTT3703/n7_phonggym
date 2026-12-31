@@ -15,6 +15,15 @@ namespace n7_phonggym
         protected string[] Times;
         protected bool CanTeach { get { return Manager || Trainer; } }
 
+        protected static string BookingBlock(DataRow person)
+        {
+            if(person.IsNull("LuotPTCon")) return "Cần đối soát lượt PT ở mục Ca tập";
+            if((int)person["LuotPTCon"]==0)
+                return (int)person["SoLuotPT"]==0 ? "Gói không bao gồm PT" : "Đã hết lượt PT";
+            if((int)person["SoLuotConLai"]<=0) return "Đã hết tổng lượt tập";
+            return "";
+        }
+
         private int[] Ids(string field)
         {
             return (Request.Form.GetValues(field) ?? new string[0]).Select(Number).Distinct().ToArray();
@@ -60,7 +69,8 @@ namespace n7_phonggym
                 SelectedPT=Trainer ? own : Number(Value("coach",Lesson?["ID_MNV"]));
                 Times=Convert.ToString(Lesson?["KhungGio"]).Split('-').Select(x=>x.Trim()).ToArray();
                 if(Times.Length!=2) Times=new[]{"",""};
-                People=Rows(@"SELECT d.*,h.HoTen FROM LK_DANG_KY d JOIN HOI_VIEN h ON d.ID_MHV=h.ID_MHV
+                People=Rows(@"SELECT d.*,h.HoTen,g.SoLuotPT FROM LK_DANG_KY d JOIN HOI_VIEN h ON d.ID_MHV=h.ID_MHV
+                    JOIN CHI_TIET_DANG_KI c ON c.ID_CTG=d.ID_CTG JOIN GOI_TAP g ON g.ID_MGT=c.ID_MGT
                     WHERE d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today ORDER BY h.HoTen",P("@today",Today));
                 Chosen=IsPostBack || Lesson==null ? Ids("members") : Roster.AsEnumerable().Select(r=>(int)r["ID_MHV"]).ToArray();
                 if(ActionName=="save")

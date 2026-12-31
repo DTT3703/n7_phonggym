@@ -67,31 +67,45 @@
     <h3 class="mt-4">Hội viên tham gia <span id="size"></span></h3>
     <small>Chọn một người để tập 1–1 hoặc nhiều người cho lớp nhóm. Mỗi người có mặt sẽ dùng một lượt PT.</small>
     <div id="members" class="my-3" style="max-height:280px;overflow:auto">
-        <% foreach(DataRow r in People.Rows){ %>
-        <div data-group="<%= r["ID_CTG"] %>" class="py-1"><label><input type="checkbox" name="members" value="<%= r["ID_MHV"] %>" <%= Chosen.Contains((int)r["ID_MHV"]) && Group==(int)r["ID_CTG"]?"checked":"" %>>
-        <%: r["HoTen"] %> · HV<%= r["ID_MHV"] %> · <%: r.IsNull("LuotPTCon")?"Cần đối soát":r["LuotPTCon"]+" lượt PT còn lại" %> · đến <%= ((DateTime)r["NgayHetHan"]).ToString("dd/MM/yyyy") %></label></div>
+        <% foreach(DataRow r in People.Rows){ var blocked=BookingBlock(r); %>
+        <div data-group="<%= r["ID_CTG"] %>" class="py-2" data-block="<%: blocked %>"
+             data-start="<%= AdminStats.Iso((DateTime)r["NgayKichHoat"]) %>" data-end="<%= AdminStats.Iso((DateTime)r["NgayHetHan"]) %>">
+        <label><input type="checkbox" name="members" disabled value="<%= r["ID_MHV"] %>" <%= Chosen.Contains((int)r["ID_MHV"]) && Group==(int)r["ID_CTG"]?"checked":"" %>>
+        <%: r["HoTen"] %> · HV<%= r["ID_MHV"] %> · đến <%= ((DateTime)r["NgayHetHan"]).ToString("dd/MM/yyyy") %>
+        <span class="text-danger" data-reason><%: blocked %></span></label></div>
         <% } %>
     </div>
     <small id="empty">Chọn ca có hội viên đã đăng ký. Nếu danh sách trống, hãy kiểm tra đăng ký ở Tổng quan.</small>
-    <small id="hint">Để lưu, hãy đánh dấu ít nhất một hội viên trong danh sách.</small>
+    <small id="hint" role="status"></small>
     <label class="w-100 mt-3">Ghi chú (tối đa 500 ký tự)<textarea id="txtDanhGiaBuoi" class="form-control" maxlength="500" name="note"><%: Value("note",Lesson==null?"":Lesson["DanhGiaBuoi"]) %></textarea></label>
-    <div class="adm-actions"><button class="primary" name="action" value="save" id="btnSaveLichTap">Lưu lịch tập</button><a href="LichTap.aspx">Hủy thay đổi</a></div>
+    <div class="adm-actions"><button class="primary" name="action" value="save" id="btnSaveLichTap" disabled>Lưu lịch tập</button><a href="LichTap.aspx">Hủy thay đổi</a></div>
     <script>
     (function(){
         const group=document.getElementById('ddlChiTietGoi'), box=document.getElementById('members');
+        const date=document.getElementById('txtNgayTap'), hint=document.getElementById('hint');
         function refresh(){
-            let count=0, available=0;
+            let count=0, visible=0, available=0;
             box.querySelectorAll('[data-group]').forEach(row=>{
                 const cb=row.querySelector('input');
-                cb.disabled=row.hidden=row.dataset.group!==group.value;
-                if(!row.hidden){available++; if(cb.checked) count++;}
+                row.hidden=row.dataset.group!==group.value;
+                const reason=row.dataset.block || (!date.value ? 'Chọn ngày tập' :
+                    date.value<row.dataset.start ? 'Chưa đến ngày kích hoạt' :
+                    date.value>row.dataset.end ? 'Hết hạn vào ngày đã chọn' : '');
+                cb.disabled=row.hidden || !!reason;
+                row.querySelector('[data-reason]').textContent=reason ? ' · '+reason : '';
+                if(row.hidden) return;
+                visible++;
+                if(cb.disabled) { cb.checked=false; return; }
+                available++;
+                if(cb.checked) count++;
             });
             document.getElementById('size').textContent='('+count+')';
-            document.getElementById('empty').hidden=available>0;
-            document.getElementById('hint').hidden=!available || count>0;
+            document.getElementById('empty').hidden=visible>0;
+            hint.textContent=!visible || count ? '' : available ? 'Chọn hội viên để lưu lịch.' :
+                'Không có hội viên đủ điều kiện. Hãy kiểm tra gói, lượt PT và ngày tập.';
             document.getElementById('btnSaveLichTap').disabled=!count;
         }
-        box.onchange=group.onchange=refresh; refresh();
+        box.onchange=group.onchange=date.oninput=refresh; refresh();
     })();
     </script>
     <% } %>
