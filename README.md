@@ -154,59 +154,40 @@ Gói bắt đầu từ ngày thu tiền. Ngày hết hạn được tính bằng
 
 ## 6. Cơ sở dữ liệu
 
-### 📌 Danh Sách Các Bảng Chức Năng
+Bản cài mới tạo **24 bảng** trong `n7_phongGym`. [Tệp cài đặt](n7_phonggym.sql) chứa cấu trúc, dữ liệu ban đầu và bước kiểm tra. [Bản xuất cấu trúc](database/n7_phonggym-export.sql) dùng để tra cứu kiểu dữ liệu, khóa và ràng buộc.
 
-#### 1. Bảng `HỘI_VIÊN`
-* `ID_MHV` (INT, PK): Mã hội viên
-* `HoTen` (NVARCHAR(100)): Họ tên hội viên
-* `NgaySinh` (DATE): Ngày sinh
-* `GioiTinh` (NVARCHAR(10)): Giới tính
-* `DiaChi` (NVARCHAR(255)): Địa chỉ
+### Quan hệ chính
 
-#### 2. Bảng `GÓI_TẬP`
-* `ID_MGT` (INT, PK): Mã gói tập
-* `TenGoiTap` (NVARCHAR(100)): Tên gói tập
-* `SoThang` (INT): Thời hạn gói (tháng)
-* `SoLuotPT` (INT): Số lượt tập cùng PT
-* `SoLuotTuDo` (INT): Số lượt tập tự do
-* `MucGia` (DECIMAL(12,2)): Giá gói tập
+Sơ đồ tập trung vào đăng ký và đặt lịch. Một hội viên có thể đăng ký nhiều ca. Một ca có nhiều buổi, mỗi buổi có danh sách điểm danh riêng.
 
-#### 3. Bảng `CHI_TIẾT_GÓI`
-* `ID_CTG` (INT, PK): Mã chi tiết gói
-* `ID_MGT` (INT, FK): Mã gói tập
-* `TenChiTietGoi` (NVARCHAR(100)): Tên chi tiết gói
-* `SoLuongHVTốiDa` (INT): Số lượng hội viên tối đa
+```mermaid
+erDiagram
+    GOI_TAP ||--o{ CHI_TIET_DANG_KI : "có ca"
+    HOI_VIEN ||--o{ LK_DANG_KY : "đăng ký"
+    CHI_TIET_DANG_KI ||--o{ LK_DANG_KY : "nhận đăng ký"
+    LK_DANG_KY ||--o{ LICH_SU_DANG_KY : "ghi từng kỳ"
+    PHIEU_THU_GOI |o--o| LICH_SU_DANG_KY : "đối chiếu"
+    CHI_TIET_DANG_KI ||--o{ LK_LICH_TAP : "có buổi"
+    HUAN_LUYEN_VIEN ||--o{ LK_LICH_TAP : "phụ trách"
+    LK_LICH_TAP ||--o{ DIEM_DANH_PT : "lập danh sách"
+    HOI_VIEN ||--o{ DIEM_DANH_PT : "tham gia"
+```
 
-#### 4. Bảng `LK_ĐĂNG_KÝ`
-* `ID_MHV` (INT, PK, FK): Mã hội viên
-* `ID_CTG` (INT, PK, FK): Mã chi tiết gói
-* `NgayKichHoat` (DATE): Ngày bắt đầu
-* `NgayHetHan` (DATE): Ngày kết thúc
-* `SoLuotConLai` (INT): Số lượt tập còn lại
-* `TrangThai` (NVARCHAR(30)): Trạng thái đăng ký
+### Danh mục bảng
 
-#### 5. Bảng `NHÂN_VIÊN`
-* `ID_MNV` (INT, PK): Mã nhân viên
-* `HoTen` (NVARCHAR(100)): Họ tên nhân viên
-* `NgaySinh` (DATE): Ngày sinh
-* `GioiTinh` (NVARCHAR(10)): Giới tính
-* `TrinhDo` (NVARCHAR(100)): Trình độ chuyên môn
-* `ChuyenMon` (NVARCHAR(100)): Lĩnh vực chuyên môn
+| Nhóm | Bảng và mục đích |
+| --- | --- |
+| Hội viên và gói | `HOI_VIEN` lưu hồ sơ, `GOI_TAP` lưu giá và số lượt, `CHI_TIET_DANG_KI` lưu từng ca thuộc gói. |
+| Đăng ký và thanh toán | `LK_DANG_KY` lưu kỳ hiện tại, `LICH_SU_DANG_KY` lưu từng kỳ kích hoạt, `PHIEU_THU_GOI` lưu giao dịch thu tiền. |
+| Lịch và sổ tập | `LK_LICH_TAP` lưu buổi tập, `DIEM_DANH_PT` lưu từng người tham gia, `SO_TAP_PT` lưu chỉ số cơ thể và hướng dẫn tập luyện. |
+| Nhân sự | `NHAN_VIEN`, `HUAN_LUYEN_VIEN` và `PT_CHUYEN_GIA` liên kết qua `ID_MNV`. `CA_LAM` lưu thời gian làm việc, lương và thưởng ca. |
+| Thiết bị | `THIET_BI` và `BAO_TRI_THIET_BI` liên kết qua `ID_TB` để tra cứu lịch sử bảo trì từng máy. |
+| Tài khoản và vận hành | `TAI_KHOAN`, `HO_SO_ADMIN`, `CAI_DAT_GYM`, `NHAT_KY_ADMIN` và `THONG_BAO_DA_DOC` lưu quyền, hồ sơ quản trị, cấu hình, nhật ký và trạng thái đọc. |
+| Bảng từ cấu trúc cũ | `CAI_DAT_HE_THONG`, `NGAY_NGHI`, `HuanLuyenVien` và `PT_ChuyenGia` còn trong tệp SQL. Mã hiện tại đọc ngày nghỉ từ `CAI_DAT_GYM.NgayNghi` và dùng hai bảng PT có dấu gạch dưới. |
 
-#### 6. Bảng `LK_LỊCH_TẬP`
-* `ID_CTG` (INT, PK, FK): Mã chi tiết gói
-* `ID_MNV` (INT, PK, FK): Mã nhân viên (PT)
-* `NgayTap` (DATE, PK): Ngày tập
-* `KhungGio` (NVARCHAR(50), PK): Khung giờ tập
-* `SoLuongHV` (INT): Số lượng hội viên
-* `DanhGiaBuoi` (NVARCHAR(500)): Đánh giá buổi tập
+### Các khóa và trường cần chú ý
 
-#### 7. Bảng `HUẤN_LUYỆN_VIÊN`
-* `ID_MNV` (INT, PK, FK): Mã nhân viên (Kế thừa từ NHÂN_VIÊN)
-* `GiaBieuDay` (DECIMAL(12,2)): Giá biểu dạy
-* `HeSoHoaHong` (DECIMAL(5,2)): Hệ số hoa hồng
-
-#### 8. Bảng `PT_CHUYÊN_GIA`
-* `ID_MNV` (INT, PK, FK): Mã nhân viên (Kế thừa từ HUẤN_LUYỆN_VIÊN)
-* `PhuCapVIP` (DECIMAL(12,2)): Phụ cấp VIP
-* `HeSoKinhNghiem` (DECIMAL(5,2)): Hệ số kinh nghiệm
+- `LK_DANG_KY` dùng khóa ghép `(ID_MHV, ID_CTG)`. Gia hạn cùng ca cập nhật dòng hiện tại. `SoLuotConLai` là tổng lượt và `LuotPTCon` là phần còn được dùng với PT.
+- `LICH_SU_DANG_KY.ID_Phieu` liên kết đến `PHIEU_THU_GOI.ID` khi có phiếu. Khi nâng cấp, hệ thống lấy lại các kỳ từ phiếu thu và đăng ký cũ còn lưu. Kỳ đã bị ghi đè và không còn phiếu tương ứng sẽ thiếu trong lịch sử.
+- `LK_LICH_TAP` dùng khóa chính `ID_Buoi`. `DIEM_DANH_PT` dùng khóa ghép `(ID_Buoi, ID_MHV)` để mỗi hội viên chỉ xuất hiện một lần trong một buổi.
+- Trường `PhienBan` kiểu `rowversion` giúp phát hiện dữ liệu bị sửa ở phiên khác. Nếu gặp cảnh báo, tải lại bản ghi trước khi tiếp tục.
