@@ -34,7 +34,7 @@
                 </div>
                 <small>Đặt hai giờ giống nhau nếu mở cửa 24 giờ.</small>
                 <label class="reminder">Cảnh báo gói sắp hết hạn trước <input type="number" required name="SoNgayNhac" min="1" max="60" value="<%: Value("SoNgayNhac") %>" /> ngày</label>
-                <small>Hiển thị trên Tổng quan, từ 1 đến 60 ngày.</small>
+                <small>Áp dụng cho Tổng quan, Báo cáo và Thông báo hội viên, từ 1 đến 60 ngày.</small>
             </article>
         </div>
         <div class="stack">

@@ -21,14 +21,14 @@
     <% if (AdminMode) { %>
     <div class="adm-facts">
         <div>Thu hôm nay<strong><%: Money(Stats.TodayIncome) %></strong></div>
-        <div>Hết hạn trong 7 ngày<strong><%: Stats.Soon.Length %></strong></div>
+        <div>Hết hạn trong <%= ReminderDays %> ngày<strong><%: Stats.Soon.Length %></strong></div>
         <div>Đã hết hạn<strong><%: Stats.Expired %></strong></div>
         <div>Nhân viên · PT<strong><%: Stats.Staff %> · <%: Stats.Trainers %></strong></div>
         <div>Gói có người còn hạn<strong><%: Stats.ActivePlans %></strong></div>
     </div>
     <% if(Stats.Stale>0) { %><small class="alert alert-warning"><%: Stats.Stale %> đăng ký còn ghi hiệu lực dù đã quá hạn. Thống kê tính theo ngày thực tế.</small><% } %>
     <details class="adm-details" open>
-        <summary>Phân tích theo kỳ · <%: Stats.Entries.Length %> lượt kích hoạt · <%: Money(Stats.Sales.Sum(r=>(decimal)r["SoTien"])) %></summary>
+        <summary>Phân tích theo kỳ · <%: Stats.Entries.Length %> lượt kích hoạt (gồm <%= Stats.Renewals.Length %> gia hạn) · <%: Money(Stats.Sales.Sum(r=>(decimal)r["SoTien"])) %></summary>
         <gym:Period runat="server" />
         <div class="charts">
             <div><h3>Gói được đăng ký nhiều nhất</h3>
@@ -44,7 +44,7 @@
                 <% } %>
             </div>
             <div><h3>Hội viên đăng ký theo tháng</h3>
-                <small>Lần kích hoạt đầu tiên còn lưu, không phải ngày tạo hồ sơ.</small>
+                <small>Tính theo lần kích hoạt đầu tiên trong lịch sử.</small>
                 <% foreach(var m in Stats.NewMembers.GroupBy(r=>((DateTime)r["LanDau"]).ToString("MM/yyyy"))) { %>
                     <div class="line"><%: m.Key %><b><%: m.Count() %></b></div>
                     <div class="adm-track"><i style="width:<%= 100*m.Count()/Stats.NewMembers.Length %>%"></i></div>
@@ -63,7 +63,7 @@
         <% foreach(var row in Stats.Schedule.AsEnumerable().Where(r=>(DateTime)r["NgayTap"]==Today && (string)r["TinhTrang"]!="Đã hủy")) { %>
             <div class="adm-list"><%: row["TenChiTietGoi"] %> · <%: row["HoTen"] %><b><%: row["KhungGio"] %></b></div>
         <% } %>
-        <h3>Hội viên hết hạn trong 7 ngày</h3>
+        <h3>Hội viên hết hạn trong <%= ReminderDays %> ngày</h3>
         <% if(Stats.Soon.Length==0) { %><small>Không có hội viên sắp hết hạn.</small><% } %>
         <% foreach(var row in Stats.Soon) { %><div class="adm-list"><%: row["HoTen"] %><b><%: ((DateTime)row["ConDen"]).ToString("dd/MM/yyyy") %></b></div><% } %>
     </details>
@@ -81,7 +81,7 @@
                 <% for (int i=5; i>=0; i--) {
                     var start = Today.AddDays(1-Today.Day).AddMonths(-i);
                     var end = start.AddMonths(1);
-                    int packages = Registrations.AsEnumerable().Count(r => (int)r["State"] != 3 && (DateTime)r["NgayKichHoat"] >= start && (DateTime)r["NgayKichHoat"] < end && (DateTime)r["NgayKichHoat"] <= Today);
+                    int packages = Activations.AsEnumerable().Count(r => (DateTime)r["NgayKichHoat"] >= start && (DateTime)r["NgayKichHoat"] < end && (DateTime)r["NgayKichHoat"] <= Today);
                     decimal income = Receipts.AsEnumerable().Where(r => (DateTime)r["NgayThu"] >= start && (DateTime)r["NgayThu"] < end).Sum(r => (decimal)r["SoTien"]);
                 %>
                 <div data-packages="<%= packages %>" data-income="<%= income.ToString(CultureInfo.InvariantCulture) %>">
@@ -89,7 +89,7 @@
                 </div>
                 <% } %>
             </div>
-            <small id="caption">Theo ngày kích hoạt gần nhất của từng đăng ký, bỏ qua gói đã hủy.</small>
+            <small id="caption">Theo ngày kích hoạt của từng kỳ, gồm cả gia hạn.</small>
         </article>
         <article>
             <h3>Trạng thái đăng ký</h3>

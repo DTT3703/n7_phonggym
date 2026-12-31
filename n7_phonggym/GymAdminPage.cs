@@ -26,6 +26,7 @@ namespace n7_phonggym
         public string ErrorMessage { get; protected set; }
         public string Notice { get; private set; }
         public DateTime Today { get; private set; }
+        public int ReminderDays { get { return (int)Gym["SoNgayNhac"]; } }
         protected byte[] Version { get { return (byte[])ViewState["version"]; } }
 
         protected static SqlConnection Connection()
@@ -79,7 +80,7 @@ namespace n7_phonggym
                         var profile = new DataTable();
                         adapter.Fill(profile);
                         if (profile.Rows.Count==0) throw new ArgumentException("Tài khoản không còn tồn tại.");
-                        Alerts=ThongBao.ListAlerts((int)Session["ID_TK"],Today);
+                        Alerts=ThongBao.ListAlerts((int)Session["ID_TK"],Today,ReminderDays);
                         AdminProfile=profile.Rows[0];
                     }
                 }

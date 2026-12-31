@@ -14,13 +14,14 @@
         <gym:Period runat="server" />
         <% if(Kind==6) { %>
         <div class="adm-facts"><div>Hội viên<strong><%= Stats.Members %></strong></div><div>Mới trong kỳ*<strong><%= Stats.NewMembers.Length %></strong></div>
-            <div>Còn hạn<strong><%= Stats.Active %></strong></div><div>Trong 7 ngày<strong><%= Stats.Soon.Length %></strong></div><div>Đã hết hạn<strong><%= Stats.Expired %></strong></div></div>
-        <small>* Theo lần kích hoạt đầu còn lưu. Chưa có ngày tạo hồ sơ và dữ liệu tách gia hạn. Trạng thái tính trên toàn bộ hội viên hôm nay.</small>
+            <div>Lượt gia hạn<strong><%= Stats.Renewals.Length %></strong></div>
+            <div>Còn hạn<strong><%= Stats.Active %></strong></div><div>Trong <%= ReminderDays %> ngày<strong><%= Stats.Soon.Length %></strong></div><div>Đã hết hạn<strong><%= Stats.Expired %></strong></div></div>
+        <small>* Hội viên mới được tính theo lần kích hoạt đầu tiên. Gia hạn tính từ lần kích hoạt thứ hai cùng ca. Dấu — ở ngày tạo hồ sơ là dữ liệu cũ chưa có ngày tạo.</small>
         <% } else if(Kind>=7) { %>
         <small>Hiện có <%: Stats.Staff %> nhân viên, trong đó <%: Stats.Trainers %> PT. Tổng lịch gồm cả buổi đã hủy. KPI thực dạy chỉ tính buổi hoàn thành.</small>
         <% } else { %>
         <small>Chỉ cộng phiếu thu đã ghi nhận. Không đủ căn cứ xác định doanh thu của đăng ký thiếu phiếu.</small>
-        <% if(Kind==5){ %><small>Xếp theo lượt kích hoạt mới nhất còn lưu trên mỗi cặp hội viên và ca, bỏ qua gói hủy. Doanh thu theo ngày thu.</small><% } %>
+        <% if(Kind==5){ %><small>Tính từng kỳ kích hoạt, gồm cả gia hạn. Doanh thu theo ngày thu.</small><% } %>
         <% } %>
         <div class="adm-list"><b>Tổng sau lọc</b><strong id="total"><%: Total %></strong></div>
         <div class="scroll"><table data-page><thead><tr><% foreach(var col in Head){ %><th><%: col %></th><% } %></tr></thead>

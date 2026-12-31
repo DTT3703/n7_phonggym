@@ -8,7 +8,7 @@ namespace n7_phonggym
 {
     public partial class WebForm1 : GymAdminPage
     {
-        protected DataTable Members, Plans, Registrations, Receipts;
+        protected DataTable Members, Plans, Registrations, Receipts, Activations;
         protected decimal Cash, Transfers;
         protected int ActiveMembers, Expiring, Sessions;
         protected readonly string[] Labels = { "Đang hiệu lực", "Sắp hết hạn", "Hết hạn", "Đã hủy", "Sắp bắt đầu" };
@@ -31,7 +31,7 @@ SELECT c.ID_CTG, c.TenChiTietGoi, g.TenGoiTap, g.SoThang, g.MucGia,
        AND d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today
        AND d.NgayKichHoat<=DATEADD(month,g.SoThang,@today)) AS ConCho
 FROM dbo.CHI_TIET_DANG_KI c JOIN dbo.GOI_TAP g ON g.ID_MGT=c.ID_MGT WHERE c.MoDangKy=1 ORDER BY c.ID_CTG;
-" + AdminStats.RegistrationSql + AdminStats.ReceiptSql + @"
+" + AdminStats.RegistrationSql + AdminStats.ReceiptSql + AdminStats.ActivationSql + @"
 SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today AND TinhTrang<>N'Đã hủy';";
             var data = new DataSet();
             using (var db = Connection())
@@ -45,9 +45,10 @@ SELECT COUNT(*) FROM dbo.LK_LICH_TAP WHERE NgayTap=@today AND TinhTrang<>N'Đã 
             Plans = data.Tables[1];
             Registrations = data.Tables[2];
             Receipts = data.Tables[3];
-            Sessions = (int)data.Tables[4].Rows[0][0];
+            Activations = data.Tables[4];
+            Sessions = (int)data.Tables[5].Rows[0][0];
             if (AdminMode)
-                using (var db = Connection()) Stats = new AdminStats(db, Request, Today, Registrations, Receipts);
+                using (var db = Connection()) Stats = new AdminStats(db, Request, Today, Registrations, Receipts, Activations, ReminderDays);
             Counts = new int[Labels.Length];
             foreach (DataRow row in Registrations.Rows) Counts[(int)row["State"]]++;
             Expiring = Counts[1];
@@ -107,7 +108,14 @@ IF @@ROWCOUNT=0
     INSERT dbo.LK_DANG_KY (ID_MHV,ID_CTG,NgayKichHoat,NgayHetHan,SoLuotConLai,LuotPTCon,TrangThai)
     VALUES (@member,@plan,@start,@end,@visits,@pt,N'Đang hiệu lực');
 INSERT dbo.PHIEU_THU_GOI (MaYeuCau,ID_MHV,ID_CTG,ID_TK,TenGoi,NgayKichHoat,NgayHetHan,SoTien,HinhThuc)
-VALUES (@request,@member,@plan,@staff,@name,@start,@end,@price,@method);";
+VALUES (@request,@member,@plan,@staff,@name,@start,@end,@price,@method);
+DECLARE @receipt bigint=CONVERT(bigint,SCOPE_IDENTITY());
+INSERT dbo.LICH_SU_DANG_KY(ID_MHV,ID_CTG,NgayKichHoat,NgayHetHan,ID_Phieu)
+VALUES (@member,@plan,@start,@end,@receipt);
+INSERT dbo.NHAT_KY_ADMIN(ID_TK,TenDangNhap,VaiTro,HanhDong,NoiDung,ThanhCong)
+SELECT ID_TK,TenDangNhap,VaiTro,N'Thu tiền gói tập',
+       CONCAT(N'Phiếu PT',@receipt,N' · HV',@member,N' · ca #',@plan,N' · ',@price,N' đ · ',@method),1
+FROM dbo.TAI_KHOAN WHERE ID_TK=@staff;";
             try
             {
                 using (var db = Connection())

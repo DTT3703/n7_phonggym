@@ -3,7 +3,7 @@
 <asp:Content ContentPlaceHolderID="Body" runat="server">
     <article>
         <div class="section-head">
-            <div><h2><%= Unread %> thông báo chưa đọc</h2><small>Hạn hội viên và bảo trì trong 7 ngày tới, quá hạn và dữ liệu cần đối chiếu.</small></div>
+            <div><h2><%= Unread %> thông báo chưa đọc</h2><small>Hạn hội viên trong <%= ReminderDays %> ngày, bảo trì trong 7 ngày, các mục quá hạn và dữ liệu cần đối chiếu.</small></div>
             <% if(Unread>0){ %><button class="primary" name="read" value="all" onclick="return confirm('Đánh dấu tất cả thông báo đã đọc?')">Đọc tất cả</button><% } %>
         </div>
         <% if(Alerts.Rows.Count==0){ %><small>Chưa có thông báo.</small><% } %>

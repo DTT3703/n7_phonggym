@@ -37,7 +37,7 @@ namespace n7_phonggym
             QueryText=Filter("q");
             var entries=Rows(AdminStats.RegistrationSql,P("@today",Today),P("@days",Gym["SoNgayNhac"]));
             var receipts=Rows(AdminStats.ReceiptSql);
-            using(var db=Connection()) Stats=new AdminStats(db,Request,Today,entries,receipts);
+            using(var db=Connection()) Stats=new AdminStats(db,Request,Today,entries,receipts,Rows(AdminStats.ActivationSql),ReminderDays);
             if(Kind==0)
             {
                 Head=new[]{"Phiếu","Ngày thu","Hội viên","Gói tập","Thanh toán","Người thu","Số tiền"};
@@ -72,11 +72,13 @@ namespace n7_phonggym
             }
             else if(Kind==6)
             {
-                Head=new[]{"Hội viên","Kích hoạt đầu còn lưu","Mới trong kỳ","Trạng thái hôm nay","Hạn gần nhất"};
+                Head=new[]{"Hội viên","Tạo hồ sơ","Kích hoạt đầu","Mới trong kỳ","Lượt gia hạn","Trạng thái hôm nay","Hạn gần nhất"};
+                var renewals=Stats.Renewals.ToLookup(r=>r["ID_MHV"]);
                 var first=new HashSet<DataRow>(Stats.NewMembers);
                 var soon=new HashSet<DataRow>(Stats.Soon);
                 foreach(DataRow r in Stats.People.Rows)
-                    Add(0,1,r["HoTen"]+" · HV"+r["ID_MHV"],Date(r["LanDau"]),first.Contains(r)?"Có":"—",
+                    Add(0,1,r["HoTen"]+" · HV"+r["ID_MHV"],Date(r["NgayTao"]),Date(r["LanDau"]),
+                        first.Contains(r)?"Có":"—",renewals[r["ID_MHV"]].Count().ToString(),
                         !r.IsNull("ConDen")?(soon.Contains(r)?"Sắp hết hạn":"Còn hạn"):r.IsNull("HetHan")?"Chưa kích hoạt":"Hết hạn",
                         Date(r.IsNull("ConDen")?r["HetHan"]:r["ConDen"]));
             }

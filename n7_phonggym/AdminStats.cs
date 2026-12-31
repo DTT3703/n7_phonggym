@@ -19,6 +19,13 @@ JOIN dbo.TAI_KHOAN t ON t.ID_TK=p.ID_TK
 JOIN dbo.CHI_TIET_DANG_KI c ON c.ID_CTG=p.ID_CTG
 WHERE p.HinhThuc IN ('CASH','QR') AND p.SoTien>=0 AND p.NgayThu<=CONVERT(datetime2(0),SYSDATETIME())
 ORDER BY p.NgayThu DESC, p.ID DESC;";
+        // Đánh số trước khi lọc kỳ báo cáo để gia hạn không trở thành lần đầu.
+        public const string ActivationSql = @"
+SELECT s.ID_MHV,s.ID_CTG,c.ID_MGT,g.TenGoiTap,s.NgayKichHoat,s.NgayHetHan,
+       ROW_NUMBER() OVER(PARTITION BY s.ID_MHV,s.ID_CTG ORDER BY s.NgayKichHoat,s.ID) AS LanThu
+FROM dbo.LICH_SU_DANG_KY s
+JOIN dbo.CHI_TIET_DANG_KI c ON s.ID_CTG=c.ID_CTG
+JOIN dbo.GOI_TAP g ON c.ID_MGT=g.ID_MGT;";
         public const string RegistrationSql = @"
 SELECT d.ID_MHV,d.ID_CTG,c.ID_MGT,h.HoTen,d.NgayKichHoat,d.NgayHetHan,g.TenGoiTap,c.TenChiTietGoi,
     CASE WHEN d.TrangThai=N'Đã hủy' THEN 3
@@ -33,7 +40,7 @@ ORDER BY d.NgayKichHoat DESC, d.ID_MHV DESC, d.ID_CTG;";
         public readonly string Range;
         public readonly int Staff, Trainers, Members, Active, Expired, ActivePlans;
         public readonly DataTable Schedule, Packages, People;
-        public readonly DataRow[] Entries, Sales, Soon, NewMembers;
+        public readonly DataRow[] Entries, Renewals, Sales, Soon, NewMembers;
         public readonly decimal TodayIncome;
         public readonly int Stale;
         public static string Iso(DateTime d) { return d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); }
@@ -46,7 +53,7 @@ ORDER BY d.NgayKichHoat DESC, d.ID_MHV DESC, d.ID_CTG;";
         }
         public static string Money(decimal value) { return value.ToString("#,##0.##", CultureInfo.GetCultureInfo("vi-VN")) + " ₫"; }
 
-        public AdminStats(SqlConnection db, HttpRequest request, DateTime today, DataTable registrations, DataTable receipts)
+        public AdminStats(SqlConnection db, HttpRequest request, DateTime today, DataTable registrations, DataTable receipts, DataTable activations, int reminderDays)
         {
             Range = request.QueryString["range"] ?? "month";
             To = today;
@@ -69,11 +76,12 @@ FROM dbo.LK_LICH_TAP l JOIN dbo.NHAN_VIEN n ON n.ID_MNV=l.ID_MNV
 JOIN dbo.CHI_TIET_DANG_KI c ON c.ID_CTG=l.ID_CTG
 WHERE l.NgayTap=@today OR l.NgayTap BETWEEN @from AND @to ORDER BY l.NgayTap,l.KhungGio,l.ID_MNV,l.ID_CTG;
 SELECT DISTINCT g.ID_MGT,g.TenGoiTap FROM dbo.GOI_TAP g JOIN dbo.CHI_TIET_DANG_KI c ON g.ID_MGT=c.ID_MGT;
-SELECT h.ID_MHV,h.HoTen,MIN(d.NgayKichHoat) AS LanDau,
+SELECT h.ID_MHV,h.HoTen,h.NgayTao,
+ (SELECT MIN(s.NgayKichHoat) FROM dbo.LICH_SU_DANG_KY s WHERE s.ID_MHV=h.ID_MHV) AS LanDau,
  MAX(CASE WHEN d.TrangThai=N'Đang hiệu lực' AND @today BETWEEN d.NgayKichHoat AND d.NgayHetHan THEN d.NgayHetHan END) AS ConDen,
  MAX(CASE WHEN d.TrangThai=N'Hết hạn' OR d.NgayHetHan<@today THEN d.NgayHetHan END) AS HetHan
 FROM dbo.HOI_VIEN h LEFT JOIN dbo.LK_DANG_KY d ON d.ID_MHV=h.ID_MHV AND d.TrangThai<>N'Đã hủy'
-GROUP BY h.ID_MHV,h.HoTen ORDER BY LanDau DESC,h.ID_MHV;", db))
+GROUP BY h.ID_MHV,h.HoTen,h.NgayTao ORDER BY LanDau DESC,h.ID_MHV;", db))
             {
                 adapter.SelectCommand.Parameters.Add("@today",SqlDbType.Date).Value=today;
                 adapter.SelectCommand.Parameters.Add("@from",SqlDbType.Date).Value=From;
@@ -85,12 +93,13 @@ GROUP BY h.ID_MHV,h.HoTen ORDER BY LanDau DESC,h.ID_MHV;", db))
             Members=People.Rows.Count;
             Active=People.AsEnumerable().Count(r=>!r.IsNull("ConDen"));
             Expired=People.AsEnumerable().Count(r=>r.IsNull("ConDen") && !r.IsNull("HetHan"));
-            Soon=People.AsEnumerable().Where(r=>!r.IsNull("ConDen") && (DateTime)r["ConDen"]<=today.AddDays(7))
+            Soon=People.AsEnumerable().Where(r=>!r.IsNull("ConDen") && (DateTime)r["ConDen"]<=today.AddDays(reminderDays))
                 .OrderBy(r=>r["ConDen"]).ToArray();
             NewMembers=People.AsEnumerable().Where(r=>!r.IsNull("LanDau") && InPeriod(r["LanDau"]) && (DateTime)r["LanDau"]<=today).ToArray();
             ActivePlans=registrations.AsEnumerable().Where(r=>(int)r["State"]<=1).Select(r=>r["ID_MGT"]).Distinct().Count();
             Stale=registrations.AsEnumerable().Count(r=>(int)r["Lech"]==1);
-            Entries=registrations.AsEnumerable().Where(r=>(int)r["State"]!=3 && InPeriod(r["NgayKichHoat"]) && (DateTime)r["NgayKichHoat"]<=today).ToArray();
+            Entries=activations.AsEnumerable().Where(r=>InPeriod(r["NgayKichHoat"]) && (DateTime)r["NgayKichHoat"]<=today).ToArray();
+            Renewals=Entries.Where(r=>(long)r["LanThu"]>1).ToArray();
             Sales=receipts.AsEnumerable().Where(r=>InPeriod(r["NgayThu"])).ToArray();
             TodayIncome=receipts.AsEnumerable().Where(r=>((DateTime)r["NgayThu"]).Date==today).Sum(r=>(decimal)r["SoTien"]);
         }

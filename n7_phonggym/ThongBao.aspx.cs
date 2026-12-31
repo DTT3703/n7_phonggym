@@ -8,7 +8,7 @@ namespace n7_phonggym
     public partial class ThongBao : AdminPage
     {
         // Tính lại sự kiện từ nguồn. Chỉ lưu dấu đã đọc cho từng tài khoản.
-        internal static DataTable ListAlerts(int id,DateTime today)
+        internal static DataTable ListAlerts(int id,DateTime today,int reminderDays)
         {
             return Rows(@";WITH hv AS (
                 SELECT h.ID_MHV,h.HoTen,
@@ -21,7 +21,7 @@ namespace n7_phonggym
                     IIF(ConDen IS NULL,N'Hội viên đã hết hạn',N'Hội viên sắp hết hạn') Loai,
                     CONCAT(HoTen,N' · HV',ID_MHV) Ten,CONCAT(N'Ngày hết hạn ',CONVERT(char(10),COALESCE(ConDen,HetHan),103)) ChiTiet,
                     CAST(NULL AS int) ID_TB
-                FROM hv WHERE COALESCE(ConDen,HetHan)<=DATEADD(day,7,@today)
+                FROM hv WHERE COALESCE(ConDen,HetHan)<=DATEADD(day,@days,@today)
                 UNION ALL
                 SELECT CONCAT('sync:',d.ID_MHV,':',d.ID_CTG,':',CONVERT(char(8),d.NgayHetHan,112)),
                     N'Cần đối chiếu dữ liệu',CONCAT(h.HoTen,N' · Ca ',d.ID_CTG),
@@ -39,7 +39,7 @@ namespace n7_phonggym
                 WHERE t.TinhTrang<>N'Ngừng sử dụng' AND b.NgayTiepTheo<=DATEADD(day,7,@today)
             )
             SELECT a.*,d.NgayDoc FROM alerts a LEFT JOIN dbo.THONG_BAO_DA_DOC d ON d.ID_TK=@id AND d.MaThongBao=a.Ma
-            ORDER BY d.NgayDoc,a.Loai,a.Ma",P("@id",id),P("@today",today));
+            ORDER BY d.NgayDoc,a.Loai,a.Ma",P("@id",id),P("@today",today),P("@days",reminderDays));
         }
 
         protected override void LoadAdmin()
