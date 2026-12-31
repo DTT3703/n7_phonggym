@@ -21,7 +21,14 @@ namespace n7_phonggym
             if((int)person["LuotPTCon"]==0)
                 return (int)person["SoLuotPT"]==0 ? "Gói không bao gồm PT" : "Đã hết lượt PT";
             if((int)person["SoLuotConLai"]<=0) return "Đã hết tổng lượt tập";
-            return "";
+            return LichTapService.Available(person)==0 ? "Các lượt còn lại đã được đặt" : "";
+        }
+
+        protected static string Balance(DataRow person)
+        {
+            if(person.IsNull("LuotPTCon")) return "";
+            return string.Format(" · Còn {0} lượt PT · Đã đặt {1} · Khả dụng {2}",
+                person["LuotPTCon"],person["DaDat"],LichTapService.Available(person));
         }
 
         private int[] Ids(string field)
@@ -69,9 +76,9 @@ namespace n7_phonggym
                 SelectedPT=Trainer ? own : Number(Value("coach",Lesson?["ID_MNV"]));
                 Times=Convert.ToString(Lesson?["KhungGio"]).Split('-').Select(x=>x.Trim()).ToArray();
                 if(Times.Length!=2) Times=new[]{"",""};
-                People=Rows(@"SELECT d.*,h.HoTen,g.SoLuotPT FROM LK_DANG_KY d JOIN HOI_VIEN h ON d.ID_MHV=h.ID_MHV
+                People=Rows(@"SELECT d.*,h.HoTen,g.SoLuotPT," + LichTapService.ReservedSql + @" AS DaDat FROM LK_DANG_KY d JOIN HOI_VIEN h ON d.ID_MHV=h.ID_MHV
                     JOIN CHI_TIET_DANG_KI c ON c.ID_CTG=d.ID_CTG JOIN GOI_TAP g ON g.ID_MGT=c.ID_MGT
-                    WHERE d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today ORDER BY h.HoTen",P("@today",Today));
+                    WHERE d.TrangThai=N'Đang hiệu lực' AND d.NgayHetHan>=@today ORDER BY h.HoTen",P("@today",Today),P("@p2",Key));
                 Chosen=IsPostBack || Lesson==null ? Ids("members") : Roster.AsEnumerable().Select(r=>(int)r["ID_MHV"]).ToArray();
                 if(ActionName=="save")
                     Change(Key==0?"Đặt lịch":"Cập nhật lịch",work=>

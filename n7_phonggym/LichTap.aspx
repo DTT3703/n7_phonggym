@@ -72,6 +72,7 @@
              data-start="<%= AdminStats.Iso((DateTime)r["NgayKichHoat"]) %>" data-end="<%= AdminStats.Iso((DateTime)r["NgayHetHan"]) %>">
         <label><input type="checkbox" name="members" disabled value="<%= r["ID_MHV"] %>" <%= Chosen.Contains((int)r["ID_MHV"]) && Group==(int)r["ID_CTG"]?"checked":"" %>>
         <%: r["HoTen"] %> · HV<%= r["ID_MHV"] %> · đến <%= ((DateTime)r["NgayHetHan"]).ToString("dd/MM/yyyy") %>
+        <span class="fw-semibold"><%: Balance(r) %></span>
         <span class="text-danger" data-reason><%: blocked %></span></label></div>
         <% } %>
     </div>

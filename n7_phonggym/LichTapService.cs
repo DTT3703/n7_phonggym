@@ -10,6 +10,17 @@ namespace n7_phonggym
 {
     internal sealed class LichTapService
     {
+        // d là đăng ký đang xét. Không giữ chỗ hai lần khi sửa chính buổi @p2.
+        internal const string ReservedSql=@"(SELECT COUNT(*) FROM DIEM_DANH_PT a JOIN LK_LICH_TAP l ON l.ID_Buoi=a.ID_Buoi
+                 WHERE a.ID_MHV=d.ID_MHV AND l.ID_CTG=d.ID_CTG AND l.TinhTrang=N'Đã đặt'
+                 AND l.ID_Buoi<>@p2 AND l.NgayTap BETWEEN d.NgayKichHoat AND d.NgayHetHan)";
+
+        internal static int Available(DataRow person)
+        {
+            if(person.IsNull("LuotPTCon")) return 0;
+            return Math.Max(0,Math.Min((int)person["LuotPTCon"],(int)person["SoLuotConLai"])-(int)person["DaDat"]);
+        }
+
         private readonly N7Work work;
         private readonly int ownPT;
         private readonly DateTime now;
@@ -88,9 +99,7 @@ namespace n7_phonggym
             }
 
             var eligible=work.Query(@"SELECT d.ID_MHV,d.LuotPTCon,d.SoLuotConLai,
-                (SELECT COUNT(*) FROM DIEM_DANH_PT a JOIN LK_LICH_TAP l ON l.ID_Buoi=a.ID_Buoi
-                 WHERE a.ID_MHV=d.ID_MHV AND l.ID_CTG=d.ID_CTG AND l.TinhTrang=N'Đã đặt'
-                 AND l.ID_Buoi<>@p2 AND l.NgayTap BETWEEN d.NgayKichHoat AND d.NgayHetHan) AS DaDat
+                " + ReservedSql + @" AS DaDat
                 FROM LK_DANG_KY d WHERE d.ID_CTG=@p0 AND d.TrangThai=N'Đang hiệu lực'
                 AND @p1 BETWEEN d.NgayKichHoat AND d.NgayHetHan",group,day,id);
             foreach(int member in members)
@@ -98,7 +107,7 @@ namespace n7_phonggym
                 var r=eligible.AsEnumerable().FirstOrDefault(x=>(int)x["ID_MHV"]==member);
                 Check(r!=null,"Hội viên #"+member+" chưa đăng ký ca hoặc gói hết hạn vào ngày tập.");
                 Check(!r.IsNull("LuotPTCon"),"Cần đối soát lượt PT của hội viên #"+member+" ở mục Ca tập.");
-                Check(Math.Min((int)r["LuotPTCon"],(int)r["SoLuotConLai"])>(int)r["DaDat"],
+                Check(Available(r)>0,
                     "Hội viên #"+member+" đã dùng hoặc đặt hết lượt PT.");
             }
             string slot=start.ToString(@"hh\:mm")+" - "+end.ToString(@"hh\:mm");
