@@ -109,7 +109,9 @@ namespace n7_phonggym
             string collate = boDau ? " COLLATE Latin1_General_100_CI_AI" : "";
 
             var sql = new StringBuilder(@"
-SELECT nv.ID_MNV, nv.DangLam, nv.PhienBan, tk.TrangThaiTK, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
+SELECT nv.ID_MNV, nv.DangLam, nv.PhienBan, tk.TrangThaiTK,
+       CASE WHEN h.ID_MNV IS NOT NULL OR EXISTS(SELECT 1 FROM LK_LICH_TAP l WHERE l.ID_MNV=nv.ID_MNV)
+            THEN 1 ELSE 0 END AS CoLichDay, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
        h.GiaBieuDay, h.HeSoHoaHong, p.PhuCapVIP, p.HeSoKinhNghiem,
        CASE WHEN p.ID_MNV IS NOT NULL THEN N'PT chuyên gia'
             WHEN h.ID_MNV IS NOT NULL THEN N'Huấn luyện viên'

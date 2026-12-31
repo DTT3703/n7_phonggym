@@ -59,9 +59,14 @@ namespace n7_phonggym
             }
             Plans=Rows(@"SELECT c.*,g.TenGoiTap FROM CHI_TIET_DANG_KI c JOIN GOI_TAP g ON g.ID_MGT=c.ID_MGT
                 ORDER BY c.ID_CTG");
-            Coaches=Rows(@"SELECT n.ID_MNV,n.HoTen,n.ChuyenMon,p.ID_MNV AS VIP FROM NHAN_VIEN n
-                JOIN HUAN_LUYEN_VIEN h ON h.ID_MNV=n.ID_MNV LEFT JOIN PT_CHUYEN_GIA p ON p.ID_MNV=h.ID_MNV
-                WHERE n.DangLam=1 AND (@own=0 OR n.ID_MNV=@own) ORDER BY n.HoTen",P("@own",own));
+            bool history=Key==0 && Mode!="new" && !Trainer;
+            Coaches=Rows(@"SELECT n.ID_MNV,n.HoTen,n.ChuyenMon,p.ID_MNV AS VIP,
+                CASE WHEN n.DangLam=1 AND h.ID_MNV IS NOT NULL THEN 1 ELSE 0 END AS ActivePT
+                FROM NHAN_VIEN n LEFT JOIN HUAN_LUYEN_VIEN h ON h.ID_MNV=n.ID_MNV
+                LEFT JOIN PT_CHUYEN_GIA p ON p.ID_MNV=h.ID_MNV
+                WHERE (@own=0 OR n.ID_MNV=@own) AND ((n.DangLam=1 AND h.ID_MNV IS NOT NULL)
+                    OR (@history=1 AND EXISTS(SELECT 1 FROM LK_LICH_TAP l WHERE l.ID_MNV=n.ID_MNV)))
+                ORDER BY ActivePT DESC,n.HoTen",P("@own",own),P("@history",history));
 
             if(Key!=0)
             {

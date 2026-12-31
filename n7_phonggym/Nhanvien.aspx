@@ -127,6 +127,11 @@
                                                 <div><span class='badge rounded-pill <%# Eval("TrangThaiTK")==DBNull.Value ? "bg-light text-secondary" : (int)Eval("TrangThaiTK")==1 ? "bg-success-subtle text-success-emphasis" : "bg-danger-subtle text-danger-emphasis" %>'>
                                                     <%# Eval("TrangThaiTK")==DBNull.Value ? "Chưa cấp" : (int)Eval("TrangThaiTK")==1 ? "Đang hoạt động" : "Đã khóa" %>
                                                 </span></div>
+                                                <div class="mt-1 small d-flex gap-2">
+                                                    <a href='CaLam.aspx?nv=<%# Eval("ID_MNV") %>'>Ca làm</a>
+                                                    <asp:HyperLink runat="server" Visible='<%# (int)Eval("CoLichDay")==1 %>'
+                                                        NavigateUrl='<%# Eval("ID_MNV","LichTap.aspx?pt={0}") %>' Text="Lịch dạy" />
+                                                </div>
                                             </ItemTemplate>
                                         </asp:TemplateField>
                                         <asp:BoundField DataField="NgaySinh" HeaderText="Ngày Sinh" DataFormatString="{0:dd/MM/yyyy}" />

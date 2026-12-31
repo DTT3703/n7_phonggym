@@ -14,14 +14,14 @@
 <section class="metrics mb-4">
     <article>Buổi theo bộ lọc<strong><%= Sessions.Rows.Count %></strong></article>
     <article>Lượt đã xếp (trừ hủy)<strong><%= Sessions.AsEnumerable().Where(r=>(string)r["TinhTrang"]!="Đã hủy").Sum(r=>(long)(int)r["SoLuongHV"]) %></strong></article>
-    <article>PT đang làm<strong><%= Coaches.Rows.Count %></strong></article>
-    <article>PT chuyên gia<strong><%= Coaches.AsEnumerable().Count(r=>!r.IsNull("VIP")) %></strong></article>
+    <article>PT đang làm<strong><%= Coaches.AsEnumerable().Count(r=>(int)r["ActivePT"]==1) %></strong></article>
+    <article>PT chuyên gia<strong><%= Coaches.AsEnumerable().Count(r=>(int)r["ActivePT"]==1 && !r.IsNull("VIP")) %></strong></article>
 </section>
 <article>
     <div class="adm-tools" data-filters>
         <label>Tìm kiếm<input name="q" type="search" placeholder="Tên, mã HV, PT, gói, giờ…" value="<%: Keyword %>" maxlength="100"></label>
         <% if(!Trainer){ %><label>Huấn luyện viên<select name="pt" data-value="<%= SelectedPT %>"><option value="0">Tất cả PT</option>
-            <% foreach(DataRow r in Coaches.Rows){ %><option value="<%= r[0] %>"><%: r["HoTen"] %> · #<%= r[0] %></option><% } %>
+            <% foreach(DataRow r in Coaches.Rows){ %><option value="<%= r[0] %>"><%: r["HoTen"] %> · #<%= r[0] %><%= (int)r["ActivePT"]==0?" (lịch sử)":"" %></option><% } %>
         </select></label><% } %>
         <label>Chế độ xem<select name="view" data-value="<%= Weekly?"week":"list" %>">
             <option value="list">Danh sách</option><option value="week">Lịch tuần</option>
@@ -32,7 +32,7 @@
         </select></label>
         <button class="primary" type="button" data-apply>Lọc</button><a class="secondary" href="LichTap.aspx">Xóa lọc</a>
     </div>
-    <% if(Plans.Rows.Count==0 || Coaches.Rows.Count==0){ %>
+    <% if(Plans.Rows.Count==0 || !Coaches.AsEnumerable().Any(r=>(int)r["ActivePT"]==1)){ %>
         <p class="alert alert-warning">Cần có ca tập và PT đang làm việc.
         <% if(Manager){ %><a href="CaTap.aspx">Tạo ca tập</a> · <a href="Nhanvien.aspx">Thêm huấn luyện viên</a><% } %></p>
     <% } %>
