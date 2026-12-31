@@ -12,6 +12,8 @@
 | 2 | **Dương Thanh Toàn** | Quản lý hội viên, Gói tập & Dịch vụ, Quản lý thiết bị |
 | 3 | **Lê Thanh Huy** | Lịch tập & PT, Nhân viên, Thống kê & Báo cáo |
 
+Bảng trên ghi trách nhiệm phát triển của từng thành viên. Quyền sử dụng website phụ thuộc vào [tài khoản đăng nhập](#4-phân-quyền-tài-khoản).
+
 ## 2. Cài đặt và chạy trên Windows
 
 ### Công cụ cần có
@@ -72,42 +74,85 @@ Cấu hình mặc định dùng Windows Authentication.
 - Vào **Gói tập & Dịch vụ → Quản lý ca tập → Đăng ký cũ cần đối soát**. Đối chiếu hồ sơ thực tế trước khi nhập lượt PT còn lại. Một số buổi cũ mang nhãn **Lịch cũ** và có thể thiếu danh sách người tham gia.
 - Bản cài mới có sẵn **16 thiết bị kèm ảnh**. Với CSDL cũ trên SQL Server cục bộ dùng Windows Authentication, có thể chạy `.\Tools\Import-N7Equipment.ps1` nếu cần dữ liệu mẫu. [Công cụ nhập](Tools/Import-N7Equipment.ps1) đọc `Database.local.config` và bỏ qua mã thiết bị đã có. Xem [nguồn ảnh thiết bị](n7_phonggym/anh/nguon-anh-thiet-bi.md).
 
-### Tổng quan và Cài đặt hệ thống
+## 3. Các phân hệ
 
-1. Đăng nhập bằng Admin để truy cập cả **Tổng quan** và **Cài đặt hệ thống**.
-2. Vào **Cài đặt hệ thống** để lưu thông tin, giờ hoạt động, ngày nghỉ, số ngày cảnh báo và ảnh QR của ngân hàng. Quét thử ảnh và đối chiếu thông tin người nhận trước khi dùng.
-3. Vào **Tổng quan → Đăng ký gói tập**. Chọn hội viên và ca tập đã có trong `CHI_TIET_DANG_KI`. Nếu là khách mới, tạo hồ sơ trong **Quản lý hội viên** trước. Chọn tiền mặt hoặc chuyển khoản QR. Khi chưa có ảnh, hệ thống chỉ cho chọn tiền mặt.
-4. Kiểm tra tiền mặt hoặc báo có của ngân hàng rồi xác nhận đã nhận đủ tiền. Hệ thống ghi phiếu thu và kích hoạt gói trong cùng một giao dịch. QR là ảnh tĩnh, không có kết nối xác nhận tự động với ngân hàng.
+Mục tiêu của N7 là giúp phòng gym theo dõi được **ai đã đăng ký gói nào, đã thu bao nhiêu, còn bao nhiêu lượt và ai phụ trách từng buổi tập**. Mỗi phân hệ sử dụng lại dữ liệu từ các bước trước.
 
-Gói bắt đầu vào ngày thu, hết hạn vào ngày tương ứng sau số tháng của gói. Số lượt ban đầu bằng lượt PT cộng lượt tự do. Khi đăng ký lại cùng ca sau khi hết hạn hoặc hủy, bản ghi đăng ký được cập nhật theo khóa hội viên và ca tập. Các phiếu thu trước đó vẫn được giữ. Biểu đồ gói tập tính lần kích hoạt gần nhất trên mỗi bản ghi. Doanh thu chỉ tính phiếu thu đã xác nhận, không suy ra từ giá các gói cũ.
+| Màn hình | Công việc chính | Dữ liệu liên quan |
+| --- | --- | --- |
+| [Tổng quan](n7_phonggym/WebForm1.aspx) | Theo dõi doanh thu, tình trạng hội viên, đăng ký và thu tiền gói | Phiếu thu, lịch sử kích hoạt, cảnh báo hạn gói |
+| [Quản lý hội viên](n7_phonggym/QuanLyHoiVien.aspx) | Tạo, tìm và cập nhật hồ sơ. Admin cấp tài khoản hội viên. | Đăng ký, lịch tập và cổng hội viên |
+| [Gói tập & Dịch vụ](n7_phonggym/GoiTap.aspx) | Đặt giá, thời hạn, lượt PT và lượt tự do. Tạo [ca tập](n7_phonggym/CaTap.aspx), đặt sức chứa, mở hoặc đóng đăng ký. | Danh sách gói có thể thu tiền và điều kiện đặt lịch |
+| [Lịch tập & PT](n7_phonggym/LichTap.aspx) | Đặt, đổi, hủy buổi cá nhân hoặc nhóm. Điểm danh và ghi sổ tập. | Lượt tập, lịch hội viên, tiền dạy và hoa hồng |
+| [Nhân viên](n7_phonggym/Nhanvien.aspx) | Quản lý hồ sơ, trạng thái làm việc, thông tin huấn luyện viên và PT chuyên gia | Tài khoản, phân ca và danh sách PT có thể nhận lịch |
+| [Ca làm & thu nhập](n7_phonggym/CaLam.aspx) | Phân ca, vào ca, ra ca và xem thu nhập tạm tính theo tháng | Lương và thưởng ca đã chốt, tiền dạy và hoa hồng buổi PT |
+| [Quản lý thiết bị](n7_phonggym/ThietBi.aspx) | Theo dõi mã, số sê-ri, ảnh, vị trí, tình trạng, chi phí và lần bảo trì tiếp theo | Thông báo thiết bị hỏng, sắp đến hạn hoặc quá hạn bảo trì |
+| [Thống kê & Báo cáo](n7_phonggym/BaoCao.aspx) | Lọc theo kỳ, tìm kiếm và xuất CSV | Phiếu thu, lịch sử đăng ký, lịch và điểm danh PT |
+| [Nhật ký hoạt động](n7_phonggym/NhatKy.aspx) | Tra cứu tài khoản, thao tác, thời điểm và kết quả | Lịch sử thao tác của người dùng trong khu vực quản trị |
+| [Cài đặt hệ thống](n7_phonggym/Caidathethong.aspx) | Cấu hình tên, logo, giờ mở cửa, ngày nghỉ, nhắc hạn và ảnh QR ngân hàng | Giao diện, kiểm tra giờ tập, cảnh báo và thanh toán |
+| [Thông báo](n7_phonggym/ThongBao.aspx) | Kiểm tra hạn gói và thiết bị, đánh dấu đã đọc | Số ngày nhắc hạn gói theo cài đặt. Nhắc bảo trì trước 7 ngày. |
+| [Cổng hội viên](n7_phonggym/HoiVien.aspx) | Xem thông tin cá nhân, gói, lượt còn lại, lịch tập, chỉ số cơ thể, giáo án và dinh dưỡng | Hồ sơ và các buổi tập của hội viên đang đăng nhập |
 
-### Tài khoản hội viên
+## 4. Phân quyền tài khoản
 
-- Đăng nhập bằng Admin, mở **Hội viên**, chọn **Tài khoản** trên dòng hội viên rồi cấp tên đăng nhập và mật khẩu ban đầu.
-- Hội viên đăng nhập tại `DangNhap.aspx` để xem hồ sơ, gói đã đăng ký, lượt còn lại và lịch tập theo gói.
+Tất cả tài khoản đăng nhập tại cùng một trang. Website chọn trang đầu và kiểm tra quyền theo [vai trò và phân hệ](n7_phonggym/AccountSession.cs).
 
-## 🔐 3. Phân Quyền Hệ Thống (Access Levels)
+| Vai trò hoặc phân hệ | Quyền sử dụng |
+| --- | --- |
+| **Admin** | Toàn bộ khu vực quản trị, gồm cấp tài khoản, cài đặt, thông báo, hồ sơ Admin và nhật ký hoạt động |
+| **Quản lý** | Tổng quan, hội viên, gói và ca tập, lịch PT, nhân viên, ca làm và thu nhập, thiết bị, báo cáo |
+| **Lễ tân** | Tổng quan, hồ sơ hội viên, gói tập, thu tiền, đặt và điều chỉnh lịch PT, ca làm cá nhân |
+| **PT** | Lịch và sổ tập do mình phụ trách, vào dạy, chốt điểm danh và ca làm cá nhân |
+| **Kỹ thuật** | Thiết bị, bảo trì và ca làm cá nhân |
+| **Kế toán** | Thống kê, xuất báo cáo, xem ca làm và thu nhập của nhân viên |
+| **Ca làm và tự chấm công** | Xem ca, vào ca, ra ca và theo dõi thu nhập của mình |
+| **Hội viên** | Tổng quan cá nhân, [gói tập](n7_phonggym/GoiTapHoiVien.aspx), [lịch và sổ tập](n7_phonggym/LichTapHoiVien.aspx), [hồ sơ](n7_phonggym/HoSoHoiVien.aspx) |
 
-1. **Chủ sở hữu / Admin hệ thống** quản lý một phòng gym, nhân sự và cài đặt hệ thống, bao gồm ảnh QR nhận tiền.
-2. **Quản lý phòng gym** theo dõi nhân viên, hội viên, doanh thu và thiết bị.
-3. **Nhân viên Lễ tân (Receptionist):** Check-in/out khách hàng, đăng ký gói tập, quản lý tủ đồ (Locker), bán lẻ dịch vụ/sản phẩm bổ sung.
-4. **Huấn luyện viên cá nhân (PT):** Quản lý lịch tập 1-on-1, theo dõi chỉ số cơ thể (InBody), xây dựng giáo án, check-in ca dạy.
-5. **Nhân viên Kỹ thuật & Bảo trì:** Quản lý máy móc, cơ sở vật chất, lên lịch bảo dưỡng và cập nhật trạng thái thiết bị.
-6. **Kế toán / Tạp vụ:** Quản lý thu chi, hóa đơn, lương thưởng, vật tư vệ sinh và báo cáo tài chính.
+**Cấp tài khoản nhân viên.** Admin vào **Nhân viên → Tài khoản** trên dòng nhân viên cần cấp, chọn phân hệ và đặt mật khẩu. Muốn cấp quyền PT, hồ sơ nhân viên phải có thông tin huấn luyện viên.
 
----
+**Cấp tài khoản hội viên.** Admin vào **Quản lý hội viên → Tài khoản** trên dòng hội viên tương ứng. Tên đăng nhập gắn với hồ sơ đã chọn. Mật khẩu khi cấp cho nhân viên hoặc hội viên dài 12–128 ký tự.
 
-## ⚙️ 4. Các Phân Hệ Chức Năng Chính
+## 5. Quy trình nghiệp vụ
 
-* **Phân hệ Quản lý Hội viên:** Hồ sơ hội viên, thẻ/gói tập, điểm danh (QR code/Thẻ từ/FaceID), quản lý tủ đồ (Locker).
-* **Phân hệ Quản lý PT & Lịch tập:** Đặt lịch tập 1-on-1 (cảnh báo trùng lịch), theo dõi chỉ số InBody, xây dựng giáo án & dinh dưỡng, chấm công ca dạy.
-* **Phân hệ Bán hàng & Dịch vụ:** Thanh toán hóa đơn, bán lẻ thực phẩm bổ sung (Whey, BCAA), nước uống, quản lý Voucher/Referral.
-* **Phân hệ Quản lý Cơ sở vật chất:** Danh mục thiết bị (Series, hạn bảo hành), theo dõi trạng thái thiết bị, lịch bảo trì định kỳ.
-* **Phân hệ Báo cáo & Thống kê:** Doanh thu (ngày/tháng/gói tập), KPI nhân viên & ca dạy PT, báo cáo hội viên (mới, gia hạn, churn rate).
+### Từ hồ sơ đến phiếu thu
 
----
+1. Admin thiết lập giờ hoạt động, ngày nghỉ, số ngày nhắc hạn và thông tin nhận tiền tại **Cài đặt hệ thống**.
+2. Tạo hồ sơ tại **Quản lý hội viên**. Trong **Gói tập & Dịch vụ**, chọn hoặc tạo gói, sau đó mở **Quản lý ca tập** để tạo ca còn chỗ và cho phép đăng ký.
+3. Vào **Tổng quan → Đăng ký gói tập**. Chọn hội viên, đúng gói và ca, kiểm tra giá rồi chọn tiền mặt hoặc chuyển khoản QR.
+4. Kiểm đếm tiền mặt hoặc đối chiếu báo có của ngân hàng trước khi xác nhận đã nhận đủ tiền. Hệ thống ghi phiếu thu, cập nhật đăng ký và ghi lịch sử kích hoạt trong cùng một giao dịch.
+5. Mở **Thống kê & Báo cáo → Chi tiết giao dịch** để đối chiếu mã phiếu, người thu, phương thức và số tiền.
 
-## 🗄️ 5. Đặc Tả Cơ Sở Dữ Liệu (Database Schema)
+> **QR thanh toán là ảnh tĩnh.** Phòng gym cần tự kiểm tra giao dịch ngân hàng. Khi chưa cấu hình ảnh QR, màn hình thu tiền chỉ cho chọn tiền mặt.
+
+Gói bắt đầu từ ngày thu tiền. Ngày hết hạn được tính bằng cách cộng số tháng của gói vào ngày kích hoạt. Hệ thống chặn đăng ký trùng cùng ca còn hiệu lực và chặn đăng ký khi ca đã đầy. Đóng đăng ký một ca vẫn cho phép xếp lịch cho người đã mua.
+
+### Từ đặt lịch PT đến chốt điểm danh
+
+**Ca tập** là nhóm đăng ký thuộc một gói, có giới hạn hội viên. **Buổi tập** là một lịch cụ thể có ngày, giờ, PT và danh sách người tham gia. **Ca làm** dùng để chấm công nhân viên.
+
+1. Vào **Lịch tập & PT → Đặt Lịch Mới**. Chọn đúng gói và ca hội viên đã đăng ký, PT đang làm việc, ngày giờ trong tương lai và người tham gia. Nhấn **Lưu lịch tập**.
+2. [Hệ thống kiểm tra](n7_phonggym/LichTapService.cs) giờ mở cửa, ngày nghỉ, thời hạn gói tại ngày tập, sức chứa, lượt PT khả dụng và lịch trùng của PT, ca tập hoặc từng hội viên.
+3. Trước khi vào dạy, có thể sửa hoặc hủy buổi. Buổi hủy vẫn có trong lịch sử và giải phóng khung giờ để đặt lại.
+4. Trong khung giờ của buổi tập, PT phụ trách, Quản lý hoặc Admin chọn **Vào dạy**. Đánh dấu người có mặt rồi **Chốt điểm danh**. Kiểm tra kỹ danh sách vì sau khi chốt sẽ không sửa được.
+5. Mở **Sổ tập** để ghi cân nặng, tỷ lệ mỡ, khối cơ, giáo án hoặc dinh dưỡng. Hội viên xem lại ở **Lịch tập → Sổ tập & InBody**.
+
+| Tình huống | Cách hệ thống tính lượt |
+| --- | --- |
+| Kích hoạt gói | Tổng lượt bằng lượt tự do cộng lượt PT. Lượt PT là một phần của tổng lượt. |
+| Đặt buổi | Mỗi buổi đang đặt giữ một lượt PT của từng người tham gia. Số dư chỉ giảm khi chốt có mặt. |
+| Chốt có mặt | Mỗi người có mặt giảm 1 lượt trong tổng số và 1 lượt trong số lượt PT. |
+| Vắng hoặc hủy | Hội viên không bị trừ lượt. Nếu cả buổi đều vắng, hệ thống ghi trạng thái **Vắng**, tiền dạy và hoa hồng bằng 0. |
+
+**Ví dụ.** Gói có 7 lượt tự do và 3 lượt PT bắt đầu với 10 lượt tổng, trong đó 3 lượt PT. Sau một buổi có mặt, số dư là 9 lượt tổng và 2 lượt PT. Nếu cả hai lượt PT còn lại đã có lịch, hội viên chưa thể đặt thêm buổi mới. Gói có 12 lượt tự do và 0 lượt PT chỉ dùng cho tự tập.
+
+### Đọc báo cáo và thu nhập
+
+- **Doanh thu** cộng số tiền trên phiếu thu đã xác nhận theo ngày thu. Việc sửa giá gói không thay đổi số tiền trên phiếu cũ.
+- **Hội viên mới** tính theo lần kích hoạt đầu tiên của mỗi người. Ngày tạo hồ sơ được theo dõi riêng. **Gia hạn** tính từ lần kích hoạt thứ hai của cùng hội viên và cùng ca tập.
+- **Thu nhập tạm tính** cộng lương và thưởng của ca đã chốt với tiền dạy và hoa hồng của buổi PT hoàn thành. Phụ cấp VIP và hệ số kinh nghiệm chưa được cộng vào tổng này.
+- **Xuất CSV** hỗ trợ 9 báo cáo, gồm chi tiết giao dịch, doanh thu ngày, doanh thu tháng, doanh thu năm, phương thức thanh toán, gói tập và doanh thu, hội viên, lịch theo PT và chi tiết lịch tập.
+
+## 6. Cơ sở dữ liệu
 
 ### 📌 Danh Sách Các Bảng Chức Năng
 
