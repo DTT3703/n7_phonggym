@@ -80,7 +80,7 @@ try{
     }
     if($landing.Content -notmatch 'txtUsername' -or $landing.Content -match 'alert-danger'){throw 'Trang mặc định lỗi.'}
     if(!$landing.Content.Contains('Chay-N7.cmd')){throw 'Thiếu hướng dẫn tài khoản khởi tạo.'}
-    & "$PSScriptRoot\Test-Admin.ps1" -Server $Server -Database $db -Url $url -Admin $admin
+    & "$PSScriptRoot\Test-Admin.ps1" -Server $Server -Database $db -Url $url -Admin $admin -TestFlows
 }finally{
     if($iis -and !$iis.HasExited){$iis.Kill(); $iis.WaitForExit()}
     if($created){
