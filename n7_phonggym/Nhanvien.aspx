@@ -121,7 +121,14 @@
                                     </EmptyDataTemplate>
                                     <Columns>
                                         <asp:BoundField DataField="ID_MNV" HeaderText="Mã NV" />
-                                        <asp:BoundField DataField="HoTen" HeaderText="Họ và Tên" />
+                                        <asp:TemplateField HeaderText="Họ tên / Tài khoản">
+                                            <ItemTemplate>
+                                                <strong><%#: Eval("HoTen") %></strong>
+                                                <div><span class='badge rounded-pill <%# Eval("TrangThaiTK")==DBNull.Value ? "bg-light text-secondary" : (int)Eval("TrangThaiTK")==1 ? "bg-success-subtle text-success-emphasis" : "bg-danger-subtle text-danger-emphasis" %>'>
+                                                    <%# Eval("TrangThaiTK")==DBNull.Value ? "Chưa cấp" : (int)Eval("TrangThaiTK")==1 ? "Đang hoạt động" : "Đã khóa" %>
+                                                </span></div>
+                                            </ItemTemplate>
+                                        </asp:TemplateField>
                                         <asp:BoundField DataField="NgaySinh" HeaderText="Ngày Sinh" DataFormatString="{0:dd/MM/yyyy}" />
                                         <asp:BoundField DataField="GioiTinh" HeaderText="Giới Tính" />
                                         <asp:BoundField DataField="TrinhDo" HeaderText="Trình Độ" />

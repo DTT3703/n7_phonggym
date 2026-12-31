@@ -109,7 +109,7 @@ namespace n7_phonggym
             string collate = boDau ? " COLLATE Latin1_General_100_CI_AI" : "";
 
             var sql = new StringBuilder(@"
-SELECT nv.ID_MNV, nv.DangLam, nv.PhienBan, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
+SELECT nv.ID_MNV, nv.DangLam, nv.PhienBan, tk.TrangThaiTK, nv.HoTen, nv.NgaySinh, nv.GioiTinh, nv.TrinhDo, nv.ChuyenMon,
        h.GiaBieuDay, h.HeSoHoaHong, p.PhuCapVIP, p.HeSoKinhNghiem,
        CASE WHEN p.ID_MNV IS NOT NULL THEN N'PT chuyên gia'
             WHEN h.ID_MNV IS NOT NULL THEN N'Huấn luyện viên'
@@ -117,6 +117,10 @@ SELECT nv.ID_MNV, nv.DangLam, nv.PhienBan, nv.HoTen, nv.NgaySinh, nv.GioiTinh, n
 FROM NHAN_VIEN nv
 LEFT JOIN HUAN_LUYEN_VIEN h ON h.ID_MNV = nv.ID_MNV
 LEFT JOIN PT_CHUYEN_GIA  p ON p.ID_MNV = nv.ID_MNV
+OUTER APPLY (
+    SELECT MAX(CONVERT(int,t.TrangThai)) TrangThaiTK FROM TAI_KHOAN t
+    WHERE t.ID_MNV=nv.ID_MNV AND t.VaiTro=N'Nhân viên'
+) tk
 WHERE (REPLACE(REPLACE(nv.HoTen,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
     OR REPLACE(REPLACE(nv.ChuyenMon,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
     OR REPLACE(REPLACE(nv.TrinhDo,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K)");
