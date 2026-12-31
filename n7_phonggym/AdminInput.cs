@@ -111,6 +111,10 @@ namespace n7_phonggym
                 using(var cmd=new SqlCommand(@"SELECT TenGym, Logo,
                     CASE WHEN COL_LENGTH('dbo.CAI_DAT_GYM','MoTa') IS NOT NULL
                         AND COL_LENGTH('dbo.LK_LICH_TAP','ID_Buoi') IS NOT NULL
+                        AND COL_LENGTH('dbo.HOI_VIEN','PhienBan') IS NOT NULL
+                        AND COL_LENGTH('dbo.HOI_VIEN','NgayTao') IS NOT NULL
+                        AND COL_LENGTH('dbo.GOI_TAP','PhienBan') IS NOT NULL
+                        AND OBJECT_ID('dbo.LICH_SU_DANG_KY','U') IS NOT NULL
                         AND COL_LENGTH('dbo.TAI_KHOAN','PhanHe') IS NOT NULL
                         AND COL_LENGTH('dbo.TAI_KHOAN','PhienBan') IS NOT NULL
                         AND COL_LENGTH('dbo.NHAN_VIEN','DangLam') IS NOT NULL

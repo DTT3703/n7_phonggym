@@ -96,7 +96,7 @@ try{
     $cmd.CommandTimeout=120
     $cmd.CommandText="SELECT DB_ID(N'$db')"
     if($cmd.ExecuteScalar() -is [DBNull]){
-        if((Read-Host "Chưa có $db trên $server. Tạo CSDL mới, trống? Gõ Y để đồng ý") -ne 'Y'){
+        if((Read-Host "Chưa có $db trên $server. Tạo CSDL mới với dữ liệu ban đầu của N7? Gõ Y để đồng ý") -ne 'Y'){
             throw 'Đã dừng trước khi tạo CSDL.'
         }
         $sql=[IO.File]::ReadAllText("$root\n7_phonggym.sql").Replace('n7_phongGym',$db)

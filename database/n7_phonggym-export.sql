@@ -1,5 +1,5 @@
 ﻿-- Bản xuất cấu trúc từ SSMS của n7_phongGym, không kèm dữ liệu của máy.
--- Dùng n7_phonggym.sql ở thư mục gốc để cài mới hoặc nâng cấp website.
+-- Dùng n7_phonggym.sql ở thư mục gốc để cài mới, Chay-N7.cmd để nâng cấp website.
 -- Chỉ chạy bản cấu trúc này nếu cần dựng bảng trên CSDL trống riêng đã chọn.
 IF DB_ID()<=4 OR EXISTS (SELECT 1 FROM sys.tables WHERE is_ms_shipped=0)
 BEGIN
@@ -7,7 +7,8 @@ BEGIN
     SET NOEXEC ON;
 END;
 GO
-/****** Object:  Table [dbo].[BAO_TRI_THIET_BI]    Script Date: 12/26/2026 6:55:34 PM ******/
+SET ANSI_WARNINGS ON; SET ARITHABORT ON; SET CONCAT_NULL_YIELDS_NULL ON; SET NUMERIC_ROUNDABORT OFF;
+/****** Object:  Table [dbo].[BAO_TRI_THIET_BI]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -28,7 +29,30 @@ PRIMARY KEY CLUSTERED
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[CAI_DAT_GYM]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[CA_LAM]    Script Date: 12/31/2026 12:52:48 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[CA_LAM](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[ID_MNV] [int] NOT NULL,
+	[BatDau] [datetime2](0) NOT NULL,
+	[KetThuc] [datetime2](0) NOT NULL,
+	[GioVao] [datetime2](0) NULL,
+	[GioRa] [datetime2](0) NULL,
+	[TienCa] [decimal](12, 2) NOT NULL,
+	[Thuong] [decimal](12, 2) NOT NULL,
+	[Huy] [bit] NOT NULL,
+	[PhienBan] [timestamp] NOT NULL,
+PRIMARY KEY CLUSTERED
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+/****** Object:  Table [dbo].[CAI_DAT_GYM]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -61,7 +85,7 @@ PRIMARY KEY CLUSTERED
 GO
 SET ANSI_PADDING OFF
 GO
-/****** Object:  Table [dbo].[CAI_DAT_HE_THONG]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[CAI_DAT_HE_THONG]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -108,7 +132,7 @@ CREATE TABLE [dbo].[CAI_DAT_HE_THONG](
 GO
 SET ANSI_PADDING OFF
 GO
-/****** Object:  Table [dbo].[CHI_TIET_DANG_KI]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[CHI_TIET_DANG_KI]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -118,6 +142,8 @@ CREATE TABLE [dbo].[CHI_TIET_DANG_KI](
 	[ID_MGT] [int] NOT NULL,
 	[TenChiTietGoi] [nvarchar](100) NOT NULL,
 	[SoLuongHVToiDa] [int] NOT NULL,
+	[MoDangKy] [bit] NOT NULL,
+	[PhienBan] [timestamp] NOT NULL,
  CONSTRAINT [PK_CHI_TIET_GOI] PRIMARY KEY CLUSTERED
 (
 	[ID_CTG] ASC
@@ -125,7 +151,24 @@ CREATE TABLE [dbo].[CHI_TIET_DANG_KI](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[GOI_TAP]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[DIEM_DANH_PT]    Script Date: 12/31/2026 12:52:48 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[DIEM_DANH_PT](
+	[ID_Buoi] [int] NOT NULL,
+	[ID_MHV] [int] NOT NULL,
+	[CoMat] [bit] NULL,
+PRIMARY KEY CLUSTERED
+(
+	[ID_Buoi] ASC,
+	[ID_MHV] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+/****** Object:  Table [dbo].[GOI_TAP]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -138,6 +181,7 @@ CREATE TABLE [dbo].[GOI_TAP](
 	[SoLuotTuDo] [int] NOT NULL,
 	[MucGia] [decimal](12, 2) NOT NULL,
 	[HinhAnh] [nvarchar](255) NULL,
+	[PhienBan] [rowversion] NOT NULL,
  CONSTRAINT [PK_GOI_TAP] PRIMARY KEY CLUSTERED
 (
 	[ID_MGT] ASC
@@ -145,7 +189,7 @@ CREATE TABLE [dbo].[GOI_TAP](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[HO_SO_ADMIN]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[HO_SO_ADMIN]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -168,7 +212,7 @@ PRIMARY KEY CLUSTERED
 GO
 SET ANSI_PADDING OFF
 GO
-/****** Object:  Table [dbo].[HOI_VIEN]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[HOI_VIEN]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -179,6 +223,8 @@ CREATE TABLE [dbo].[HOI_VIEN](
 	[NgaySinh] [date] NOT NULL,
 	[GioiTinh] [nvarchar](10) NOT NULL,
 	[DiaChi] [nvarchar](255) NOT NULL,
+	[PhienBan] [rowversion] NOT NULL,
+	[NgayTao] [datetime2](0) NULL,
  CONSTRAINT [PK_HOI_VIEN] PRIMARY KEY CLUSTERED
 (
 	[ID_MHV] ASC
@@ -186,7 +232,7 @@ CREATE TABLE [dbo].[HOI_VIEN](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[HUAN_LUYEN_VIEN]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[HUAN_LUYEN_VIEN]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -202,7 +248,7 @@ CREATE TABLE [dbo].[HUAN_LUYEN_VIEN](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[HuanLuyenVien]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[HuanLuyenVien]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -218,7 +264,7 @@ CREATE TABLE [dbo].[HuanLuyenVien](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[LK_DANG_KY]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[LK_DANG_KY]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -230,6 +276,7 @@ CREATE TABLE [dbo].[LK_DANG_KY](
 	[NgayHetHan] [date] NOT NULL,
 	[SoLuotConLai] [int] NOT NULL,
 	[TrangThai] [nvarchar](30) NOT NULL,
+	[LuotPTCon] [int] NULL,
  CONSTRAINT [PK_LK_DANG_KY] PRIMARY KEY CLUSTERED
 (
 	[ID_MHV] ASC,
@@ -238,7 +285,7 @@ CREATE TABLE [dbo].[LK_DANG_KY](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[LK_LICH_TAP]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[LK_LICH_TAP]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -250,17 +297,20 @@ CREATE TABLE [dbo].[LK_LICH_TAP](
 	[KhungGio] [nvarchar](50) NOT NULL,
 	[SoLuongHV] [int] NOT NULL,
 	[DanhGiaBuoi] [nvarchar](500) NOT NULL,
+	[ID_Buoi] [int] IDENTITY(1,1) NOT NULL,
+	[TinhTrang] [nvarchar](20) NOT NULL,
+	[VaoDay] [datetime2](0) NULL,
+	[TienDay] [decimal](18, 2) NULL,
+	[HoaHong] [decimal](18, 2) NULL,
+	[PhienBan] [timestamp] NOT NULL,
  CONSTRAINT [PK_LK_LICH_TAP] PRIMARY KEY CLUSTERED
 (
-	[ID_CTG] ASC,
-	[ID_MNV] ASC,
-	[NgayTap] ASC,
-	[KhungGio] ASC
+	[ID_Buoi] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[NGAY_NGHI]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[NGAY_NGHI]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -275,7 +325,7 @@ CREATE TABLE [dbo].[NGAY_NGHI](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[NHAN_VIEN]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[NHAN_VIEN]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -287,6 +337,8 @@ CREATE TABLE [dbo].[NHAN_VIEN](
 	[GioiTinh] [nvarchar](10) NOT NULL,
 	[TrinhDo] [nvarchar](100) NOT NULL,
 	[ChuyenMon] [nvarchar](100) NOT NULL,
+	[DangLam] [bit] NOT NULL,
+	[PhienBan] [timestamp] NOT NULL,
  CONSTRAINT [PK_NHAN_VIEN] PRIMARY KEY CLUSTERED
 (
 	[ID_MNV] ASC
@@ -294,7 +346,7 @@ CREATE TABLE [dbo].[NHAN_VIEN](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[NHAT_KY_ADMIN]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[NHAT_KY_ADMIN]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -315,7 +367,7 @@ PRIMARY KEY CLUSTERED
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[PHIEU_THU_GOI]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[PHIEU_THU_GOI]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -343,7 +395,7 @@ PRIMARY KEY CLUSTERED
 GO
 SET ANSI_PADDING OFF
 GO
-/****** Object:  Table [dbo].[PT_CHUYEN_GIA]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[PT_CHUYEN_GIA]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -359,7 +411,7 @@ CREATE TABLE [dbo].[PT_CHUYEN_GIA](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[PT_ChuyenGia]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[PT_ChuyenGia]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -375,10 +427,34 @@ CREATE TABLE [dbo].[PT_ChuyenGia](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[TAI_KHOAN]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[SO_TAP_PT]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[SO_TAP_PT](
+	[ID] [int] IDENTITY(1,1) NOT NULL,
+	[ID_MHV] [int] NOT NULL,
+	[ID_MNV] [int] NOT NULL,
+	[NgayGhi] [datetime2](0) NOT NULL,
+	[CanNang] [decimal](5, 2) NULL,
+	[TyLeMo] [decimal](5, 2) NULL,
+	[KhoiCo] [decimal](5, 2) NULL,
+	[GiaoAn] [nvarchar](1500) NOT NULL,
+	[DinhDuong] [nvarchar](1500) NOT NULL,
+PRIMARY KEY CLUSTERED
+(
+	[ID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY]
+
+GO
+/****** Object:  Table [dbo].[TAI_KHOAN]    Script Date: 12/31/2026 12:52:48 AM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+SET ANSI_PADDING ON
 GO
 CREATE TABLE [dbo].[TAI_KHOAN](
 	[ID_TK] [int] IDENTITY(1,1) NOT NULL,
@@ -389,6 +465,8 @@ CREATE TABLE [dbo].[TAI_KHOAN](
 	[TrangThai] [bit] NOT NULL,
 	[NgayTao] [datetime] NOT NULL,
 	[ID_MHV] [int] NULL,
+	[PhanHe] [varchar](15) NULL,
+	[PhienBan] [timestamp] NOT NULL,
  CONSTRAINT [PK_TAI_KHOAN] PRIMARY KEY CLUSTERED
 (
 	[ID_TK] ASC
@@ -396,7 +474,9 @@ CREATE TABLE [dbo].[TAI_KHOAN](
 ) ON [PRIMARY]
 
 GO
-/****** Object:  Table [dbo].[THIET_BI]    Script Date: 12/26/2026 6:55:34 PM ******/
+SET ANSI_PADDING OFF
+GO
+/****** Object:  Table [dbo].[THIET_BI]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -425,7 +505,7 @@ PRIMARY KEY CLUSTERED
 GO
 SET ANSI_PADDING OFF
 GO
-/****** Object:  Table [dbo].[THONG_BAO_DA_DOC]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Table [dbo].[THONG_BAO_DA_DOC]    Script Date: 12/31/2026 12:52:48 AM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -446,22 +526,26 @@ PRIMARY KEY CLUSTERED
 GO
 SET ANSI_PADDING OFF
 GO
-
-
-/****** Object:  Index [UQ__BAO_TRI___CFA5DF4F217D7655]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Index [UQ__BAO_TRI___CFA5DF4F52D2F3E0]    Script Date: 12/31/2026 12:52:49 AM ******/
 ALTER TABLE [dbo].[BAO_TRI_THIET_BI] ADD UNIQUE NONCLUSTERED
 (
 	[MaYeuCau] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 GO
-/****** Object:  Index [IX_NhatKy_ThoiGian]    Script Date: 12/26/2026 6:55:34 PM ******/
+SET ANSI_PADDING ON;
+CREATE UNIQUE NONCLUSTERED INDEX UX_LK_LICH_TAP_KhungGio
+    ON dbo.LK_LICH_TAP(ID_CTG,ID_MNV,NgayTap,KhungGio) WHERE TinhTrang<>N'Đã hủy';
+GO
+ALTER TABLE dbo.HOI_VIEN ADD CONSTRAINT DF_HOI_VIEN_NgayTao DEFAULT SYSDATETIME() FOR NgayTao;
+GO
+/****** Object:  Index [IX_NhatKy_ThoiGian]    Script Date: 12/31/2026 12:52:49 AM ******/
 CREATE NONCLUSTERED INDEX [IX_NhatKy_ThoiGian] ON [dbo].[NHAT_KY_ADMIN]
 (
 	[ThoiGian] DESC,
 	[ID] DESC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 GO
-/****** Object:  Index [UQ__PHIEU_TH__CFA5DF4F629D65F7]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Index [UQ__PHIEU_TH__CFA5DF4F3929CDE3]    Script Date: 12/31/2026 12:52:49 AM ******/
 ALTER TABLE [dbo].[PHIEU_THU_GOI] ADD UNIQUE NONCLUSTERED
 (
 	[MaYeuCau] ASC
@@ -470,7 +554,7 @@ GO
 SET ANSI_PADDING ON
 
 GO
-/****** Object:  Index [IX_PhieuThu_Ngay]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Index [IX_PhieuThu_Ngay]    Script Date: 12/31/2026 12:52:49 AM ******/
 CREATE NONCLUSTERED INDEX [IX_PhieuThu_Ngay] ON [dbo].[PHIEU_THU_GOI]
 (
 	[NgayThu] ASC
@@ -481,13 +565,13 @@ GO
 SET ANSI_PADDING ON
 
 GO
-/****** Object:  Index [UQ_TAI_KHOAN_TenDangNhap]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Index [UQ_TAI_KHOAN_TenDangNhap]    Script Date: 12/31/2026 12:52:49 AM ******/
 ALTER TABLE [dbo].[TAI_KHOAN] ADD  CONSTRAINT [UQ_TAI_KHOAN_TenDangNhap] UNIQUE NONCLUSTERED
 (
 	[TenDangNhap] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 GO
-/****** Object:  Index [UX_TAI_KHOAN_HoiVien]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Index [UX_TAI_KHOAN_HoiVien]    Script Date: 12/31/2026 12:52:49 AM ******/
 CREATE UNIQUE NONCLUSTERED INDEX [UX_TAI_KHOAN_HoiVien] ON [dbo].[TAI_KHOAN]
 (
 	[ID_MHV] ASC
@@ -498,7 +582,7 @@ GO
 SET ANSI_PADDING ON
 
 GO
-/****** Object:  Index [UQ__THIET_BI__2725006E386CE6F3]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Index [UQ__THIET_BI__2725006E89214A17]    Script Date: 12/31/2026 12:52:49 AM ******/
 ALTER TABLE [dbo].[THIET_BI] ADD UNIQUE NONCLUSTERED
 (
 	[MaTB] ASC
@@ -507,13 +591,15 @@ GO
 SET ANSI_PADDING ON
 
 GO
-/****** Object:  Index [UX_ThietBi_Seri]    Script Date: 12/26/2026 6:55:34 PM ******/
+/****** Object:  Index [UX_ThietBi_Seri]    Script Date: 12/31/2026 12:52:49 AM ******/
 CREATE UNIQUE NONCLUSTERED INDEX [UX_ThietBi_Seri] ON [dbo].[THIET_BI]
 (
 	[SoSeri] ASC
 )
 WHERE ([SoSeri] IS NOT NULL)
 WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[CA_LAM] ADD  DEFAULT ((0)) FOR [Huy]
 GO
 ALTER TABLE [dbo].[CAI_DAT_GYM] ADD  DEFAULT ('') FOR [DienThoai]
 GO
@@ -537,9 +623,17 @@ ALTER TABLE [dbo].[CAI_DAT_GYM] ADD  DEFAULT ('') FOR [ChuTaiKhoan]
 GO
 ALTER TABLE [dbo].[CAI_DAT_HE_THONG] ADD  CONSTRAINT [DF_CAI_DAT_NgayCapNhat]  DEFAULT (getdate()) FOR [NgayCapNhat]
 GO
+ALTER TABLE [dbo].[CHI_TIET_DANG_KI] ADD  DEFAULT ((1)) FOR [MoDangKy]
+GO
+ALTER TABLE [dbo].[LK_LICH_TAP] ADD  DEFAULT (N'Đã đặt') FOR [TinhTrang]
+GO
+ALTER TABLE [dbo].[NHAN_VIEN] ADD  DEFAULT ((1)) FOR [DangLam]
+GO
 ALTER TABLE [dbo].[NHAT_KY_ADMIN] ADD  DEFAULT (sysdatetime()) FOR [ThoiGian]
 GO
 ALTER TABLE [dbo].[PHIEU_THU_GOI] ADD  DEFAULT (sysdatetime()) FOR [NgayThu]
+GO
+ALTER TABLE [dbo].[SO_TAP_PT] ADD  DEFAULT (sysdatetime()) FOR [NgayGhi]
 GO
 ALTER TABLE [dbo].[TAI_KHOAN] ADD  CONSTRAINT [DF_TAI_KHOAN_TrangThai]  DEFAULT ((1)) FOR [TrangThai]
 GO
@@ -553,10 +647,19 @@ GO
 ALTER TABLE [dbo].[BAO_TRI_THIET_BI]  WITH CHECK ADD FOREIGN KEY([ID_TK])
 REFERENCES [dbo].[TAI_KHOAN] ([ID_TK])
 GO
+ALTER TABLE [dbo].[CA_LAM]  WITH CHECK ADD FOREIGN KEY([ID_MNV])
+REFERENCES [dbo].[NHAN_VIEN] ([ID_MNV])
+GO
 ALTER TABLE [dbo].[CHI_TIET_DANG_KI]  WITH CHECK ADD  CONSTRAINT [FK_CHI_TIET_GOI_GOI_TAP] FOREIGN KEY([ID_MGT])
 REFERENCES [dbo].[GOI_TAP] ([ID_MGT])
 GO
 ALTER TABLE [dbo].[CHI_TIET_DANG_KI] CHECK CONSTRAINT [FK_CHI_TIET_GOI_GOI_TAP]
+GO
+ALTER TABLE [dbo].[DIEM_DANH_PT]  WITH CHECK ADD FOREIGN KEY([ID_Buoi])
+REFERENCES [dbo].[LK_LICH_TAP] ([ID_Buoi])
+GO
+ALTER TABLE [dbo].[DIEM_DANH_PT]  WITH CHECK ADD FOREIGN KEY([ID_MHV])
+REFERENCES [dbo].[HOI_VIEN] ([ID_MHV])
 GO
 ALTER TABLE [dbo].[HO_SO_ADMIN]  WITH CHECK ADD FOREIGN KEY([ID_TK])
 REFERENCES [dbo].[TAI_KHOAN] ([ID_TK])
@@ -602,6 +705,12 @@ REFERENCES [dbo].[HuanLuyenVien] ([ID_MNV])
 GO
 ALTER TABLE [dbo].[PT_ChuyenGia] CHECK CONSTRAINT [FK_PT_ChuyenGia_HuanLuyenVien]
 GO
+ALTER TABLE [dbo].[SO_TAP_PT]  WITH CHECK ADD FOREIGN KEY([ID_MHV])
+REFERENCES [dbo].[HOI_VIEN] ([ID_MHV])
+GO
+ALTER TABLE [dbo].[SO_TAP_PT]  WITH CHECK ADD FOREIGN KEY([ID_MNV])
+REFERENCES [dbo].[NHAN_VIEN] ([ID_MNV])
+GO
 ALTER TABLE [dbo].[TAI_KHOAN]  WITH CHECK ADD  CONSTRAINT [FK_TAI_KHOAN_HOI_VIEN] FOREIGN KEY([ID_MHV])
 REFERENCES [dbo].[HOI_VIEN] ([ID_MHV])
 GO
@@ -618,6 +727,8 @@ GO
 ALTER TABLE [dbo].[BAO_TRI_THIET_BI]  WITH CHECK ADD CHECK  (([ChiPhi]>=(0)))
 GO
 ALTER TABLE [dbo].[BAO_TRI_THIET_BI]  WITH CHECK ADD CHECK  (([NgayTiepTheo]>[NgayBaoTri]))
+GO
+ALTER TABLE [dbo].[CA_LAM]  WITH CHECK ADD CHECK  (([KetThuc]>[BatDau] AND [TienCa]>=(0) AND [Thuong]>=(0)))
 GO
 ALTER TABLE [dbo].[CAI_DAT_GYM]  WITH CHECK ADD CHECK  (([SoNgayNhac]>=(1) AND [SoNgayNhac]<=(60)))
 GO
@@ -667,6 +778,8 @@ ALTER TABLE [dbo].[HUAN_LUYEN_VIEN]  WITH CHECK ADD  CONSTRAINT [CK_HUAN_LUYEN_V
 GO
 ALTER TABLE [dbo].[HUAN_LUYEN_VIEN] CHECK CONSTRAINT [CK_HUAN_LUYEN_VIEN_HeSoHoaHong]
 GO
+ALTER TABLE [dbo].[LK_DANG_KY]  WITH CHECK ADD CHECK  (([LuotPTCon]>=(0)))
+GO
 ALTER TABLE [dbo].[LK_DANG_KY]  WITH CHECK ADD  CONSTRAINT [CK_LK_DANG_KY_Ngay] CHECK  (([NgayHetHan]>=[NgayKichHoat]))
 GO
 ALTER TABLE [dbo].[LK_DANG_KY] CHECK CONSTRAINT [CK_LK_DANG_KY_Ngay]
@@ -703,7 +816,7 @@ ALTER TABLE [dbo].[TAI_KHOAN]  WITH CHECK ADD  CONSTRAINT [CK_TAI_KHOAN_HoiVien]
 GO
 ALTER TABLE [dbo].[TAI_KHOAN] CHECK CONSTRAINT [CK_TAI_KHOAN_HoiVien]
 GO
-ALTER TABLE [dbo].[TAI_KHOAN]  WITH CHECK ADD  CONSTRAINT [CK_TAI_KHOAN_VaiTro] CHECK  (([VaiTro]=N'Nhân viên' OR [VaiTro]=N'Admin'))
+ALTER TABLE [dbo].[TAI_KHOAN]  WITH CHECK ADD  CONSTRAINT [CK_TAI_KHOAN_VaiTro] CHECK ([VaiTro] IN (N'Admin',N'Nhân viên',N'Hội viên'))
 GO
 ALTER TABLE [dbo].[TAI_KHOAN] CHECK CONSTRAINT [CK_TAI_KHOAN_VaiTro]
 GO
@@ -723,6 +836,18 @@ EXEC sys.sp_addextendedproperty @name=N'N7.Admin.Created', @value=N'v1' , @level
 GO
 EXEC sys.sp_addextendedproperty @name=N'N7.Admin.Created', @value=N'v1' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'THONG_BAO_DA_DOC'
 GO
+-- N7_HISTORY_BEGIN
+CREATE TABLE dbo.LICH_SU_DANG_KY (
+    ID bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_LICH_SU_DANG_KY PRIMARY KEY,
+    ID_MHV int NOT NULL, ID_CTG int NOT NULL,
+    NgayKichHoat date NOT NULL, NgayHetHan date NOT NULL,
+    ID_Phieu bigint NULL REFERENCES dbo.PHIEU_THU_GOI(ID),
+    CONSTRAINT FK_LICH_SU_DANG_KY FOREIGN KEY(ID_MHV,ID_CTG) REFERENCES dbo.LK_DANG_KY(ID_MHV,ID_CTG),
+    CHECK (NgayHetHan>=NgayKichHoat)
+);
+CREATE UNIQUE INDEX UX_LICH_SU_Phieu ON dbo.LICH_SU_DANG_KY(ID_Phieu) WHERE ID_Phieu IS NOT NULL;
+CREATE INDEX IX_LICH_SU_HoiVien ON dbo.LICH_SU_DANG_KY(ID_MHV,ID_CTG,NgayKichHoat,ID);
+-- N7_HISTORY_END
 GO
 SET NOEXEC OFF;
 GO
