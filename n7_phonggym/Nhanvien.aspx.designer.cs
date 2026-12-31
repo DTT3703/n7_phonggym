@@ -94,6 +94,8 @@ namespace n7_phonggym
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList ddlLocVaiTro;
+        protected global::System.Web.UI.WebControls.DropDownList ddlCongViec;
+        protected global::System.Web.UI.WebControls.DropDownList ddlTaiKhoan;
 
         /// <summary>
         /// btnSearch control.

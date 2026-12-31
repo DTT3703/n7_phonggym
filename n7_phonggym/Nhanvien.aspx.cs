@@ -123,18 +123,24 @@ OUTER APPLY (
     SELECT MAX(CONVERT(int,t.TrangThai)) TrangThaiTK FROM TAI_KHOAN t
     WHERE t.ID_MNV=nv.ID_MNV AND t.VaiTro=N'Nhân viên'
 ) tk
-WHERE (REPLACE(REPLACE(nv.HoTen,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
+WHERE (nv.ID_MNV=@id OR REPLACE(REPLACE(nv.HoTen,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
     OR REPLACE(REPLACE(nv.ChuyenMon,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
     OR REPLACE(REPLACE(nv.TrinhDo,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K)");
 
             switch (ddlLocVaiTro.SelectedValue)
             {
-                case "OFF": sql.Append(" AND nv.DangLam=0"); break;
                 case ROLE_NV: sql.Append(" AND h.ID_MNV IS NULL"); break;
                 case ROLE_HLV: sql.Append(" AND h.ID_MNV IS NOT NULL AND p.ID_MNV IS NULL"); break;
                 case ROLE_PT: sql.Append(" AND p.ID_MNV IS NOT NULL"); break;
             }
-            if (ddlLocVaiTro.SelectedValue!="OFF") sql.Append(" AND nv.DangLam=1");
+            if (ddlCongViec.SelectedValue!="ALL")
+                sql.Append(ddlCongViec.SelectedValue=="OFF" ? " AND nv.DangLam=0" : " AND nv.DangLam=1");
+            switch(ddlTaiKhoan.SelectedValue)
+            {
+                case "NONE": sql.Append(" AND tk.TrangThaiTK IS NULL"); break;
+                case "0": sql.Append(" AND tk.TrangThaiTK=0"); break;
+                case "1": sql.Append(" AND tk.TrangThaiTK=1"); break;
+            }
             sql.Append(" ORDER BY nv.ID_MNV");
             return sql.ToString();
         }
@@ -145,6 +151,10 @@ WHERE (REPLACE(REPLACE(nv.HoTen,N'Đ',N'D'),N'đ',N'd')" + collate + @" LIKE @K
             using (var con = GymDatabase.CreateConnection())
             using (var da = new SqlDataAdapter(BuildListSql(boDau), con))
             {
+                string term=txtSearch.Text.Trim();
+                if(term.StartsWith("NV",StringComparison.OrdinalIgnoreCase)) term=term.Substring(2);
+                int code;
+                da.SelectCommand.Parameters.Add("@id",SqlDbType.Int).Value=int.TryParse(term,out code) ? code : -1;
                 da.SelectCommand.Parameters.Add("@K", SqlDbType.NVarChar, 200).Value = "%" + txtSearch.Text.Trim().Replace('đ','d').Replace('Đ','D').Replace("[","[[]").Replace("%","[%]").Replace("_","[_]") + "%";
                 da.Fill(dt);
             }
@@ -210,7 +220,7 @@ SELECT (SELECT COUNT(*) FROM NHAN_VIEN WHERE DangLam=1),
         protected void btnReset_Click(object sender, EventArgs e)
         {
             txtSearch.Text = "";
-            ddlLocVaiTro.SelectedIndex = 0;
+            ddlLocVaiTro.SelectedIndex = ddlCongViec.SelectedIndex = ddlTaiKhoan.SelectedIndex = 0;
             gvNhanVien.PageIndex = 0;
             LoadDataNhanVien();
         }

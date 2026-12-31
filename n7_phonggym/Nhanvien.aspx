@@ -75,10 +75,10 @@
                     <!-- Tìm kiếm, lọc, nút thêm -->
                     <asp:Panel ID="pnlTimKiem" runat="server" DefaultButton="btnSearch">
                         <div class="row mb-4 align-items-center">
-                            <div class="col-md-8">
-                                <div class="input-group">
+                            <div class="col-xl-10">
+                                <div class="d-flex align-items-center flex-wrap gap-2">
                                     <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control"
-                                        placeholder="Tìm kiếm tên nhân viên, chuyên môn, trình độ..."></asp:TextBox>
+                                        style="flex:1 1 220px" MaxLength="92" placeholder="Mã NV, tên, chuyên môn, trình độ"></asp:TextBox>
                                     <asp:DropDownList ID="ddlLocVaiTro" runat="server" CssClass="form-select"
                                         style="max-width: 200px;" AutoPostBack="true"
                                         OnSelectedIndexChanged="ddlLocVaiTro_SelectedIndexChanged">
@@ -86,7 +86,19 @@
                                         <asp:ListItem Value="NV" Text="Nhân viên"></asp:ListItem>
                                         <asp:ListItem Value="HLV" Text="Huấn luyện viên"></asp:ListItem>
                                         <asp:ListItem Value="PT" Text="PT chuyên gia"></asp:ListItem>
+                                    </asp:DropDownList>
+                                    <asp:DropDownList ID="ddlCongViec" runat="server" CssClass="form-select w-auto" AutoPostBack="true"
+                                        OnSelectedIndexChanged="ddlLocVaiTro_SelectedIndexChanged" aria-label="Tình trạng làm việc">
+                                        <asp:ListItem Value="ON" Text="Đang làm việc" />
                                         <asp:ListItem Value="OFF" Text="Đã nghỉ việc" />
+                                        <asp:ListItem Value="ALL" Text="Mọi nhân viên" />
+                                    </asp:DropDownList>
+                                    <asp:DropDownList ID="ddlTaiKhoan" runat="server" CssClass="form-select w-auto" AutoPostBack="true"
+                                        OnSelectedIndexChanged="ddlLocVaiTro_SelectedIndexChanged" aria-label="Tình trạng tài khoản">
+                                        <asp:ListItem Value="" Text="Mọi tài khoản" />
+                                        <asp:ListItem Value="1" Text="Đang hoạt động" />
+                                        <asp:ListItem Value="0" Text="Đã khóa" />
+                                        <asp:ListItem Value="NONE" Text="Chưa cấp" />
                                     </asp:DropDownList>
                                     <asp:Button ID="btnSearch" runat="server" Text="Tìm kiếm" CssClass="btn btn-outline-secondary"
                                         CausesValidation="false" OnClick="btnSearch_Click" />
@@ -94,7 +106,7 @@
                                         CausesValidation="false" OnClick="btnReset_Click" />
                                 </div>
                             </div>
-                            <div class="col-md-4 text-end">
+                            <div class="col-xl-2 text-end">
                                 <asp:LinkButton ID="btnMoThem" runat="server" CssClass="btn btn-primary"
                                     CausesValidation="false" OnClick="btnMoThem_Click">
                                     <i class="bi bi-person-plus-fill me-1"></i> Thêm Nhân Viên Mới
@@ -124,6 +136,7 @@
                                         <asp:TemplateField HeaderText="Họ tên / Tài khoản">
                                             <ItemTemplate>
                                                 <strong><%#: Eval("HoTen") %></strong>
+                                                <%# (bool)Eval("DangLam") ? "" : " · Đã nghỉ" %>
                                                 <div><span class='badge rounded-pill <%# Eval("TrangThaiTK")==DBNull.Value ? "bg-light text-secondary" : (int)Eval("TrangThaiTK")==1 ? "bg-success-subtle text-success-emphasis" : "bg-danger-subtle text-danger-emphasis" %>'>
                                                     <%# Eval("TrangThaiTK")==DBNull.Value ? "Chưa cấp" : (int)Eval("TrangThaiTK")==1 ? "Đang hoạt động" : "Đã khóa" %>
                                                 </span></div>
