@@ -42,7 +42,7 @@
                 <b><%: coach.Name %></b>
                 <div class="adm-track" aria-hidden="true"><i style="width:<%= 100L*coach.Completed/Math.Max(1,MaxCompleted) %>%"></i></div>
                 <strong><%= coach.Completed %> buổi</strong>
-                <span><%= coach.Closed==0 ? "Chưa có kết quả" : Math.Round(100m*coach.Completed/coach.Closed,1).ToString("0.#")+"%" %></span>
+                <span><%= coach.Closed==0 ? "Chưa có kết quả" : Rate(coach.Completed,coach.Closed) %></span>
             </div>
             <% } %>
         </section>
