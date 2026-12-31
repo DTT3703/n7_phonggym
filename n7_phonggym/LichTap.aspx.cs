@@ -11,6 +11,13 @@ namespace n7_phonggym
         protected DataRow Lesson;
         protected string Mode, Keyword, Day, Status;
         protected int SelectedPT, Group, Member;
+        protected bool Weekly;
+        protected DateTime WeekStart;
+        protected string WeekUrl(DateTime day)
+        {
+            return "LichTap.aspx?view=week&day="+AdminStats.Iso(day)+"&pt="+SelectedPT+
+                "&state="+Server.UrlEncode(Status)+"&q="+Server.UrlEncode(Keyword);
+        }
         protected int[] Chosen;
         protected string[] Times;
         protected bool CanTeach { get { return Manager || Trainer; } }
@@ -102,14 +109,16 @@ namespace n7_phonggym
                 }
                 return;
             }
-            DateTime date;
-            if(Day!="" && (!DateTime.TryParseExact(Day,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out date) || date.Year<1753))
-                throw new ArgumentException("Ngày lọc không hợp lệ.");
+            Weekly=Filter("view")=="week";
+            DateTime date=Day=="" ? Today : AdminStats.ParseDate(Day);
+            if(date.Year<1753 || date.Year>9998) throw new ArgumentException("Ngày lọc không hợp lệ.");
+            WeekStart=date.AddDays(-((int)date.DayOfWeek+6)%7);
+            if(Weekly && Day=="") Day=AdminStats.Iso(date);
             Sessions=Rows(@"SELECT l.*," + AdminStats.LessonStateSql + @" AS TrangThaiHienThi,c.TenChiTietGoi,c.SoLuongHVToiDa,g.TenGoiTap,n.HoTen,n.ChuyenMon,p.ID_MNV VIP
                 FROM LK_LICH_TAP l JOIN NHAN_VIEN n ON n.ID_MNV=l.ID_MNV
                 JOIN CHI_TIET_DANG_KI c ON c.ID_CTG=l.ID_CTG JOIN GOI_TAP g ON g.ID_MGT=c.ID_MGT
                 LEFT JOIN PT_CHUYEN_GIA p ON p.ID_MNV=n.ID_MNV
-                WHERE (@pt=0 OR l.ID_MNV=@pt) AND (@day='' OR l.NgayTap=CONVERT(date,@day,23))
+                WHERE (@pt=0 OR l.ID_MNV=@pt) AND (@all=1 OR l.NgayTap BETWEEN @first AND @last)
                 AND (@state=N'' OR " + AdminStats.LessonStateSql + @"=@state)
                 AND (@q=N'' OR CHARINDEX(@q,CONCAT(c.TenChiTietGoi,' ',g.TenGoiTap,' ',n.HoTen,' ',l.KhungGio,' ',l.DanhGiaBuoi)
                     COLLATE Latin1_General_100_CI_AI)>0
@@ -119,7 +128,8 @@ namespace n7_phonggym
                             REPLACE(REPLACE(h.HoTen,N'Đ',N'D'),N'đ',N'd') COLLATE Latin1_General_100_CI_AI)>0)))
                 ORDER BY CASE WHEN l.NgayTap>=@today AND l.TinhTrang=N'Đã đặt' THEN 0 ELSE 1 END,
                     CASE WHEN l.NgayTap>=@today THEN l.NgayTap END,l.NgayTap DESC,l.KhungGio",
-                P("@pt",SelectedPT),P("@day",Day),P("@state",Status),P("@q",Keyword),P("@today",Today),
+                P("@pt",SelectedPT),P("@all",Day==""),P("@first",Weekly?WeekStart:date),
+                P("@last",Weekly?WeekStart.AddDays(6):date),P("@state",Status),P("@q",Keyword),P("@today",Today),
                 P("@hv",Number(Keyword.StartsWith("HV",StringComparison.OrdinalIgnoreCase) ? Keyword.Substring(2) : Keyword)));
         }
 

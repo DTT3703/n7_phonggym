@@ -36,6 +36,18 @@
 .adm-pass button{width:48px}
 .adm-root .settings article>small{margin:10px 0}
 
+.pt-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.pt-week section{background:#f5f8ff;border:1px solid var(--border);border-radius:12px;padding:8px;min-height:190px;overflow-wrap:anywhere}
+.pt-week .is-today{border-color:var(--brand);background:#e9efff}
+.pt-week h4{font-size:14px;line-height:1.5;padding:4px;font-weight:700}
+.pt-week h4 span,.pt-week section>small{display:block;color:#526786}
+.pt-week section>small{text-align:center;padding:12px 0}
+.pt-week a{display:grid;gap:5px;line-height:1.35;font-size:13px;padding:10px 8px;background:white;color:#142d53;border-left:3px solid var(--brand);border-radius:7px;margin-top:8px}
+.pt-week a:hover,.pt-week a:focus-visible{outline:2px solid var(--brand)}
+.pt-week a b{color:#234bbd;font-variant-numeric:tabular-nums}
+.pt-week [data-status="Đã hủy"]{border-color:#bc4750;background:#fff1f1}
+.pt-week [data-status="Đang dạy"],.pt-week [data-status="Hoàn thành"]{border-color:#158066;background:#ecfcf5}
+@media(max-width:1199px){.pt-week{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}.pt-week section{min-height:0}}
 @media print{
  .adm-root :is(#side,.adm-tools,.adm-page,.actions,header button,header .dropdown,header a){display:none!important}
  .adm-root .workspace,.adm-root main{margin:0!important;padding:0!important;width:100%!important}

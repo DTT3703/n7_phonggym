@@ -23,7 +23,10 @@
         <% if(!Trainer){ %><label>Huấn luyện viên<select name="pt" data-value="<%= SelectedPT %>"><option value="0">Tất cả PT</option>
             <% foreach(DataRow r in Coaches.Rows){ %><option value="<%= r[0] %>"><%: r["HoTen"] %> · #<%= r[0] %></option><% } %>
         </select></label><% } %>
-        <label>Ngày tập<input name="day" type="date" value="<%: Day %>"></label>
+        <label>Chế độ xem<select name="view" data-value="<%= Weekly?"week":"list" %>">
+            <option value="list">Danh sách</option><option value="week">Lịch tuần</option>
+        </select></label>
+        <label><%= Weekly?"Ngày trong tuần":"Ngày tập" %><input name="day" type="date" value="<%: Day %>"></label>
         <label>Trạng thái<select name="state" data-value="<%: Status %>"><option value="">Tất cả</option>
             <% foreach(var state in new[]{"Đã đặt","Đang dạy","Hoàn thành","Vắng","Đã hủy","Lịch cũ"}){ %><option><%: state %></option><% } %>
         </select></label>
@@ -33,6 +36,32 @@
         <p class="alert alert-warning">Cần có ca tập và PT đang làm việc.
         <% if(Manager){ %><a href="CaTap.aspx">Tạo ca tập</a> · <a href="Nhanvien.aspx">Thêm huấn luyện viên</a><% } %></p>
     <% } %>
+    <% if(Weekly){
+        var byDay=Sessions.AsEnumerable().ToLookup(r=>((DateTime)r["NgayTap"]).Date);
+        var labels=new[]{"Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy","Chủ nhật"}; %>
+    <div class="section-head flex-wrap">
+        <h3>Tuần <%= WeekStart.ToString("dd/MM/yyyy") %> – <%= WeekStart.AddDays(6).ToString("dd/MM/yyyy") %></h3>
+        <div class="actions">
+            <% if(WeekStart.Year>1753 || WeekStart.DayOfYear>7){ %><a class="secondary" href="<%: WeekUrl(WeekStart.AddDays(-7)) %>">‹ Tuần trước</a><% } %>
+            <a class="secondary" href="<%: WeekUrl(Today) %>">Tuần này</a>
+            <% if(WeekStart.AddDays(7).Year<9999){ %><a class="secondary" href="<%: WeekUrl(WeekStart.AddDays(7)) %>">Tuần sau ›</a><% } %>
+        </div>
+    </div>
+    <div class="pt-week">
+        <% for(int i=0;i<7;i++){ var date=WeekStart.AddDays(i); %>
+        <section class="<%= date==Today?"is-today":"" %>">
+            <h4><%= labels[i] %> <span><%= date.ToString("dd/MM") %></span></h4>
+            <% if(!byDay.Contains(date)){ %><small>Trống</small><% } %>
+            <% foreach(var r in byDay[date].OrderBy(x=>x["KhungGio"])){ %>
+            <a href="LichTap.aspx?id=<%= r["ID_Buoi"] %>" data-status="<%: r["TrangThaiHienThi"] %>">
+                <b><%: r["KhungGio"] %></b><strong><%: r["TenChiTietGoi"] %></strong>
+                <span><%: r["HoTen"] %></span><small><%: r["TrangThaiHienThi"] %> · <%= r["SoLuongHV"] %> HV</small>
+            </a>
+            <% } %>
+        </section>
+        <% } %>
+    </div>
+    <% } else { %>
     <div class="scroll"><table data-page id="gvLichTap"><thead><tr><th>Ngày và giờ</th><th>Ca tập</th><th>PT</th><th>Sĩ số</th><th>Ghi chú</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
     <tbody><% foreach(DataRow r in Sessions.Rows){ %>
         <tr><td><%: ((DateTime)r["NgayTap"]).ToString("dd/MM/yyyy") %><small><%: r["KhungGio"] %></small></td>
@@ -43,6 +72,7 @@
         <td><a href="LichTap.aspx?id=<%= r["ID_Buoi"] %>">Chi tiết</a>
         <% if((string)r["TinhTrang"]=="Đã đặt" && r.IsNull("VaoDay")){ %> · <a href="LichTap.aspx?mode=edit&amp;id=<%= r["ID_Buoi"] %>">Sửa</a><% } %></td></tr>
     <% } %></tbody></table></div>
+    <% } %>
 </article>
 <% } else if(Mode=="new" || Mode=="edit"){ %>
 <article>
