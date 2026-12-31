@@ -125,7 +125,8 @@ namespace n7_phonggym
                 LEFT JOIN PT_CHUYEN_GIA p ON p.ID_MNV=n.ID_MNV
                 WHERE (@pt=0 OR l.ID_MNV=@pt) AND (@all=1 OR l.NgayTap BETWEEN @first AND @last)
                 AND (@state=N'' OR " + AdminStats.LessonStateSql + @"=@state)
-                AND (@q=N'' OR CHARINDEX(@q,CONCAT(c.TenChiTietGoi,' ',g.TenGoiTap,' ',n.HoTen,' ',l.KhungGio,' ',l.DanhGiaBuoi)
+                AND (@q=N'' OR CHARINDEX(REPLACE(REPLACE(@q,N'Đ',N'D'),N'đ',N'd'),
+                    REPLACE(REPLACE(CONCAT(c.TenChiTietGoi,' ',g.TenGoiTap,' ',n.HoTen,' ',l.KhungGio,' ',l.DanhGiaBuoi),N'Đ',N'D'),N'đ',N'd')
                     COLLATE Latin1_General_100_CI_AI)>0
                     OR EXISTS (SELECT 1 FROM DIEM_DANH_PT a JOIN HOI_VIEN h ON h.ID_MHV=a.ID_MHV
                         WHERE a.ID_Buoi=l.ID_Buoi AND (h.ID_MHV=@hv OR
