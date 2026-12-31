@@ -116,7 +116,7 @@
                             <div class="table-responsive">
                                 <asp:GridView ID="gvGoiTap" runat="server" AutoGenerateColumns="False"
                                     CssClass="table table-hover align-middle mb-0" GridLines="None"
-                                    DataKeyNames="ID_MGT" OnRowCommand="gvGoiTap_RowCommand">
+                                    DataKeyNames="ID_MGT,PhienBan" OnRowCommand="gvGoiTap_RowCommand">
                                     <Columns>
                                         <asp:BoundField DataField="ID_MGT" HeaderText="Mã Gói" />
                                         <asp:TemplateField HeaderText="Hình ảnh">

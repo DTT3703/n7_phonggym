@@ -39,7 +39,7 @@ namespace n7_phonggym
         private void LoadData()
         {
             string kw = txtSearch.Text.Trim();
-            string sql = "SELECT ID_MGT, TenGoiTap, SoThang, SoLuotPT, SoLuotTuDo, MucGia, HinhAnh FROM GOI_TAP";
+            string sql = "SELECT ID_MGT, TenGoiTap, SoThang, SoLuotPT, SoLuotTuDo, MucGia, HinhAnh, PhienBan FROM GOI_TAP";
             if (kw.Length > 0)
                 sql += " WHERE TenGoiTap LIKE @kw OR CAST(ID_MGT AS NVARCHAR(20)) LIKE @kw";
             sql += " ORDER BY ID_MGT DESC";
@@ -82,7 +82,10 @@ namespace n7_phonggym
             if (e.CommandName == "SuaGT")
                 SuaGoiTap(id);
             else
-                XoaGoiTap(id);
+            {
+                var row = (GridViewRow)((Control)e.CommandSource).NamingContainer;
+                XoaGoiTap(id, (byte[])gvGoiTap.DataKeys[row.RowIndex]["PhienBan"]);
+            }
         }
 
         private void SuaGoiTap(int id)
@@ -91,7 +94,7 @@ namespace n7_phonggym
             {
                 using (SqlConnection conn = GymDatabase.CreateConnection())
                 using (SqlCommand cmd = new SqlCommand(
-                    "SELECT TenGoiTap, SoThang, SoLuotPT, SoLuotTuDo, MucGia, HinhAnh FROM GOI_TAP WHERE ID_MGT = @id", conn))
+                    "SELECT TenGoiTap, SoThang, SoLuotPT, SoLuotTuDo, MucGia, HinhAnh, PhienBan FROM GOI_TAP WHERE ID_MGT = @id", conn))
                 {
                     cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
                     conn.Open();
@@ -105,6 +108,8 @@ namespace n7_phonggym
                         }
 
                         hfID.Value = id.ToString();
+                        ViewState["EditId"] = id;
+                        ViewState["EditVersion"] = r["PhienBan"];
                         txtTenGoiTap.Text = r["TenGoiTap"].ToString();
                         txtSoThang.Text = Convert.ToInt32(r["SoThang"]).ToString(CultureInfo.InvariantCulture);
                         txtSoLuotPT.Text = Convert.ToInt32(r["SoLuotPT"]).ToString(CultureInfo.InvariantCulture);
@@ -141,7 +146,7 @@ namespace n7_phonggym
             }
         }
 
-        private void XoaGoiTap(int id)
+        private void XoaGoiTap(int id, byte[] version)
         {
             string anhCanXoa = null;
             try
@@ -174,20 +179,22 @@ namespace n7_phonggym
                     }
 
                     int rows;
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM GOI_TAP WHERE ID_MGT = @id", conn))
+                    using (SqlCommand cmd = new SqlCommand("DELETE FROM GOI_TAP WHERE ID_MGT = @id AND PhienBan=@version", conn))
                     {
                         cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
+                        cmd.Parameters.Add("@version", SqlDbType.Timestamp).Value = version;
                         rows = cmd.ExecuteNonQuery();
                     }
 
                     if (rows > 0)
                     {
+                        AdminLog.Add(Session, "Xóa gói tập", "Gói #" + id);
                         XoaFileAnh(anhCanXoa);
                         ShowMessage("Đã xóa gói tập.");
                     }
                     else
                     {
-                        ShowMessage("Không tìm thấy gói tập để xóa.");
+                        ShowMessage("Gói tập đã thay đổi hoặc đã bị xóa. Hãy kiểm tra lại danh sách.");
                     }
                 }
             }
@@ -230,6 +237,12 @@ namespace n7_phonggym
                 loi = "Số lượt tập tự do phải là số nguyên từ 0 trở lên.";
             else if (!decimal.TryParse(txtMucGia.Text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out mucGia) || mucGia < 0)
                 loi = "Mức giá phải là số từ 0 trở lên.";
+            else if (Math.Round(mucGia, 2) != mucGia)
+                loi = "Mức giá có tối đa hai chữ số thập phân.";
+            else if ((long)soLuotPT + soLuotTuDo > int.MaxValue)
+                loi = "Tổng số lượt quá lớn.";
+            else if (soThang > (9999 - DateTime.Today.Year) * 12 + 12 - DateTime.Today.Month)
+                loi = "Số tháng vượt quá ngày hết hạn cho phép.";
             else if (mucGia > 9999999999m)
                 loi = "Mức giá quá lớn (tối đa 9.999.999.999).";
             else
@@ -245,7 +258,13 @@ namespace n7_phonggym
             bool isEdit = !string.IsNullOrEmpty(hfID.Value);
             bool coAnhMoi = fuAnh.HasFile;
             int idDaLuu = 0;
-            string noiLuu = "";
+            var version = ViewState["EditVersion"] as byte[];
+            if (isEdit && (!int.TryParse(hfID.Value, out idDaLuu) || !Equals(ViewState["EditId"], idDaLuu) || version == null))
+            {
+                ShowMessage("Biểu mẫu đã hết hạn. Hãy mở lại từ danh sách.");
+                LoadData();
+                return;
+            }
             string anhMoi = null;      // đường dẫn ảnh mới (nếu có)
             string anhCuCanXoa = null; // ảnh cũ cần xóa sau khi lưu thành công
 
@@ -258,7 +277,6 @@ namespace n7_phonggym
                 using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     conn.Open();
-                    noiLuu = conn.DataSource + " / " + conn.Database;
 
                     using (SqlTransaction tran = conn.BeginTransaction(IsolationLevel.Serializable))
                     {
@@ -268,8 +286,6 @@ namespace n7_phonggym
 
                             if (isEdit)
                             {
-                                idDaLuu = Convert.ToInt32(hfID.Value);
-
                                 // Quyết định cách xử lý cột HinhAnh
                                 bool xoaAnh = chkXoaAnh.Checked && !coAnhMoi;
                                 bool capNhatAnh = coAnhMoi || xoaAnh;
@@ -277,7 +293,7 @@ namespace n7_phonggym
                                 if (capNhatAnh)
                                 {
                                     using (SqlCommand getImg = new SqlCommand(
-                                        "SELECT HinhAnh FROM GOI_TAP WHERE ID_MGT = @id", conn, tran))
+                                        "SELECT HinhAnh FROM GOI_TAP WITH (UPDLOCK) WHERE ID_MGT = @id", conn, tran))
                                     {
                                         getImg.Parameters.Add("@id", SqlDbType.Int).Value = idDaLuu;
                                         object o = getImg.ExecuteScalar();
@@ -288,12 +304,13 @@ namespace n7_phonggym
                                 string sql = "UPDATE GOI_TAP SET TenGoiTap=@ten, SoThang=@thang, SoLuotPT=@pt, " +
                                              "SoLuotTuDo=@tudo, MucGia=@gia" +
                                              (capNhatAnh ? ", HinhAnh=@anh" : "") +
-                                             " WHERE ID_MGT=@id";
+                                             " WHERE ID_MGT=@id AND PhienBan=@version";
 
                                 using (SqlCommand cmd = new SqlCommand(sql, conn, tran))
                                 {
                                     ThemThamSo(cmd, ten, soThang, soLuotPT, soLuotTuDo, mucGia);
                                     cmd.Parameters.Add("@id", SqlDbType.Int).Value = idDaLuu;
+                                    cmd.Parameters.Add("@version", SqlDbType.Timestamp).Value = version;
                                     if (capNhatAnh)
                                         cmd.Parameters.Add("@anh", SqlDbType.NVarChar, 255).Value =
                                             (object)anhMoi ?? DBNull.Value;
@@ -304,7 +321,7 @@ namespace n7_phonggym
                             {
                                 // ID_MGT không tự tăng -> lấy mã lớn nhất + 1
                                 using (SqlCommand cmdMax = new SqlCommand(
-                                    "SELECT ISNULL(MAX(ID_MGT), 0) + 1 FROM GOI_TAP", conn, tran))
+                                    "SELECT ISNULL(MAX(ID_MGT), 0) + 1 FROM GOI_TAP WITH (UPDLOCK,HOLDLOCK)", conn, tran))
                                 {
                                     idDaLuu = Convert.ToInt32(cmdMax.ExecuteScalar());
                                 }
@@ -326,9 +343,10 @@ namespace n7_phonggym
                                 tran.Rollback();
                                 XoaFileAnh(anhMoi); // dọn file vừa lưu vì DB không ghi
                                 ShowMessage(isEdit
-                                    ? "Không lưu được: không tìm thấy gói tập mã " + idDaLuu + " trong CSDL."
+                                    ? "Dữ liệu gói tập đã thay đổi hoặc đã bị xóa. Hãy mở lại từ danh sách trước khi sửa."
                                     : "Không lưu được: SQL Server không ghi dòng nào.");
-                                OpenModal();
+                                if (isEdit) LoadData();
+                                else OpenModal();
                                 return;
                             }
 
@@ -336,7 +354,7 @@ namespace n7_phonggym
                         }
                         catch
                         {
-                            tran.Rollback();
+                            if (tran.Connection != null) tran.Rollback();
                             throw;
                         }
                     }
@@ -353,6 +371,9 @@ namespace n7_phonggym
             // Lưu thành công -> xóa file ảnh cũ (nếu đã bị thay/xóa)
             XoaFileAnh(anhCuCanXoa);
 
+            AdminLog.Add(Session, isEdit ? "Sửa gói tập" : "Thêm gói tập", "Mã #" + idDaLuu);
+            ViewState.Remove("EditId");
+            ViewState.Remove("EditVersion");
             // Reset form
             hfID.Value = "";
             txtTenGoiTap.Text = "";
@@ -366,8 +387,7 @@ namespace n7_phonggym
 
             // Đọc lại từ SQL để hiển thị đúng dữ liệu vừa lưu
             LoadData();
-            ShowMessage((isEdit ? "Đã cập nhật" : "Đã thêm") + " gói tập mã " + idDaLuu +
-                        " vào SQL Server [" + noiLuu + "].");
+            ShowMessage((isEdit ? "Đã cập nhật" : "Đã thêm") + " gói tập mã " + idDaLuu + ".");
         }
 
         private static void ThemThamSo(SqlCommand cmd, string ten, int soThang, int soLuotPT,

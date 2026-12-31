@@ -21,7 +21,7 @@ namespace n7_phonggym
         private void LoadData()
         {
             string kw = txtSearch.Text.Trim();
-            string sql = "SELECT ID_MHV, HoTen, NgaySinh, GioiTinh, DiaChi FROM HOI_VIEN";
+            string sql = "SELECT ID_MHV, HoTen, NgaySinh, GioiTinh, DiaChi, PhienBan FROM HOI_VIEN";
             if (kw.Length > 0)
                 sql += " WHERE HoTen LIKE @kw OR CAST(ID_MHV AS NVARCHAR(20)) LIKE @kw";
             sql += " ORDER BY ID_MHV DESC";
@@ -64,7 +64,10 @@ namespace n7_phonggym
             if (e.CommandName == "SuaHV")
                 SuaHoiVien(id);
             else
-                XoaHoiVien(id);
+            {
+                var row = (GridViewRow)((Control)e.CommandSource).NamingContainer;
+                XoaHoiVien(id, (byte[])gvHoiVien.DataKeys[row.RowIndex]["PhienBan"]);
+            }
         }
 
         private void SuaHoiVien(int id)
@@ -73,7 +76,7 @@ namespace n7_phonggym
             {
                 using (SqlConnection conn = GymDatabase.CreateConnection())
                 using (SqlCommand cmd = new SqlCommand(
-                    "SELECT HoTen, NgaySinh, GioiTinh, DiaChi FROM HOI_VIEN WHERE ID_MHV = @id", conn))
+                    "SELECT HoTen, NgaySinh, GioiTinh, DiaChi, PhienBan FROM HOI_VIEN WHERE ID_MHV = @id", conn))
                 {
                     cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
                     conn.Open();
@@ -87,6 +90,8 @@ namespace n7_phonggym
                         }
 
                         hfID.Value = id.ToString();
+                        ViewState["EditId"] = id;
+                        ViewState["EditVersion"] = r["PhienBan"];
                         txtHoTen.Text = r["HoTen"].ToString();
                         txtNgaySinh.Text = Convert.ToDateTime(r["NgaySinh"]).ToString("yyyy-MM-dd");
                         txtDiaChi.Text = r["DiaChi"].ToString();
@@ -106,7 +111,7 @@ namespace n7_phonggym
             }
         }
 
-        private void XoaHoiVien(int id)
+        private void XoaHoiVien(int id, byte[] version)
         {
             try
             {
@@ -129,13 +134,15 @@ namespace n7_phonggym
                     }
 
                     int rows;
-                    using (SqlCommand cmd = new SqlCommand("DELETE FROM HOI_VIEN WHERE ID_MHV = @id", conn))
+                    using (SqlCommand cmd = new SqlCommand("DELETE FROM HOI_VIEN WHERE ID_MHV = @id AND PhienBan=@version", conn))
                     {
                         cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
+                        cmd.Parameters.Add("@version", SqlDbType.Timestamp).Value = version;
                         rows = cmd.ExecuteNonQuery();
                     }
 
-                    ShowMessage(rows > 0 ? "Đã xóa hội viên." : "Không tìm thấy hội viên để xóa.");
+                    if (rows > 0) AdminLog.Add(Session, "Xóa hội viên", "Hội viên #" + id);
+                    ShowMessage(rows > 0 ? "Đã xóa hội viên." : "Hội viên đã thay đổi hoặc đã bị xóa. Hãy kiểm tra lại danh sách.");
                 }
             }
             catch (SqlException ex)
@@ -188,14 +195,19 @@ namespace n7_phonggym
 
             bool isEdit = !string.IsNullOrEmpty(hfID.Value);
             int idDaLuu = 0;
-            string noiLuu = "";
+            var version = ViewState["EditVersion"] as byte[];
+            if (isEdit && (!int.TryParse(hfID.Value, out idDaLuu) || !Equals(ViewState["EditId"], idDaLuu) || version == null))
+            {
+                ShowMessage("Biểu mẫu đã hết hạn. Hãy mở lại từ danh sách.");
+                LoadData();
+                return;
+            }
 
             try
             {
                 using (SqlConnection conn = GymDatabase.CreateConnection())
                 {
                     conn.Open();
-                    noiLuu = conn.DataSource + " / " + conn.Database;
 
                     using (SqlTransaction tran = conn.BeginTransaction(IsolationLevel.Serializable))
                     {
@@ -205,13 +217,13 @@ namespace n7_phonggym
 
                             if (isEdit)
                             {
-                                idDaLuu = Convert.ToInt32(hfID.Value);
                                 using (SqlCommand cmd = new SqlCommand(
                                     "UPDATE HOI_VIEN SET HoTen=@ten, NgaySinh=@ns, GioiTinh=@gt, DiaChi=@dc " +
-                                    "WHERE ID_MHV=@id", conn, tran))
+                                    "WHERE ID_MHV=@id AND PhienBan=@version", conn, tran))
                                 {
                                     ThemThamSo(cmd, hoTen, ngaySinh, gioiTinh, diaChi);
                                     cmd.Parameters.Add("@id", SqlDbType.Int).Value = idDaLuu;
+                                    cmd.Parameters.Add("@version", SqlDbType.Timestamp).Value = version;
                                     rows = cmd.ExecuteNonQuery();
                                 }
                             }
@@ -219,7 +231,7 @@ namespace n7_phonggym
                             {
                                 // ID_MHV không tự tăng -> lấy mã lớn nhất + 1
                                 using (SqlCommand cmdMax = new SqlCommand(
-                                    "SELECT ISNULL(MAX(ID_MHV), 0) + 1 FROM HOI_VIEN", conn, tran))
+                                    "SELECT ISNULL(MAX(ID_MHV), 0) + 1 FROM HOI_VIEN WITH (UPDLOCK,HOLDLOCK)", conn, tran))
                                 {
                                     idDaLuu = Convert.ToInt32(cmdMax.ExecuteScalar());
                                 }
@@ -238,9 +250,10 @@ namespace n7_phonggym
                             {
                                 tran.Rollback();
                                 ShowMessage(isEdit
-                                    ? "Không lưu được: không tìm thấy hội viên mã " + idDaLuu + " trong CSDL."
+                                    ? "Dữ liệu hội viên đã thay đổi hoặc đã bị xóa. Hãy mở lại từ danh sách trước khi sửa."
                                     : "Không lưu được: SQL Server không ghi dòng nào.");
-                                OpenModal();
+                                if (isEdit) LoadData();
+                                else OpenModal();
                                 return;
                             }
 
@@ -248,7 +261,7 @@ namespace n7_phonggym
                         }
                         catch
                         {
-                            tran.Rollback();
+                            if (tran.Connection != null) tran.Rollback();
                             throw;
                         }
                     }
@@ -261,6 +274,9 @@ namespace n7_phonggym
                 return;
             }
 
+            AdminLog.Add(Session, isEdit ? "Sửa hội viên" : "Thêm hội viên", "Mã #" + idDaLuu);
+            ViewState.Remove("EditId");
+            ViewState.Remove("EditVersion");
             // Reset form
             hfID.Value = "";
             txtHoTen.Text = "";
@@ -271,8 +287,7 @@ namespace n7_phonggym
 
             // Đọc lại từ SQL để hiển thị đúng dữ liệu vừa lưu
             LoadData();
-            ShowMessage((isEdit ? "Đã cập nhật" : "Đã thêm") + " hội viên mã " + idDaLuu +
-                        " vào SQL Server [" + noiLuu + "].");
+            ShowMessage((isEdit ? "Đã cập nhật" : "Đã thêm") + " hội viên mã " + idDaLuu + ".");
         }
 
         private static void ThemThamSo(SqlCommand cmd, string hoTen, DateTime ngaySinh,

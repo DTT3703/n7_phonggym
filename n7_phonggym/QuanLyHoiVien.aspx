@@ -86,7 +86,7 @@
                             <div class="table-responsive">
                                 <asp:GridView ID="gvHoiVien" runat="server" AutoGenerateColumns="False"
                                     CssClass="table table-hover align-middle mb-0" GridLines="None"
-                                    DataKeyNames="ID_MHV" OnRowCommand="gvHoiVien_RowCommand">
+                                    DataKeyNames="ID_MHV,PhienBan" OnRowCommand="gvHoiVien_RowCommand">
                                     <Columns>
                                         <asp:BoundField DataField="ID_MHV" HeaderText="Mã HV" />
                                         <asp:BoundField DataField="HoTen" HeaderText="Họ và Tên" />
