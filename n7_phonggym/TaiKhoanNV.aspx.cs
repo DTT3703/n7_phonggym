@@ -14,7 +14,7 @@ namespace n7_phonggym
         protected DataRow Account;
         protected readonly Dictionary<string,string> Roles=new Dictionary<string,string>{
             {"LeTan","Lễ tân"},{"PT","PT"},{"QuanLy","Quản lý"},{"KyThuat","Kỹ thuật"},
-            {"KeToan","Kế toán"},{"Ca","Chỉ xem ca làm"}};
+            {"KeToan","Kế toán"},{"Ca","Ca làm và tự chấm công"}};
 
         protected override void LoadAdmin()
         {

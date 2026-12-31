@@ -1,4 +1,4 @@
-<%@ Page Language="C#" MasterPageFile="~/Member.Master" CodeBehind="HoiVien.aspx.cs" Inherits="n7_phonggym.HoiVien" Title="Tổng quan hội viên | N7 Fitness" %>
+<%@ Page Language="C#" MasterPageFile="~/Member.Master" CodeBehind="HoiVien.aspx.cs" Inherits="n7_phonggym.HoiVien" Title="Tổng quan hội viên" %>
 
 <asp:Content ID="OverviewContent" ContentPlaceHolderID="MemberContent" runat="server">
     <section class="hero" aria-labelledby="welcome-heading">

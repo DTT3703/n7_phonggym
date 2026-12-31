@@ -8,6 +8,7 @@ namespace n7_phonggym
     public partial class TaiKhoanHoiVien : StaffPage
     {
         protected override bool RequiresAdmin { get { return true; } }
+        protected readonly GymBrand Brand = GymBrand.Read();
         protected int MemberId { get; private set; }
         protected string MemberName { get; private set; }
         protected string ExistingUsername { get; private set; }
@@ -105,6 +106,7 @@ namespace n7_phonggym
                 return;
             }
 
+            AdminLog.Add(Session, "Cấp tài khoản hội viên", "Hội viên #" + MemberId);
             Response.Redirect(ResolveUrl("~/TaiKhoanHoiVien.aspx?id=" + MemberId), false);
             Context.ApplicationInstance.CompleteRequest();
         }

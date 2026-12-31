@@ -1,4 +1,4 @@
-<%@ Page Language="C#" MasterPageFile="~/Member.Master" CodeBehind="LichTapHoiVien.aspx.cs" Inherits="n7_phonggym.LichTapHoiVien" Title="Lịch tập | N7 Fitness" %>
+<%@ Page Language="C#" MasterPageFile="~/Member.Master" CodeBehind="LichTapHoiVien.aspx.cs" Inherits="n7_phonggym.LichTapHoiVien" Title="Lịch tập" %>
 
 <asp:Content ID="ScheduleContent" ContentPlaceHolderID="MemberContent" runat="server">
     <section class="panel detail-panel" aria-labelledby="training-heading">
